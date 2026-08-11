@@ -1,0 +1,945 @@
+Article
+
+Virtualized Microphone Array for Moving Sources Mapping
+Francesca Sopranzetti † , Alessia Caputo † and Paolo Castellini *,†
+
+
+                                          Department of Industrial Engineering and Mathematical Sciences, Polytechnic University of Marche,
+                                          60131 Ancona, Italy; f.sopranzetti@univpm.it (F.S.); a.caputo@pm.univpm.it (A.C.)
+                                          * Correspondence: p.castellini@staff.univpm.it
+                                          † These authors contributed equally to this work.
+
+
+
+                                          Abstract: The acoustic analysis of a moving object, such as in pass-by or fly-over tests,
+                                          is a very important and demanding issue. These types of analyses make it possible to
+                                          characterize the machine in quite realistic conditions, but the typical difficulties related to
+                                          source localization and characterization are usually exacerbated by the need to take into
+                                          consideration and to compensate for the object movement. In this paper, a technique based
+                                          on acoustic beamforming is proposed, which is applicable to all those cases where the
+                                          object under investigation is moving. In the proposed technique, the object’s movement is
+                                          not regarded as a problem but as a resource, enabling a virtual increase in the number of
+                                          microphone acquisitions. For a stationary acoustic emission from a moving object, each
+                                          time segment of the acquired signal is treated as if it is coming from a microphone (virtual)
+                                          positioned differently relative to the object’s reference system. This paper describes the
+                                          technique and presents examples of results obtained from both simulated and real signals.
+                                          Performance analysis is conducted and discussed in detail.
+
+                                          Keywords: virtualized array; beamforming; resolution; moving source
+
+
+
+
+                                          1. Introduction
+                                                Since its introduction, beamforming has established itself as the leading technique for
+                                          acoustic measurements on moving sources, above all because of the rapidity of measure-
+                                          ment. As Michel recalled in [1], as soon as the measurement hardware was improved and
+                                          enabled the use of higher sampling frequency and a greater number of microphones, micro-
+                                          phone arrays started to be applied to measure the acoustic field produced by high-speed
+Received: 27 November 2024                moving sources, and the measurement uncertainty [2] significantly decreased. Already
+Revised: 5 January 2025
+                                          in 1977, King and Bechert [3] demonstrated the capability of beamforming to identify the
+Accepted: 6 January 2025
+Published: 9 January 2025
+                                          acoustic sources on trains at speeds up to 70 ms−1 . In the papers following this, the atten-
+                                          tion was focused on different aspects, sush as finding the best array shape for those kinds
+Citation: Sopranzetti, F.; Caputo, A.;
+Castellini, P. Virtualized Microphone
+                                          of applications [4], or evaluating source powers by deconvolution methods [5].
+Array for Moving Sources Mapping.               Analogously, the power of beamforming as an instrument for the understanding of
+Sensors 2025, 25, 362. https://doi.org/   flight data was soon discovered by Howell in 1986 [6], who initiated the exploitation of
+10.3390/s25020362                         this technique in fly-over measurements. In the last 25 years, this field, together with the
+Copyright: © 2025 by the authors.         more general field of aeroacoustics, has been where the major innovations in beamforming,
+Licensee MDPI, Basel, Switzerland.        in terms of array shape and design [7], deconvolution techniques [8], and quantification of
+This article is an open access article    absolute levels, have been made [9].
+distributed under the terms and                 Meanwhile, in the last decade, the increasing interest in the acoustic characterization
+conditions of the Creative Commons
+                                          of wind turbines has started steering attention to the noise emission of rotating systems.
+Attribution (CC BY) license
+(https://creativecommons.org/
+                                          One of the first experiments on a wind turbine rotor was performed by Sijstsma [10],
+licenses/by/4.0/).                        who developed the ROSI technique to de-Dopplerize signals coming from noisy rotating
+
+
+Sensors 2025, 25, 362                                                                                              https://doi.org/10.3390/s25020362
+Sensors 2025, 25, 362                                                                                            2 of 20
+
+
+
+                        blades. Recently, new techniques have been introduced to overcome the main drawbacks
+                        of the time-domain beamforming formulation needed for these applications; in particular,
+                        Camargo [11] proposed a frequency-domain technique to localize moving sources.
+                              Apart from accounting for moving sources, all these applications have the analysis of
+                        high-frequency sounds in common. Thus, microphones constituting the array should be
+                        close enough to achieve the highest suppression of side lobes and obtain an optimal level
+                        of Signal-to-Noise Ratio (SNR), and there is also a need for large aperture arrays to obtain a
+                        resolution high enough to distinguish individual sources. In fact, according to the Rayleigh
+                        criterion [12] and considering the formulation introduced, among others, by Johnson [13],
+                        Mueller [14] and Christensen and Hald [15], the resolution for a phased microphone array
+                        can be expressed as
+                                                                        a      z
+                                                            R(θ ) =              λ,                                (1)
+                                                                     cos3 (θ ) D
+                        where a is a parameter depending on the number and arrangement of microphones, z is the
+                        off-axis distance between the array and the source, θ is the angle of incidence of the sound
+                        wave on the array plane, D is the array aperture, and λ is the emission wavelength of the
+                        source. Thus, with the source emission frequency fixed, a better resolution in a specific
+                        angle of sight can be obtained only by increasing the aperture. However, in practical
+                        applications, the number of microphones is limited, and a large aperture leads to widely
+                        spaced microphones, with consequences to the maximum analysis frequency. In fact,
+                        always referring to [15], results with high SNR are obtained only for frequencies below the
+                        limit
+                                                                       c      c
+                                                              f max =      =                                      (2)
+                                                                      λmin   2d
+                        where d is the minimum spacing between array microphones.
+                               As the number of microphones is usually a fixed constraint, if the array aperture is
+                        determined, the minimum microphone spacing is consistently limited; in this way, a larger
+                        array aperture is associated with a wider microphone spacing. In other words, favoring
+                        resolution hinders the maximum frequency.
+                               Therefore, the spatial resolution induced by the size of the microphone array is one of
+                        the key factors for the goodness of beamforming results and has always been investigated.
+                        At first, solutions focused on finding the best geometry for the array [16]. In the last decade,
+                        however, new algorithms working on the correction of the spatial filtering performed by
+                        the array itself have been introduced. Among these, the most important are Brook’s and
+                        Humphrey’s DAMAS [17], Dougherty’s DAMAS2 [18], and Sijstma’s CLEAN-SC [19], all
+                        operating on the beamforming output. Fleury and Bulté extended those techniques to
+                        applications with moving sources [20].
+                               More recently, different solutions were found for stationary cases by Castellini and
+                        Sassaroli in [21,22]. The authors first introduced the concept of average beamforming. They
+                        then suggested to perform multiple acquisitions with the same array by moving it each
+                        time to a different location within the volume under investigation. They acquired the
+                        signal of a fixed reference microphone simultaneously and used it to perform the phase
+                        realignment of the array data set to obtain a global cross-spectral matrix. In this way,
+                        the single array acquisitions were joined together as if they were acquired simultaneously,
+                        i.e., as if a unique global array resulting from the combination of the single ones was used.
+                        Being the extension of the global array larger, the overall resolution increased.
+                               In [23], a hybrid beamforming method is presented for application to moving sources
+                        with a short pass-by window. This method, based on a combination of features of time-
+                        and frequency-domain methods, is applied to railway pass-by measurements.
+                               Differently, Bryden in [24] and Cigada et al in [25] suggested using a moving micro-
+                        phone array approach instead of the multistep one characteristic of the average beam-
+Sensors 2025, 25, 362                                                                                            3 of 20
+
+
+
+                        forming. Their idea was to increase the number of measurement points by actuating,
+                        with continuous motion, the frame supporting the array during the acquisition process.
+                        Due to the array’s movement, each pressure value was sampled at different positions along
+                        the trajectory described by each microphone, making it possible to increase the number
+                        of microphones in a fictitious way. Then, the authors removed the motion effect from
+                        the array signals by applying time-domain beamforming. Since they actually performed
+                        beamforming, they needed to sample the sound field with a microphone array. Similarly,
+                        Comesana [26] adopted the so-called Scan&Paint technique, where a single PU-intensity
+                        probe is moved, scanning the area of interest, while two microphones are fixed in the far
+                        field for the phase realignment. However, the movement of the array can add difficulties
+                        to the experimental setup’s design because of the cables and the movement system. All
+                        things considered, the array should consist of hundreds of microphones, but that would
+                        lead to a several drawbacks, such as higher costs, higher performance requirements for the
+                        acquisition system, and increasing technical difficulties, for instance, in the management of
+                        all the cables.
+                              From this perspective, the technique proposed in this paper makes it possible to origi-
+                        nally bypass the hurdles mentioned above. In fact, it uses knowledge of the object trajectory
+                        to virtually extend the beamforming array used in the direction of the object’s motion: for
+                        instance, if a 1D array is used for a pass-by measurement, the array is virtually expanded
+                        to become a 2D array. At the limit, a single microphone can also be virtualized to a 1D
+                        array. It is evident hereinafter that the source motion is an essential factor for the proposed
+                        method to succeed. This aspect is a fundamental difference when compared to the other
+                        state-of-the-art techniques which need to remove the source motion, with this being only a
+                        necessary measurement condition for the phenomenon under investigation to occur: for
+                        example, an airplane must be in flight for the sound to be detected in operating conditions.
+                              In [27], the idea of a mobile antenna for the evaluation and performance improvement
+                        of Direction of Arrival (DoA) is discussed. The tensor decomposition-based method for
+                        estimating the parameters of multi-path channel components is applied on a non-acoustic
+                        case (Wi-Fi transmitting and receiving).
+                              For the state of the art, the idea of mathematically enhancing a microphone array has
+                        been introduced in direction of arrival (DOA) problems [28–30]. Doblinger [31] extended
+                        the idea of an interpolated array to acoustic beamforming applications. Practically, he
+                        operates on the cross-spectral matrix acquired by means of an appropriate transformation
+                        that makes it possible to obtain a desired Point Spread Function (PSF). However, this
+                        technique is applicable only in the case of static sources and requires a complete microphone
+                        array. On the contrary, the idea proposed hereinafter is to exploit the source motion and
+                        can work also for a single microphone acquisition, thus opening a new scenario in pass-by
+                        and fly-over measurements.
+
+                        2. Theoretical Background
+                             Consider a steady monopole source of strength Q(t) moving subsonically with ve-
+                        locity v. In the formulation described, the velocity of the vehicle was chosen to be rather
+                        low, both in absolute terms and in angular terms with respect to the physical array. This
+                        allowed each individual chunk to be treated as “quasi-stationary” and sound propagation
+                        to be simplified. Vehicles in subsonic motion, as in the cases of automotive pass-by or
+                        aircraft fly-overs, are among the most frequent and interesting, and also make the calcula-
+                        tion of propagation simpler. The generalization of the proposed technique for the case of
+                        supersonic vehicles is possible and straightforward.
+                             The monopole position is a function of time expressed by xs (t). The knowledge
+                        of the vehicle trajectory is of paramount importance in the proposed technique. The
+Sensors 2025, 25, 362                                                                                                 4 of 20
+
+
+
+                        vehicle trajectory can be easily determined by supporting measurement techniques, such
+                        as the use of cameras, optical targets, and measurement of vehicle speed (usually but
+                        not necessarily constant). The monopole, i.e., a pressure point source, emits a sound
+                        perturbation propagating to an observer at x in the far field according to the law described
+                        by the Green’s propagation function for the wave equation G (xs , x, t − τ ) [32]
+
+                                                                          1
+                                              G (xs , x, t − τ ) =               δ(t − τ − |xs − x|/c0 ).                (3)
+                                                                     4π |xs − x|
+
+                             Equation (3) represents an impulsive, spherically symmetric wave expanding from
+                        the source at xs at the speed of sound c0 .
+                             Thus, the pressure due to the monopole considered perceived by the observer at x can
+                        be expressed as follows:
+                                                           Z ∞
+                                                       1         Q(τ )δ(t − τ − |x − xs (τ )|/c0 )
+                                          p(x, t) =                                                dτ
+                                                      4π   −∞              |x − xs (τ )|
+                                                                                                                         (4)
+                                                                             Q(τe )
+                                                  =                                                             .
+                                                      4π |x − xs (τe )|| ∂τ
+                                                                          ∂
+                                                                            (t − τ − |x − xs (τ )|/c0 )|τ =τe
+
+                             Here, the emission time τe can be obtained as the solution of
+
+                                                              c0 (t − τe ) = |x − s(τe )|.                               (5)
+
+                             In other words, the sound received by the microphone at time t was emitted by the
+                                                                                 |x−xs (τe )|
+                        source at a time τe , where the quantity ∆t = t − τe =      c0        = cR0 is the interval needed by
+                        the sound to propagate from the source to the microphone. If the source is stationary, then
+                        the position xs (t) is constant for each time t, i.e., R/c0 = const, ∀t, thus t = τe + const, ∀t .
+                        In the case of a moving source, instead, the source-to-observer relative position changes at
+                        each emission time.
+                             By considering a subsonic motion and recalling the definition of Mach vector in
+                        Equation (6)
+
+                                                                   v
+                                                             
+                                                              M = c0
+                                                             
+                                                                                                                         (6)
+                                                                                |v|
+                                                                  M = | M | = c0
+                                                             
+
+
+                        the Equation (4) can be rewritten as
+
+                                                                          Q(t − R/c0 )
+                                                           p(x, t) =                      ,                              (7)
+                                                                        4πR(1 − M cos θ )
+
+                        where θ indicates the angle between the direction of observation and the source motion one.
+                        Compare now Equation (7) to the one describing the sound field of a stationary monopole
+                        (Equation (8))
+                                                                        Q(t)
+                                                              p(x, t) =      .                                  (8)
+                                                                        4πR
+                              It can be seen that the source motion affects the actual amplitude received by the
+                        microphone by a factor (1 − M cos θ ), called the Doppler factor, which depends on the
+                        relative speed between the source and observer in the direction of observation. As is well
+                        known, the Doppler effect also leads to a variation in the actual frequency of the sound
+Sensors 2025, 25, 362                                                                                             5 of 20
+
+
+
+                        perceived by the observer. In particular, the Doppler frequency f D can be expressed as a
+                        function of the actual source frequency f by Equation (9)
+
+                                                                          f
+                                                             fD =                                                    (9)
+                                                                    (1 − M cos θ )
+
+                             The problem of beamforming on moving sources is well-known in the state of the art
+                        and can be easily solved by the time-domain formulation of the delay&sum algorithm [33].
+                        Practically, three steps are needed:
+                        1.   Sound field discretization in a series of focus points, each representing a monopole
+                             source, the power of which is estimated by the following steps. It should be noted that
+                             focus points cover the area in which the emitting object is supposed to be localized:
+                             they constitute an investigation surface, fixed to the object (i.e., moving with it),
+                             within which the real source is searched.
+                        2.   De-Dopplerization of the signals acquired by the microphones of the array. This step
+                             is necessary to remove the effect of the object’s motion from the acquired signals.
+                             In other words, this step involves changing the reference system to one fixed on the
+                             moving object to simulate the case of a static object. Practically, a focus point at a
+                             time is considered as the actual source; source-to-observer propagation delays are
+                             calculated and compensated to virtually align the array microphones in the source’s
+                             direction of sight (i.e., the focus point being considered).
+                        3.   Sum of de-Dopplerized signals, obtained by considering one focus point at a time.
+                             This step exploits the concept of constructive and destructive interference: signals
+                             that are correctly de-Dopplerized correspond to microphones correctly aligned and
+                             distributed on the same wavefront of the source’s sound. Their signals are in phase,
+                             constructively interfering to yield a high power estimate for the monopole at the focus
+                             point being considered. Conversely, if the array is focused on a focus point where
+                             there is no source, the microphone signals are out of phase and destructively interfere,
+                             resulting in a low power estimate for the monopole.
+                             To achieve the correct de-Dopplerization of the signal, a precise knowledge of the
+                        object’s position at the time of acquisition is essential so that the exact source-to-microphone
+                        propagation delays can be assessed. One of the most critical aspects of this step is the signal
+                        re-interpolation needed to implement the correct delays. Howell [6] showed that a higher
+                        SNR can be obtained by measuring with a sampling frequency at least five times higher
+                        than the maximum frequency of interest.
+                             The technique proposed here introduces a new way to fully exploit the de-Dopplerized
+                        signals by adding a further step before summing them together. In practice, a virtual array
+                        of sensors with an aperture as large as the source trajectory extent is obtained, thereby
+                        increasing the actual resolution of beamforming results.
+
+                        3. Measurement Technique Description
+                             In this section, the proposed technique is described.
+                             Consider the fly-over measurement sketched in Figure 1. The airplane is the object
+                        under investigation and is moving along the trajectory xS . Its acoustic emission is not
+                        changing in time. A beamforming array, called the acquisition array, is measuring the
+                        sound field on the ground.
+                             In Figure 1, it is also shown how the fly-over experiment appears if the procedure is
+                        applied. Practically, it changes the reference system to be fixed on the airplane, which thus
+                        sees the acquisition array moving with the same, but opposite, direction.
+                             The proposed procedure consists of obtaining a virtualized array that extends along
+                        the object trajectory and is composed of a much larger number of sensors, for each of which
+Sensors 2025, 25, 362                                                                                           6 of 20
+
+
+
+                        the sound pressure signal that would be acquired if the virtual microphones were real
+                        is assessed.
+                              Both the cases of linear and rotational motion can be treated. The linear case is
+                        discussed in detail, while the straightforward extension to the rotational case is addressed
+                        further on.
+
+
+
+
+                                                  (a)                                                    (b)
+
+                        Figure 1. Traditional (a) vs proposed approach (b) in fly-over test.
+
+                        Linear Motion
+                             With respect to the conventional implementation of beamforming on moving sources,
+                        the proposed procedure presents more complicated data processing that can be summa-
+                        rized, in practice, in seven steps:
+                        1.   Step 1: Fly-over (or pass-by) measurement is performed
+                             Consider the case in which an object, emitting a sound at frequency f , is moving
+                             with a velocity v and whose related sound field is sampled by a microphone array.
+                             The array is virtualized in the direction of −v and therefore, at the limit, a complete
+                             array can be obtained by the acquisition of a single microphone. Hence, without a
+                             loss of generality, the simplest case is considered in the following, as the extension to
+                             an array composed of more real microphones is straightforward.
+                             In the example studied, the object velocity has only one component different from
+                             zero, i.e., v = {v; 0; 0}, and the sound field is sampled by a single microphone at xM
+                             with a sampling frequency f s for an observation time T.
+                             The simultaneous acquisition of both the sound pressure and the actual airplane posi-
+                             tion is performed so that the object position is known at all times and is synchronized
+                             with the sound pressure acquisition.
+                             Let Q(τe ) be the strength of the monopole source at position xS at the emission time
+                             τe . The signal p M measured by the microphone at xM is expressed by Equation (7).
+                             In other words, that equation can be written as the following formulation [33]:
+                                                                    Q(τe )
+                                                  p M (xM , t) = F(xs ,xM ,τe ,t)
+                                                 
+                                                                                                                  (10)
+                                                        F (xs , xM , τe , t) = pQM = 4πR(1 − M cos θ )
+                                                 
+                                                 
+
+
+                             where F is the moving monopole-to-microphone transfer function, which also eval-
+                             uates the Doppler amplification. The Doppler frequency shift, on the other hand,
+                             can be corrected by properly considering the times in Q and pM ; by considering the
+                             monopole radiation at equally spaced emission times τe , the microphone receives the
+                             signal at the time t, which is equal to the time needed for the sound field to propagate
+                             from the source to the microphone at the considered instant τe .
+Sensors 2025, 25, 362                                                                                             7 of 20
+
+
+
+                        2.   Step 2: Time history separation into segments
+                             The sound pressure signal and actual object position are separated into subsequent
+                             time segments. In each segment, the airplane flies from a point, namely xS0 or xS1 ,
+                             to another at a distance depending on both v and Tk .
+                             Theoretically, there are no constraints for the time segment selection: they can be of
+                             different lengths, with or without overlapping, covering the entire observation time
+                             or not. Referring still to the simplest case, here the time segments are considered to
+                             have a constant length TK , without overlapping, and covering the entire observation
+                             time. The number of time segments into which the time history is divided is then
+
+                                                                                 T
+                                                                         N=⌊        ⌋.                              (11)
+                                                                                 TK
+
+                        3.   Step 3: Backward propagation
+                             The microphone signal is de-Dopplerized by considering the position and velocity of
+                             the object acquired. In this way, the source strength in each focus point is reconstructed
+                             by projecting it back to the object, which begins to move with it.
+                             The de-Dopplerized signal pk,ded at the real microphone is obtained by the following
+                             equation, where R(tk ) is the distance between the source and the microphone at the
+                             considered time:
+
+                                                  pk,ded (tk ) = p M (tk + ∆t prop,k ) · (1 − M cos θk ) =
+                                                                             R(tk )                                 (12)
+                                                              = p M (tk +           ) · (1 − M cos θk )
+                                                                              c0
+
+                             The source strength Qk = Q(tk ) is estimated by advancing the de-Dopplerized
+                             signal for the propagation time in stationary conditions, hereinafter referred to as the
+                             back-propagation time tbp
+                                                         
+                                                          Qk (τe,k ) = pk,ded (tk − tbp )
+                                                         
+                                                                                                                    (13)
+                                                         
+                                                          t        R(k · Tk )
+                                                               bp =   c0
+
+                             where the source strength is expressed in terms of the kth emission times τe,k . After
+                             the de-Dopplerization, the situation is re-created where the source is fixed at xS0 and
+                             the microphone is fixed at xM .
+                             For each time segment k, the signal acquired by the microphone and the source
+                             trajectory are, respectively:
+                                         (
+                                             pk = p M (tk )
+                                                                f or tk = τe = k · TK , . . . (k + 1) · Tk − 1.     (14)
+                                              xk = xs (tk )
+
+                             In Equation (14), it is assumed that the acquisition time t coincides with the emission
+                             time τe .
+                        4.   Step 4: Virtualized array definition
+                             In practice, by considering each time segment separately, it is as if the entire ex-
+                             periment is actually split in a number of sub-experiments, each extending for an
+                             observation time coincident with Tk , with each subsequent and not simultaneous,
+                             and with each referred to different source positions, and consequently, to different
+                             source-to-microphone positions. This condition makes it possible to consider, in the
+                             moving object reference system, each time a different segment acquired in a differ-
+                             ent position, in which we can imagine a virtual array is placed (2. Subsequently,
+Sensors 2025, 25, 362                                                                                              8 of 20
+
+
+
+                             the number of virtual microphones obtained is equal to N. If the monopole is moving
+                             with linear motion, the arrangement of the microphones in this case is a uniform
+                             linear array (ULA) in the direction of the motion. The spacing between two adjacent
+                             microphones is equal to ∆x = ||v|| · TK .
+                             A virtual microphone is associated with each time segment. To locate it, it is necessary
+                             to consider the sub-experiment that the time segment is referring to. In practice,
+                             the initial object-to-microphone vector distance of the sub-experiment is considered.
+                             The corresponding virtual microphone location, xMi , is obtained by fixing −Ri on the
+                             reference object position xS0 .
+
+
+
+
+                                                          (a)
+
+
+
+
+                                                          (b)
+
+                        Figure 2. Scheme of a pass-by measurement. (a) Reference frame fixed on the microphone, (b) refer-
+                        ence frame fixed on the source.
+
+                        5.   Step 5: Forward propagation
+                             Virtual microphones can be placed at xM0 , xM1 , xM2 , and so on, and the sound
+                             pressure signal they would have acquired can be obtained from the source strength at
+                             each time segment by using the Green’s propagation function, considering the source
+                             stationary in xS0 .
+                             The signal on the virtual microphone p Mvk is then calculated by applying the Green’s
+                             propagation function to the source strength:
+
+                                                                                Qk (τe,k + Rc0k )
+                                                                p Mvk (tk ) =                                        (15)
+                                                                                     4πRk
+Sensors 2025, 25, 362                                                                                         9 of 20
+
+
+
+                             where Rk is the distance between the source and the virtual microphone. By repeating
+                             this procedure for all the N time segments, N virtualized microphones can be obtained
+                             with their relative time histories.
+                        6.   Step 6: Synchronization of virtual microphones
+                             The different sub-experiments are asynchronous, but subsequent, and, above all,
+                             derive from the same acquisition: therefore, the phase relations among them are
+                             known. This makes it possible to re-synchronize the virtual signals so that the time
+                             vector becomes the same for all of them, and they are corrected in terms of relative
+                             phase. To reproduce the simultaneity of the virtual microphone acquisition, the delays
+                             among the time segments also need to be compensated. This can be completed by
+                             simply advancing the signals obtained so far by the proper quantity, as shown in the
+                             following equation:
+
+                                              p Mvk (τe ) = p Mvk (tk − k · TK )   for k = 1, · · · K.          (16)
+
+                             It can be noticed that the time segments originate from a single acquisition; thus,
+                             the synchronization can be performed using the equation above, without the need for
+                             a sync signal, such as a trigger.
+                             Equation (16) collects the signals of the virtual array and represents the sound pres-
+                             sures that would be acquired by the array if it were real and the source were fixed
+                             at xS . To localize the sources, beamforming should be performed by considering the
+                             source at each time in a different focus point. In other words, this procedure should
+                             be repeated for each focus point; thus, for each focus point, a set of p Mvk signals is
+                             obtained. The method to combine these signals is detailed below.
+                             In the more general case of an acquisition array composed of Nacq microphones,
+                             the virtual array is composed of N · Nacq sensors. For instance, consider Figure 3,
+                             where the microphone array used for the measurement is a line along the y-direction,
+                             and the source is moving in the x-direction. During T, the source covers the space ∆x.
+                             By applying the proposed procedure with uniform time segment length and without
+                             overlap, the virtual microphones added to the array are the gray ones. The over-
+                             all array gains a new large aperture along the x-axis, increasing the resolution in
+                             that direction.
+                        7.   Step 7: Beamforming and sources localization in the proposed procedure
+                             From the previous steps, the virtual signals are obtained. The number of microphones
+                             constituting the array is equal to the number of time segments considered in the
+                             observation time. The virtual signals can be exploited to perform beamforming and
+                             localize acoustic sources within the focus plane over the object.
+                             Actually, all the beamforming techniques, including deconvolution methods, can be
+                             applied to the proposed procedure’s output. However, they all need a re-formulation,
+                             because a set of virtual signals is obtained for each focus point. In the following,
+                             the conventional beamforming (CB) technique is formulated, as it is the most fre-
+                             quently used technique.
+                             The starting point is the same as for all the beamforming techniques: the sound field,
+                             where the source is assumed to be, is discretized into a series of L focus points, each
+                             representing an emitting monopole and moving like the object. Each focus point is
+                             considered as the actual source in the proposed procedure. In other words, the proce-
+                             dure from step 2 to step 4 should be repeated once for each focus point. Each time, the
+                             source considered coinciding with one of the focus points, so the de-Dopplerization,
+                             backward propagation, and forward propagation should be performed assuming that
+                             the actual source is the focus point considered.
+                             According to the previously mentioned procedure, the virtualized array is formally
+Sensors 2025, 25, 362                                                                                           10 of 20
+
+
+
+                             obtained only in step 4th. However, once the time segment length has been decided,
+                             the set of virtual microphones can be derived only once from the information about
+                             the object’s trajectory. In fact, the input necessary to obtain the microphone arrange-
+                             ment is just the variation in the object–microphone distance, which is constant for all
+                             focus points, as the focus plane is built with the object itself.
+                             For each focus point, the signals p Mvk (τe ) from Equation (16) are estimated and
+                             indicated as pl , where the subscript l indicates that this set of virtual signals was
+                             obtained for the lth focus point. Similarly, from the virtual signals, the lth cross-
+                             spectral matrix can be obtained as
+
+                                                                                  1
+                                                               CSMl =               p p∗                           (17)
+                                                                                  2 l l
+                             where pl is the spectral representation of pl .
+                             By defining the steering vector to the lth focus point as
+                                                                             2π f Rk
+                                                                        −i     c0
+                                                                    e
+                                                           gl = {                      }k=1,··· N                  (18)
+                                                                        4πRk
+
+                             the amplitude of the monopole at the lth focus point can be obtained using the CB
+                             equations [33]:
+
+                                                                        g∗l CSMl gl
+                                                              Al =                   .                             (19)
+                                                                            ∥ g l ∥4
+
+                             As is commonly performed in CB, by removing the autospectra from the CSMl , the
+                             SNR of the maps increases, as the self-noise on the microphones is removed. The map
+                             obtained is similar to the one from CB, and a deconvolution algorithm can be applied
+                             to filter the array PSF and increase the final SNR.
+
+
+
+
+                        Figure 3. Example of a virtual array obtained by applying the proposed procedure to a ULA array
+                        extending in the z-direction. The source is considered fixed at xS = xS (t0 ).
+
+                        Rotational Motion
+                             The extension to the case of the source in rotational motion is straightforward. With ref-
+                        erence to Figure 4, the source at xs is moving with an angular velocity ω, and a microphone
+Sensors 2025, 25, 362                                                                                             11 of 20
+
+
+
+                        is fixed at xM . The relative position between the source and the microphone changes,
+                        and this can be exploited to virtualize the real microphone acquisition. Even in this case,
+                        the acquisition time is split into N time segments, and the N virtual microphones are
+                        obtained as shown in the figure.
+                              From an analytical point of view, the formulation remains the same as expressed in
+                        Equations (14)–(16), with the only difference being that the Mach number vectors have two
+                        components that change each time.
+
+
+
+
+                                                    (a)                                           (b)
+
+                        Figure 4. Scheme of the proposed procedure approach on a rotating object (a) Source motion,
+                        (b) Virtual array.
+
+                        4. Results and Discussion
+                        4.1. Numerical Simulation
+                             In order to demonstrate the performances of the proposed procedure and to analyze
+                        the limits and sensitivity of the technique, a numerical model has been developed. The
+                        simulated conditions are illustrated in Figure 5: two monopole sources were considered,
+                        moving with the same velocity v = 10 ms−1 and emitting at the same frequency f = 2 kHz.
+                        Their distance in the x direction is equal to 0.15 m, and in the y direction, it is 0.3 m. All the
+                        beamforming maps of beamforming were calculated on a focus plane with a resolution of
+                        0.02 m. Up to this point, the analysis was performed by considering a single microphone
+                        acquisition, which, when virtualized, gives rise to a uniformly spaced linear array. In this
+                        subsection, the investigation progresses to actually check the resolution of the virtual array.
+                        Unlike before, a multiple sensor acquisition array is considered.
+
+                        4.1.1. Resolution Capability and Comparison with Standard Techniques
+                             In order to verify the actual performances obtainable through the proposed procedure,
+                        these results were compared with those achievable using state-of-the-art techniques. Since
+                        the procedure can be applied to pass-by or fly-over measurements, the state-of-the-art
+                        technique chosen for comparison is the classical time-domain beamforming with different
+                        array configurations.
+                             In this paper, we chose to compare results of beamforming in its classical and simplest
+                        formulation (Delay-and-Sum) to highlight potential limitations of the proposed technique,
+                        which would be hidden by more sophisticated beamforming formulations.
+Sensors 2025, 25, 362                                                                                           12 of 20
+
+
+
+
+                        Figure 5. Illustration of simulated conditions.
+
+                             The proposed procedure makes it possible to increase the acoustic information col-
+                        lected from the object: data can then be processed using typical algorithms used in beam-
+                        forming. The conditions that the array must satisfy are dependent on the post-processing
+                        strategies and not the virtualization process. While the position of the microphones in the
+                        direction transverse to motion is dictated only by their physical location, the position in the
+                        direction of motion certainly depends on the speed of the vehicle but can also be changed
+                        at will through a different choice of the instants at which each chunk of the signal, which
+                        determines a new set of virtual microphones, is chosen. This makes it possible, from the
+                        same data acquired in the test, to construct a different array depending on the beamforming
+                        algorithm chosen. Regarding this, it is also noted that inverse beamforming techniques
+                        have much less demanding microphone distribution requirements, simplifying array con-
+                        struction. For the same reasons, the proposed technique is compatible with any type of
+                        sound (multi-tonal, harmonic or noise sources) because the first part of the processing
+                        operates in the time domain, and the difference between different sounds could impact
+                        the later processing, regardless of the virtual microphones procedure. In particular, three
+                        situations were considered:
+                        1.   Standard array with Nacq = 50: the acquisition array is composed of 50 microphones,
+                             i.e., the same number of microphones as the acquisition array used in case 3. They are
+                             organized in a typical arrangement for pass-by measurements, as shown in Figure 6.
+                             The array covers an aperture of 10 m, which is a compromise, for the given small
+                             number of microphones, between resolution and SNR at high frequencies.
+                        2.   State-of-the-art array simulating the same array used by Sijtsma in [9] in the literature
+                             with Nacq = 243: the acquisition array is organized in an arrangement suited for the
+                             pass-by application (see Figure 6). It is a spiral array composed of 243 microphones
+                             within a radius of 12 m.
+                        3.   The proposed procedure test with Nacq = 50: the experiment is depicted in Figure 6.
+                             The acquisition array simulated is composed of 50 microphones arranged logarithmi-
+                             cally along the z-direction, covering a 12 m aperture. Nacq = 50 was chosen in order to
+Sensors 2025, 25, 362                                                                                           13 of 20
+
+
+
+                             obtain a good SNR, but this number can be further optimized. The array is positioned
+                             symmetrically with respect to the x-axis. The proposed procedure was applied by
+                             considering Tk = 0.01 s, without overlapping, and by considering Equation (11) as
+                             valid. The virtualized array obtained is thus composed of 4450 microphones arranged
+                             logarithmically along the y-direction and uniformly along the x-direction. The aper-
+                             ture gained in the x-direction is about 9 m, while the aperture in the z-direction
+                             remains unchanged.
+                             Figure 6 also presents the comparison among the three different situations: the column
+                        on the left illustrates the three different arrays used, while the one on the right shows the
+                        results of the pass-by measurements.
+                             It can be clearly seen that all the techniques compared correctly localized both sources
+                        and that the source main lobes are quite sharp. The advantages of the proposed technique
+                        are also evident. If we compare the proposed procedure to the standard array, the improve-
+                        ment in the SNR is clear. The virtual microphones have a strong impact on enhancing the
+                        acquisition, and the noise floor is much lower. In addition, the resolution is quite different,
+                        because in the standard array, it is necessary to distribute the available microphones in
+                        a 2D pattern, so the overall size of the array must be relatively small to guarantee an
+                        adequately small average distance between each microphone. On the other hand, if we
+                        compare the proposed procedure results to that of the state-of-art array, it is evident that
+                        the quality of the maps is quite similar, both in terms of SNR and resolution, despite
+                        a significant difference in the number of microphone which is five times smaller in the
+                        proposed procedure.
+
+                                    Array used                    Pass–by measurements
+
+
+
+
+                                                    (a) Simulation 1
+
+
+
+
+                                                    (b) Simulation 2
+
+                        Figure 6. Cont.
+Sensors 2025, 25, 362                                                                                          14 of 20
+
+
+
+
+                                                     (c) Simulation 3
+
+                        Figure 6. Results obtained for simulations 1 (a), 2 (b), and 3 (c) in pass-by.
+
+                             In Figure 7, the same results are shown as sections passing through one source (the be-
+                        haviour across the other is quite similar). Again, it is evident that the proposed procedure’s
+                        results are quite similar to those of the state-of-the-art array and significantly better than
+                        those of the standard array. On the other hand, the section in x direction shows evident
+                        sidelobes in the plot. In this implementation, the proposed procedure generates a uni-
+                        formly spaced array in the direction of motion, and the sidelobes are the typical drawback.
+                        The spacing of the virtual microphone is discussed in the following section. To better under-
+                        stand the behavior of the proposed algorithm, the standard array, the state-of-the-art array,
+                        and the proposed procedure test were compared with steady sources, thereby eliminating
+                        contributions due to de-Dopplerization and source motion and highlight only the effect of
+                        the array shape. In a strict sense, this is a paradox for the proposed procedure, as it cannot
+                        work without source motion. To make this comparison, an array with Nacq = 4450 real
+                        microphones, arranged in the same pattern as the vitual array generated by the proposed
+                        procedure, was considered. In practice, we simulated the availability of a large number of
+                        real microphones and arranged them in the same pattern as the virtual ones calculated by
+                        the proposed procedure.
+                             In Figure 8, the results of this simulation are shown as sections along the x and
+                        y directions. These plots confirm the results shown in Figure 7. In fact, the proposed
+                        procedure’s plot is nearly identical to the reference one, apart from a slight wake of sources
+                        in the direction of motion in the pass-by case, due to imperfect de-Dopplerization.
+
+
+
+
+                                                                   (a)
+
+                        Figure 7. Cont.
+Sensors 2025, 25, 362                                                                                                   15 of 20
+
+
+
+
+                                                                      (b)
+
+                        Figure 7. Sections of Figure 6 results: (a) along the x direction, (b) along the z direction.
+
+                             Both in x and in y directions, the plots are quite similar to the pass-by ones: the
+                        proposed procedure correctly calculates the positions of the virtual microphones and the
+                        related signals, so that the virtual array behaves like real ones with the same pattern.
+
+
+
+
+                                                                (a)
+
+
+
+
+                                                                (b)
+
+                        Figure 8. Sections of results obtained on steady source with conventional beamforming (for the
+                        proposed procedure with Nacq = 4450 real microphones in the pattern of the array): (a) along the x
+                        direction, (b) along the z direction.
+Sensors 2025, 25, 362                                                                                           16 of 20
+
+
+
+                        4.1.2. Spacing of Virtual Microphones: Linear Motion
+                             Referring again to Figure 6, it can be observed that the virtual array obtained in that
+                        case has a regular pattern. This results from the selection of time segments in Equation (11).
+                        According to [14,15], the regularity of the sensor arrangement could affect the quality of
+                        beamforming results, as side-lobes may become significant.
+                             However, this problem can be mitigated by selecting the time segments differently,
+                        such that the virtual array is not regularly spaced. For instance, one method involves fixing
+                        the coordinates of the virtual microphones along the source trajectory and then selecting
+                        the time segment accordingly. Considering the simplest case, let us refer to a 1D virtual
+                        microphone array. As an example, a logarithmic arrangement was used for the virtual
+                        array pattern along the motion direction.
+                             In this case, the desired virtual microphone positions {xMvkk=1,···K } are selected within
+                        the total space traveled by the source during the acquisition time:
+                                                        
+                                                         xMvk = xS (tkstart )
+                                                        
+                                                                                                                   (20)
+                                                        
+                                                         t ∈ [t
+                                                           k     kstart , tkstart + Tk ]
+
+                             From the equation above, it is clear that the length of the virtual time histories must be
+                        equal for each simulated microphone. As a result, the samples in the acquired time history
+                        are exploited in different ways:
+                        1.   The spacing between the microphones at the extremities can be larger than the distance
+                             traveled by the source during Tk , so some samples are not considered at all.
+                        2.   The spacing between central microphones can be smaller than the distance traveled by
+                             the source during Tk , so some samples are used for more than one virtual microphone,
+                             causing overlapping in the time histories.
+                              For example, consider the simulation discussed earlier. A logarithmic array of 40
+                        microphones was created with a time segment length of 0.01 s. The results obtained are
+                        shown in Figure 9. It can be seen that the SNR is quite low compared to typical values for
+                        a similar “real” array. This behavior is due to the central microphones being associated
+                        with time histories that overlap by 70%. This does not occur for the microphones at the
+                        extremities. Consequently, the overlapping percentage is not constant, and its low-pass
+                        filter effect impacts the microphones differently, reducing the consistency.
+
+
+
+
+                        Figure 9. CB results: virtual array by 40 logarithmically spaced microphones.
+Sensors 2025, 25, 362                                                                                             17 of 20
+
+
+
+                        4.1.3. Spacing of Virtual Microphones: Rotational Motion
+                              In applications involving rotational motion, the relative position between microphones
+                        and the object is periodic if, as in common cases, the acquisition time is long enough to
+                        cover multiple rotations. In this scenario, the virtual microphones are distributed along a
+                        single circle of fixed radius. To avoid placing multiple microphones at the same position,
+                        the time segment length must be chosen appropriately. A simple but effective rule is that
+                        ω −1
+                         Tk must not be an integer. For instance, consider a source moving with an angular velocity
+                        of 50 Hz. The revolution period is Tp = 0.02 s. Further consider an observation time
+                        covering two revolutions. By choosing a time segment length of 0.01 s, four microphones
+                        would be virtually obtained: the first at position xMv0 , the second at xMv1 , but then the third
+                        would coincide with xMv0 , and the fourth would coincide with xMv1 . The rule mentioned
+                        above prevents this situation.
+
+                        4.2. Experimental Test
+                             To demonstrate the performance of the proposed procedure under real-world con-
+                        ditions, a simple test was conducted. A single-frequency sound source emitting at
+                        f = 4.58 kHz was installed on a bladed disk with a radius of r = 0.37 m. The disk
+                        was driven by an electric motor, with its velocity measured using an encoder with 4096
+                        pulses per revolution. A microphone is placed 1.2 m away in the axial direction. The motor
+                        velocity was tuned such that the tangential velocity of the sound source was v = 10 ms−1 .
+                        All beamforming maps were calculated on a focus plane with a resolution of 0.02 m. The
+                        test was performed using a single microphone acquisition, which, when virtualized, re-
+                        sulted in an equally spaced circular array with Nacq = 55. The beamforming map obtained
+                        is shown in Figure 10. Despite using only a single microphone, the technique successfully
+                        localized the sound source. The map is well-defined, and the source is correctly identified.
+                        Additionally, the map exhibits a wake effect along the real source trajectory, highlighted
+                        by plotting the results with a dynamic of 9 dB. This effect arises due to inaccuracies in
+                        defining the relative position between the rotor and the microphone, an aspect that requires
+                        careful evaluation.
+
+
+
+
+                        Figure 10. Experimental validation: the obtained virtual array and acoustic map .
+Sensors 2025, 25, 362                                                                                                       18 of 20
+
+
+
+                                 5. Conclusions
+                                      In this paper, a pre-processing method is presented to be applied to all those mea-
+                                 surements in which the object under investigation is moving and emitting in a stationary
+                                 way. The proposed procedure should be considered as an intermediate step between the
+                                 measurement phase and the standard beamforming calculation. In fact, no differences
+                                 need to be made to the standard beamforming acquisition procedure, apart from the fact
+                                 that different parameters should be considered in array design, as previously mentioned.
+                                 Similarly, the last step is always a beamforming calculation on the focus plane: it can be
+                                 performed using any desired algorithm, with minimal effort in correctly re-writing it. It is
+                                 noticed that, for common pass-by or fly-over applications, the acquisition time T is very
+                                 long (several minutes). Such a long time history would lead to a very high frequency
+                                 resolution for the subsequent beamforming analysis.
+                                      However, for practical acoustic applications, a smaller frequency resolution is prefer-
+                                 able. This means that, even if averages are performed, only a small part of the de-
+                                 Dopplerized signal is actually exploited for the beamforming analysis. By using the
+                                 proposed procedure instead, the virtual time histories extend for a virtual observation time
+                                 equal to Tk , significantly lower than the global observation time T. The proposed procedure
+                                 thus makes it possible to better exploit the acquired time histories, as no information is
+                                 wasted in the beamforming analysis.
+                                      The proposed procedure is compatible with different kinds of beamforming algo-
+                                 rithms, which allow for a further resolution increase [34]. The aim of the technique is to
+                                 virtually increase the array aperture by exploiting the object motion, as in case [35], to build
+                                 virtual microphones. The resolution of beamforming is thus highly increased. The main
+                                 difference from other techniques known in the state-of-the-art is that signals for each
+                                 virtual microphone are actually obtained, which also increases the SNR of beamforming
+                                 results. In this way, even with measurements performed by an array composed of a few
+                                 microphones (or even a single microphone), results with high resolution and SNR can be
+                                 obtained. From this perspective, the rules for the array design should change: since the
+                                 proposed procedure creates the desired resolution in the direction of motion, the available
+                                 microphones should be arranged along the other directions.
+
+                                 Author Contributions: All authors contributed equally to this work. All authors have read and
+                                 agreed to the published version of the manuscript.
+
+                                 Funding: This research received no external funding.
+
+                                 Institutional Review Board Statement: Not applicable.
+
+                                 Informed Consent Statement: Not applicable.
+
+                                 Data Availability Statement: Research data are available under request.
+
+                                 Conflicts of Interest: The authors declare no conflicts of interest.
+
+References
+1.    Michel, U. History of acoustic beamforming, BeBeC-2006-01. In Proceedings of the 1st Berlin Beamforming Conference, Berlin,
+      Germany, 22–23 November 2006; pp. 1–17.
+2.    Castellini, P.; Martarelli, M. Acoustic beamforming: Analysis of uncertainty and metrological performances. Mech. Syst. Signal
+      Process. 2008, 22, 672–692.
+3.    King, W.F., III; Bechert, D. On the sources of wayside noise generated by high-speed trains. J. Sound Vib. 1979, 66, 311–332.
+4.    Barsikow, B. Experiences with various configurations of microphone arrays used to locate sound sources on railway trains
+      operated by the db ag. J. Sound Vib. 1996, 196, 283–293.
+5.    To, W.M.; Yung, S.M. Power estimation of sound sources on low-speed electric trains using a deconvolution approach. J. Acoust.
+      Soc. Am. 1999, 105, 2350–2358. http://doi.org/10.1121/1.426858.
+Sensors 2025, 25, 362                                                                                                              19 of 20
+
+
+
+6.    Howell, G.P.; Bradley, M.A.; McCormick, M.A.; Brown, J.D. De-Dopplerization and acoustic imaging of aircraft fly-over noise
+      measurements. J. Sound Vibraion 1986, 105, 151–167.
+7.    Brooks, F.; Humphreys, W.M., Jr. Effect of directional array size on the measurement of airframe noise components, AIAA-99-1958.
+      In Proceedings of the Fifth AAA/CEAS Aeroacoustics Conference, Bellevue, WA, USA, 10–12 May 1999; pp. 1–20.
+8.    Oerlemans, S.; Sijtsma, P. Determination of absolute levels from phased array measurements using spatial source coherence. In
+      Proceedings of the 8th AIAA/CEAS Aeroacoustic Conference & Exhibit, AIAA/CEAS, Breckenridge, CO, USA, 17–19 June 2002;
+      pp. 1–14.
+9.    Sijtsma, P.; Stoker, R. Determination of absolute contributions of aircraft noise components using fly-over array measurements,
+      AIAA-2004-2958. In Proceedings of the 10th AIAA/CEAS Aeroacoustics Conference, Manchester, UK, 10–12 May 2004; pp. 1–24.
+10.   Sijtsma, P.; Oerlemans, S.; Holthusen, H. Location of rotating sources by phased array measurements, AIAA-2001-2167. In
+      Proceedings of the 7th AIAA/CEAS Aeroacoustics Conference, Maastricht, The Netherlands, 28–30 May 2001; pp. 1–35.
+11.   Camargo, H.E. A Frequency Domain Beamforming Method to Locate Moving Sound Sources. Ph.D. Thesis, Virginia Polytechnic
+      Institute and State University, Blacksburg, VA, USA, 2010; pp. 1–133.
+12.   Rayleigh, J. The theory of sound, no. v. 1. In The Theory of Sound; Macmillan: Dover, NY, USA, 1894; pp.1–480.
+13.   Johnson, D.; Dudgeon, D. Array Signal Processing; P T R Prentice Hall: Upper Saddle River, NJ, USA, 1993; pp. 1–512.
+14.   Mueller, T. Aeroacustic Measurements; Springer: Berlin/Heidelberg, Germany, 2002.
+15.   Christensen, J.J.; Hald, J. Beamforming, Technical Review No. 1—2004; Bruel and Kjaer, Sound & Vibration Measurements: Naerum,
+      Denmark, 2004.
+16.   Underbrink, J.R. Aeroacoustic phased array testing in low speed wind tunnels. In Aeroacoustic Measurements; Mueller, T.J., Ed.;
+      Springer-Verlag: Berlin/Heidelberg, Germany; New York, NY, USA, 2002; Chapter 3, pp. 98–217.
+17.   Brooks, T.F.; Humphreys, W.M. A deconvolution approach for the mapping of acoustic sources (DAMAS), AIAA-2004-2954. In
+      Proceedings of the 10th AIAA/CEAS Aeroacoustics Conference, Manchester, UK, 10–12 May 2004.
+18.   Dougherty, R.P. Extensions of DAMAS and benefits and limitations of deconvolution in beamforming, AIAA-2005-2961. In
+      Proceedings of the 11th AIAA/CEAS Aeroacoustics Conference, Monterey, CA, USA, 23–25 May 2005; pp. 1–18.
+19.   Sijtsma, P. Clean based on spatial source coherence, AIAA-2007-3436. In Proceedings of the 13th AIAA/CEAS Aeroacoustics
+      Conference, Rome, Italy, 21–23 May 2007; pp.1–21.
+20.   Fleury, V.; Bulté, J. Extension of deconvolution algorithms for the mapping of moving acoustic sources. J. Acoust. Soc. Am. 2011,
+      129, 1417–1428. http://doi.org/10.1121/1.3531939.
+21.   Castellini, P.; Sassaroli, A. Acoustic source localization in a reverberant environment by average beamforming. Mech. Syst. Signal
+      Process. 2010, 24, 769–808.
+22.   Castellini, P.; Sassaroli, A.; Paonessa, A.; Peiffer, A.; Roeder, A. Average beamforming in reverberant fields: Application on
+      helicopter and airplane cockpits. Appl. Acoust. 2013, 74, 198 – 210.
+23.   Zhang, J.; Squicciarini, G.; Thompson, D.; Sun, W.; Xiao, X. Dataset supporting the paper “A hybrid time and frequency
+      domain beamforming method for application to source localisation on high-speed trains”. Mech. Syst. Signal Process. 2023.
+      https://doi.org/10.1016/j.ymssp.2023.110494.
+24.   Bryden, I. Three dimensional acoustic mapping using small rotating arrays. J. Offshore Mech. Arct. Eng. 1989, 111, 318–322.
+25.   Cigada, A.; Lurati, M.; Ripamonti, F.; Vanali, M. Moving microphone arrays to reduce spatial aliasing in the beam-
+      forming technique: Theoretical background and numerical investigation.               J. Acoust. Soc. Am. 2008, 124, 3648–3658.
+      http://doi.org/10.1121/1.2998778.
+26.   Comesana, D.; Holland, K.; Wind, J.; de Bree, H. Adapting beamforming techniques for virtual sensor arrays, BeBeC-2012-10. In
+      Proceedings of the 4th Berlin Beamforming Conference, Berlin, Germany, 22–23 February 2012; pp. 1–11.
+27.   Zhang, R.; Cheng, L.; Zhang, W.; Guan, X.; Cai, Y.; Wu, W.; Zhang, R. Channel Estimation for Movable-Antenna MIMO Systems
+      Via Tensor Decomposition. IEEE Wirel. Commun. Lett. 2024, 13, 3089–3093.
+28.   Friedlander, B. The root-music algorithm for direction finding with interpolated arrays. Signal Process. 1993, 30, 15–29
+29.   Bronez, T.P. Sector interpolation of non-uniform arrays for efficient high resolution bearing estimation. In Proceedings of the
+      ICASSP, IEEE International Conference on Acoustics, Speech and Signal Processing—Proceedings, Seattle, WA, USA, 11–14 April
+      1988; pp. 2885–2888.
+30.   Hyberg, P.; Jansson, M.; Ottersten, B. Array interpolation and doa mse reduction. IEEE Trans. Signal Process. 2005, 53, 4464–4471
+31.   Doblinger, G. Beamforming with optimized interpolated microphone arrays, in: Hands-free Speech Communication and
+      Microphone Arrays, Trento, Italy, 6–8 May 2008; pp. 33–36.
+32.   Howe, M. Acoustics of Fluid-Structure Interactions; Cambridge University Press, The Edimburgh Building: Cambridge, UK, 1998;
+      p. 572.
+33.   Sijtsma, P. Experimental techniques for identification and characterization of noise sources. Adv. Aeroacoustics Appl. VKI Lect. Ser.
+      2004, NLR-TP-2004-165, 1–47.
+Sensors 2025, 25, 362                                                                                                            20 of 20
+
+
+
+34.   Battista, G.; Chiariotti, P.; Cigada, A.; Castellini, P. Order calibrated functional beamforming for constant mainlobe width. Appl.
+      Acoust. 2023, 202, 109172. https://doi.org/10.1016/j.apacoust.2022.109172
+35.   Battista, G.; Vanali, M.; Chiariotti, P.; Castellini, P. A comparison between aeroacoustic source mapping techniques for the
+      characterisation of wind turbine blade models with microphone arrays, ACTA IMEKO 2021, 10, 147–154.
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+

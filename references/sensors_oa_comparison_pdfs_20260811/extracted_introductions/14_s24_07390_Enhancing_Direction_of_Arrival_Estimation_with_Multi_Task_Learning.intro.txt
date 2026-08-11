@@ -1,0 +1,71 @@
+﻿Direction-of-Arrival (DOA) estimation is a task that finds applications in various
+Citation: Bianco, S.; Celona, L.; Crotti,   fields, including acoustics, wireless communications, sonar, and radar [1鈥?]. To address
+P.; Napoletano, P.; Petraglia, G.;          this problem, several methods have been proposed that can be grouped into traditional
+Vinetti, P. Enhancing Direction-of-         methods [1,5,6] and learning-based methods, which are mainly based on deep learning
+Arrival Estimation with Multi-Task          models [7,8]. DL methods have shown impressive advantages when the amount of data
+Learning. Sensors 2024, 24, 7390.           used for training is sufficiently large and, most importantly, if the data used for training
+https://doi.org/10.3390/s24227390           are representative of the reference scenario [9]. From a strictly technical point of view,
+Academic Editors: Ahmad Alsharoa,           DOA estimation is a regression problem where, in the most general case, the dimension of
+Abdelaali Chaoub and Mohamed                the target is not known a priori. This makes it challenging to apply traditional machine
+Selim                                       learning methods, which typically require training a model for each source. This issue
+                                            can be encountered in approaches that use models such as Support Vector Regressors
+Received: 23 September 2024
+                                            (SVRs) [10] or Support Vector Machine (SVM) [11]. There are also strategies that employ
+Revised: 11 November 2024
+                                            Radial Basis Functions (RBFs) [12,13]. In the latter case, the Number of Sources (NOS)
+Accepted: 19 November 2024
+                                            is fixed and assumed to be known a priori, while in the former, which considers the 2D
+Published: 20 November 2024
+                                            scenario, the problem is addressed by dividing the DOA grid into spatial sub-regions.
+                                                  Previous methods have relatively good performance in situations where the noise
+                                            power is very low, but the quality of the estimates degrades as the Signal-to-Noise Ratio
+Copyright: 漏 2024 by the authors.           (SNR) decreases and approaches zero (i.e., when the noise power is similar to that of
+Licensee MDPI, Basel, Switzerland.          the signal). Recently, several solutions have been proposed that utilize Deep Neural
+This article is an open access article      Networks (DNNs) [14]. These solutions employ various types of architectures, including
+distributed under the terms and             Fully Connected Neural Networks (FCNNs) [9,15,16], Convolutional Neural Networks
+conditions of the Creative Commons          (CNNs) [17鈥?1], and Recurrent Neural Networks (RNNs) [8,22]. The different approaches
+Attribution (CC BY) license (https://       not only differ in the type of architecture, but also in the input used. Some solutions employ
+creativecommons.org/licenses/by/
+                                            the covariance matrix (separating real and imaginary parts), sometimes vectorized [23,24],
+4.0/).
+
+
+
+
+Sensors 2024, 24, 7390. https://doi.org/10.3390/s24227390                                                        https://www.mdpi.com/journal/sensors
+Sensors 2024, 24, 7390                                                                                           2 of 17
+
+
+
+                         or distributed over multiple channels using CNNs [18,25], while others utilize complex-
+                         valued spatiotemporal neural networks [7]. Conversely, some methods directly use the
+                         received signal or operate in the frequency domain [26,27]. Several methods combine the
+                         source detection phase with the DOA determination phase or propose separate solutions for
+                         performing the two tasks. Some of these methods assume the number of signals to be known
+                         a priori [15,25]. In this regard, some neural models have been presented as replacements
+                         for traditional model order estimation methods for identifying the NOS [28,29]. In [28],
+                         two distinct types of input are evaluated: the real-valued vector consisting of the real and
+                         imaginary parts of the signal, and the covariance matrix of the received signals. In [29],
+                         the eigenvalues of the received signal鈥檚 covariance matrix are used as input for a regression
+                         network (ERNet) and for a classification network (ECNet). A similar strategy can be
+                         found in [26], where a neural regression model is implemented with multiple output
+                         branches, one of which is specialized in identifying the NOS. The adoption of deep learning-
+                         based approaches enhances performance and provides scalable, adaptable solutions that
+                         seamlessly integrate with other DOA-related tasks like AESA beamforming [30].
+                               In this paper, we present a novel CNN architecture designed to receive the covariance
+                         matrix of the source waveform as input and perform simultaneous estimation of the
+                         NOS and DOA. Our approach treats DOA estimation as a regression problem, while
+                         NOS estimation leverages an ordinal regression technique. The use of ordinal regression
+                         overcomes the limitation of previous methods by considering the relative distance between
+                         an erroneously predicted data sample and its ground-truth label. The model is trained
+                         end-to-end in a multi-task manner, enhancing its ability to utilize shared representations.
+                         This is especially useful in complex settings where traditional methods falter due to variable
+                         signal patterns, as it allows the model to understand and integrate the interactions and
+                         dependencies between the NOS and DOA tasks. To thoroughly evaluate the robustness and
+                         effectiveness of our proposed method, we conduct a comprehensive series of experiments.
+                         These tests assess the model鈥檚 performance on simulated data with characteristics different
+                         from those in the training dataset.
+                               The rest of this paper is as follows. A review of DOA methods is given in Section 2.
+                         Section 3 describes the signal model. Section 4 details the proposed multi-task CNN
+                         for DOA estimation. Section 5 and Section 6 present simulation results and conclusions,
+                         respectively.

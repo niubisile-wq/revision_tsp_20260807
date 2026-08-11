@@ -1,0 +1,92 @@
+protocol_version: "2026-08-10-as"
+
+model:
+  name: GCPR-DOA
+  max_sources: 3
+  hidden_dim: 128
+  use_geometry: true
+
+simulation:
+  batch_size: 16
+  sensors: 12
+  sensor_counts: [4, 6, 8, 10, 12, 16, 20, 24, 32]
+  geometry_kinds: [ula, planar, random]
+  evaluation_geometry_kinds: [ula, planar, spherical, random]
+  frequencies: 8
+  snapshots: 32
+  max_sources: 3
+  min_snr_db: -15.0
+  max_snr_db: 10.0
+  min_frequency_hz: 500.0
+  max_frequency_hz: 3500.0
+  aperture_m: 0.30
+  propagation_speed_m_s: 343.0
+  synthetic_stress_scenarios:
+    - name: nominal
+      overrides: {}
+    - name: low_snapshots
+      overrides:
+        snapshots: 8
+    - name: sensor_position_5mm
+      overrides:
+        sensor_position_jitter_m: 0.005
+    - name: sensor_dropout_25pct
+      overrides:
+        sensor_dropout_prob: 0.25
+    - name: coherent_sources
+      overrides:
+  coherent_sources: true
+  direction_domain: auto
+  direction_domain_by_geometry:
+    ula: azimuth_front
+    planar: upper_hemisphere
+    spherical: full_sphere
+    random: full_sphere
+
+training:
+  seeds: [20260807, 20260808, 20260809, 20260810, 20260811]
+  batch_size: 16
+  simulation_epochs: 30
+  steps_per_epoch: 500
+  locata_epochs: 15
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+
+loss_weights:
+  direction: 1.0
+  existence: 0.25
+  reconstruction: 0.1
+  reconstruction_schedule:
+    warmup_epochs: 5
+    candidates: [0.05, 0.1, 0.2]
+
+data:
+  locata_root: null
+  arrays: [benchmark2]
+  eval_arrays: [benchmark2, dicit, eigenmike, dummy]
+  tasks: [1, 3, 4, 5, 6]
+  window_seconds: 0.5
+  n_fft: 1024
+  frequency_bins: 8
+  validation_recordings:
+    - dev/task1/recording3/benchmark2
+    - dev/task3/recording3/benchmark2
+    - dev/task4/recording3/benchmark2
+    - dev/task5/recording3/benchmark2
+    - dev/task6/recording3/benchmark2
+
+evaluation:
+  existence_threshold: 0.5
+  refinement_steps: [0, 1, 2, 3]
+  bootstrap_draws: 10000
+  primary_metric: ospa_deg
+  ospa_cutoff_deg: 30.0
+  ospa_cutoff_sensitivity_deg: [15.0, 45.0, 90.0]
+  secondary_metrics: [source_count_exact_accuracy, source_count_f1, mean_angular_error_deg, median_angular_error_deg, p95_angular_error_deg, source_acc5, source_acc10, loc_f1_5, loc_f1_10, existence_brier, existence_ece, latency_ms]
+
+submission_gate:
+  require_unseen_geometry_gain: true
+  require_locata_multisource_gain: true
+  require_reconstruction_gain_in_simulation_and_measurement: true
+  require_five_seed_evidence: true
+  fallback_journal: Digital Signal Processing

@@ -1,0 +1,77 @@
+﻿Alessio Fascista, Arne Schumann and           The precision and accuracy of an acoustic-based DoA estimation are essential across
+Lars Sommer                              a spectrum of industries, spanning vital applications in both civilian and military sectors.
+                                         Encompassing critical domains such as defense, law enforcement, security [1], and surveil-
+Received: 5 March 2024
+                                         lance [2], reliable and precise DoA estimation ensures safety, strategic decision-making [3],
+Revised: 30 March 2024
+Accepted: 5 April 2024
+                                         and operational effectiveness. Applications such as gunshot DoA estimation [4], drone
+Published: 7 April 2024
+                                         DoA estimation [5], and automotive angle estimation [6] require highly accurate estimates
+                                         for optimal functionality.
+                                              The generalized cross-correlation algorithm (GCC) [7] is a relevant technique that
+                                         estimates DoA; one of its most prominent advantages is the reduced computational effort
+Copyright: 漏 2024 by the authors.        enabled by the time delay estimation (TDE) [5] between pairs of sensors. Utilizing the
+Licensee MDPI, Basel, Switzerland.       cross-correlation function of the signals, the GCC algorithm facilitates an accurate deter-
+This article is an open access article   mination of DoA, making it a highly reliable tool in spatial signal processing. Notably, its
+distributed under the terms and          adaptability spans across various domains, including underwater acoustics [8], terrestrial
+conditions of the Creative Commons       acoustics [9], and radar [10] systems. The algorithm鈥檚 remarkable capability to handle
+Attribution (CC BY) license (https://    diverse signal types and its resilience in noisy environments depend on the precision of the
+creativecommons.org/licenses/by/         TDE process [5].
+4.0/).
+
+
+
+
+Sensors 2024, 24, 2344. https://doi.org/10.3390/s24072344                                                       https://www.mdpi.com/journal/sensors
+Sensors 2024, 24, 2344                                                                                              2 of 21
+
+
+
+                               The TDE process, however, may be plagued by several factors that introduce errors,
+                         preventing an accurate DoA estimation [11]. A low signal-to-noise ratio (SNR) [12] consti-
+                         tutes one of the primary obstacles, as it weakens the discernibility of the signal of interest
+                         amidst background noise, leading to challenges in pinpointing the exact time delay of ar-
+                         rival. Furthermore, multipath propagation [13], a phenomenon where a signal arrives at the
+                         microphones through multiple paths, exacerbates the issue by causing time delay variations.
+                         This results in the reception of multiple, altered versions of the same signal, complicating
+                         the accurate identification of the original signal鈥檚 actual time of arrival. Additionally, errors
+                         in the measurement systems, including calibration inconsistencies (attitude and geometry
+                         of the array) [14] or hardware imperfections, further contribute to inaccuracies in time
+                         delay estimation, subsequently impacting the precision of DoA calculations. The cumu-
+                         lative impact of these factors on the acoustic signals leads to multiple peaks within the
+                         cross-correlation [5], resulting in misleading time delay estimations when considering only
+                         the peak of the cross-correlations with the highest amplitude (primary peak). Consequently,
+                         this multitude of peaks affects the accuracy of DoA estimation. Thus, addressing and
+                         improving this critical area in spatial signal processing is imperative for advancing the
+                         precision and reliability of DoA calculations.
+                               The method proposed herein presents a framework that harnesses an underempha-
+                         sized facet of the cross-correlation function: secondary peaks. By leveraging these sec-
+                         ondary peaks, our approach contributes to the precision of DoA estimation, elevating it to
+                         new levels of accuracy. Our methodology circumvents the traditional constraints associated
+                         with time delay estimation by introducing a reduced complexity cost function. The first
+                         stage of this innovative two-stage method uses a low complexity cost function that inte-
+                         grates the ZCS condition, enabling its calculation for all delay combinations. The second
+                         stage comprises a more computationally complex least-squares cost function that demands
+                         more computational effort but with fewer delay combinations due to the results obtained
+                         with the first stage, i.e., a small set of delay vectors that minimize the ZCS cost function.
+                               To illustrate the versatility of our approach, the method is applied to a challenging sce-
+                         nario involving the acoustic-based DoA estimation of drones, utilizing a four-microphone
+                         array setup. Our research underscores the potential of the proposed DoA estimation
+                         methodology through rigorous experimentation using both simulated and real-world
+                         data. This work propels the field of DoA estimation forward and has applications to
+                         near-real-time tasks.
+                               Our contributions to the field of DoA estimation include the following: (1) recognizing
+                         the full potential of the ZCS cost function by computing all possible combinations of
+                         estimated delays; (2) mitigating computational complexity, allowing a thorough exploration
+                         of delay combinations to filter a concise set of candidate delay vectors; (3) identifying that
+                         the ZCS cost function may yield sub-optimal solutions to the DoA estimation problem;
+                         (4) acknowledging the potential for refinement of results by applying the LS solution; and
+                         (5) developing a DoA estimator system that requires minimal time and effort for users to
+                         set up and maintain, as it does not necessitate previous training.
+                               This paper is organized as follows: Related work is presented in Section 2. Section 3
+                         presents a brief overview of DoA estimation methods and the zero cyclic sum condition,
+                         followed by a discussion on the TDE problem. Section 4 explains the dataset and the
+                         preprocessing scheme. Section 5 details the proposed DoA estimation method. Section 6
+                         presents the achieved results. Section 7 provides a discussion, while Section 8 concludes
+                         the paper.

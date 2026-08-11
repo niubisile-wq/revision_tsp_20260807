@@ -1,0 +1,22 @@
+baselines:
+  - name: SubspaceNet
+    repository: https://github.com/ShlezingerLab/SubspaceNet.git
+    commit: f2ef46423cebf1ee996deb99155138c67b6d28b4
+    scope: ULA synthetic experiments; adapt and retrain for each disclosed geometry
+    license_status: no repository license file found; do not redistribute
+  - name: DA-MUSIC-ICASSP
+    repository: https://github.com/DA-MUSIC/ICASSP22.git
+    commit: 744b83579ab8be710031372394cc61e2aa1c2e89
+    scope: ULA synthetic experiments and DeepMUSIC comparison
+    license_status: no repository license file found; do not redistribute
+  - name: DA-MUSIC-TSP
+    repository: https://github.com/DA-MUSIC/tsp22.git
+    commit: 3f803afed370a22f9d3440d65f3a2656c605501c
+    scope: main DA-MUSIC reproduction
+    license_status: no repository license file found; do not redistribute
+  - name: SDOA-Net
+    repository: https://github.com/chenpengseu/SDOA-Net.git
+    commit: 466462207a701c1724ca269eaa0778f84db4c032
+    scope: imperfect-array synthetic comparison
+    license_status: no repository license file found; do not redistribute
+

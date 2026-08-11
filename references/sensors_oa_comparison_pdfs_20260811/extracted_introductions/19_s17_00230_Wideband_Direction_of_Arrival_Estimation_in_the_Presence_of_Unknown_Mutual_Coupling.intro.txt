@@ -1,0 +1,54 @@
+﻿Wideband antenna arrays have attracted tremendous interest in various fields including radar,
+radio astronomy, and wireless communications [1,2]. Most array signal processing algorithms, such as
+direction of arrival (DOA) and digital beamforming (DBF), are sensitive to array errors because they
+rely crucially on the prior knowledge of the array manifold. However, actual array systems are
+inevitably affected by unknown mutual coupling effects between the elements, which may lead to
+substantial performance degradation [3,4].
+     A variety of methods have been proposed to mitigate mutual coupling effects in narrowband
+applications. It is possible to estimate the mutual coupling matrix (MCM) using a network analyzer
+and computational electromagnetic solvers [5,6]. However, the methods are time-consuming and
+essentially impractical once arrays are in operation. In [7,8], an alternating minimization procedure for
+both DOA and mutual coupling parameters was created based on the subspace principle. Procedures
+of this type, however, usually suffer from serious ambiguous problems and have high computational
+complexity due to multidimensional searches in nonlinear optimization. An improved method resulted
+from the application of a group of auxiliary elements on the boundaries of the uniform linear array
+(ULA), and led to the development of a simple and effective DOA estimation algorithm [9鈥?1].
+This algorithm requires no calibration sources or iterations and behaves robustly through mutual
+coupling. A two-dimensional DOA estimation method for an L-shaped sensor array is proposed
+in [12]. This method employs two collocated antennas to reduce the mutual coupling effects.
+     In recent years, wideband signals have been widely used in various applications, such as passive
+radar and sonar, and many wideband DOA estimation algorithms have been proposed [13,14].
+
+
+Sensors 2017, 17, 230; doi:10.3390/s17020230                                    www.mdpi.com/journal/sensors
+Sensors 2017, 17, 230                                                                                  2 of 13
+
+
+
+Compared to the narrowband situations, DOA estimation for wideband ULA in the presence of
+unknown mutual coupling seems to be more difficult, since mutual coupling is a frequency-dependent
+phenomenon [15鈥?7]. In [18], the method of moments (MOM) is employed to quantize and eliminate
+the mutual coupling effects on DOA estimation over a wideband range of frequencies. An improved
+DOA estimation technique for ultra-wideband electromagnetic waves is studied in [19]. The technique
+combines interferometry and a modified multiple signal classification (MUSIC) method to mitigate
+mutual coupling effects. In [20,21], narrowband MCMs at some discrete frequencies are calculated
+firstly based on the receiving mutual impedance method or the element pattern reconstruction method,
+then, utilizing the system identification methods, a wideband calibration matrix is obtained, which can
+be used to compensate the mutual coupling effects at all frequencies. An analysis of wideband DOA
+estimation taking account of mutual coupling effects is presented in [22鈥?4]. The wideband signals
+are decomposed into multiple discrete narrowband components, and the transforming matrices are
+decoupled by the MCMs at the corresponding sub-bands to eliminate mutual coupling.
+      The above wideband DOA estimation algorithms are based on the assumption that the MCMs
+at all frequencies are perfectly known beforehand. In practice, however, the MCMs vary with
+environmental factors such as temperature, humidity and vibration, and have to be recalculated
+when the environment changes. During the operation of array systems, it may be difficult to carry out
+the measurements owing to heavy workloads.
+      In this paper, we are concerned with wideband DOA estimation for ULA in the presence of
+unknown mutual coupling. Based on the property that the MCM at any frequency is a Toeplitz
+matrix, we propose a new wideband DOA estimation algorithm. The algorithm can estimate the
+DOAs accurately without any prior knowledge of mutual coupling. It is computationally efficient and
+feasible for the applications in real-time systems.
+      This paper is organized as follows: In Section 2, the model of wideband ULA with unknown
+mutual coupling is presented; Section 3 illustrates the proposed algorithm to estimate wideband DOA
+without any prior knowledge of mutual coupling; Computer simulations are shown and analyzed in
+Section 4, followed by conclusions in Section 5.

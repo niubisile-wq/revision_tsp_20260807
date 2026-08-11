@@ -1,0 +1,96 @@
+﻿Revised: 21 February 2025                      In recent years, the field of drone technology has experienced remarkable advance-
+Accepted: 13 March 2025                  ments, drawing substantial attention from various industries. Due to their compact size
+Published: 20 March 2025                 and high maneuverability, drones have found widespread applications in areas such as
+Citation: Lim, J.; Joo, J.; Kim, S.      aerial photography, logistics, communications, and environmental monitoring [1鈥?]. Al-
+Performance Enhancement of Drone         though these features enable numerous positive applications, they also raise concerns about
+Acoustic Source Localization Through
+                                         potential misuse, with increasing reports of drones being used for malicious purposes.
+Distributed Microphone Arrays.
+Sensors 2025, 25, 1928. https://
+                                         Incidents involving unauthorized drone operations near airports and attacks on public
+doi.org/10.3390/s25061928                institutions or individuals have been documented [4,5]. Consequently, the development of
+                                         effective anti-drone systems has become critical, both in civilian and military contexts, to
+Copyright: 漏 2025 by the authors.
+Licensee MDPI, Basel, Switzerland.
+                                         prevent accidents and enable rapid response to such threats.
+This article is an open access article         An anti-drone system functions by detecting unauthorized drones and tracking their
+distributed under the terms and          locations to prevent malicious activities. Accurate localization of a drone is a key compo-
+conditions of the Creative Commons       nent in developing an effective anti-drone system, and numerous signal processing and
+Attribution (CC BY) license
+                                         localization techniques have been actively explored for this purpose. Prominent technolo-
+(https://creativecommons.org/
+                                         gies include ultraviolet (UV) detection, thermal imaging, magnetic sensors, and acoustic
+licenses/by/4.0/).
+
+
+
+
+Sensors 2025, 25, 1928                                                                                              https://doi.org/10.3390/s25061928
+Sensors 2025, 25, 1928                                                                                            2 of 25
+
+
+
+                         source-based localization methods. UV detection is effective in identifying drones by
+                         detecting UV signatures, especially in low-light conditions. Thermal imaging is beneficial
+                         for detecting drones based on heat emissions, making it suitable for night-time operations
+                         or situations with visual obstructions. Magnetic sensors are used to detect the metallic
+                         components of drones, which is advantageous in environments where visual and acoustic
+                         signals are compromised. Acoustic source-based localization methods are based on the
+                         unique sounds produced by drone propellers, providing a resilient approach in dynamic
+                         environments with frequent visual obstructions. Each technique presents distinct advan-
+                         tages and limitations, making them suitable for different environments and operating
+                         conditions [4鈥?]. Among these, acoustic source-based localization methods are particularly
+                         effective for drone detection as they are relatively resilient to environmental changes and
+                         provide high localization accuracy. Although acoustic signals may overlap with ambient
+                         noise, potentially leading to false detections, the characteristic sounds produced by drone
+                         engines or propellers offer a reliable means of tracking the sound source with precision.
+                         Specific filtering techniques, such as bandpass filtering, are typically employed to differ-
+                         entiate drone sounds from background noise, enhancing detection reliability. However,
+                         advanced methods such as spectral subtraction and adaptive noise cancellation were not
+                         specifically considered in this study and are potential areas for future exploration.
+                               Acoustic source localization is traditionally performed using triangulation meth-
+                         ods based on Time of Arrival (TOA), time difference of arrival (TDOA), and angle of
+                         arrival (AOA) measurements. These techniques are widely used in various localization
+                         applications due to their established high accuracy and robustness [7鈥?2]. Among these
+                         approaches, GCC-PHAT, as described by Pourmohammad and Ahadi, coupled with array
+                         signal processing, enables efficient and precise localization [12]. They proposed a real-time,
+                         high-accuracy 3D sound source localization technique using a simple four-microphone
+                         arrangement, which demonstrated the feasibility of achieving rapid localization with mini-
+                         mal hardware complexity. However, their method estimates AOA as azimuth, leading to a
+                         degree of inaccuracy because this simplification overlooks the intricate spatial variations
+                         necessary for accurately distinguishing three-dimensional positional attributes, especially
+                         in scenarios involving rapidly moving targets such as drones [12]. For instance, when a
+                         drone rapidly changes altitude, the incorrect estimation of azimuth can lead to significant
+                         localization errors, making it difficult to accurately track the drone鈥檚 real-time position
+                         and potentially causing delays in response actions. Calculating AOA as azimuth results
+                         in angular errors since the AOA does not accurately represent the true azimuth angle. In
+                         conventional acoustic source localization, the difference between AOA and azimuth is
+                         relatively small and may not cause significant performance deterioration. However, in the
+                         case of drones, where the sound source is at a very high altitude, the discrepancy between
+                         AOA and azimuth becomes more pronounced, causing localization errors. Therefore, it is
+                         crucial to perform localization while considering these differences.
+                               Array signal processing is critical for improving localization accuracy and is applied in
+                         numerous advanced research fields [13鈥?6]. Although azimuth can be effectively estimated
+                         using array signal processing, determining both AOA and azimuth separately with a single
+                         set of microphones leads to increased signal processing complexity and higher error rates.
+                         To address these challenges, we employ two sets of microphone arrays to achieve both
+                         computational simplicity and enhanced accuracy.
+                               The two sets of microphone arrays were positioned symmetrically on either side of the
+                         origin, each at a distance of 2 m. This distance was chosen to optimize the balance between
+                         spatial separation for effective triangulation and simplifying computational overhead,
+                         thereby enhancing localization performance in high-altitude scenarios. By adopting this
+                         configuration, we were able to develop a robust and efficient localization technique that ef-
+Sensors 2025, 25, 1928                                                                                           3 of 25
+
+
+
+                         fectively mitigates the computational burden while maintaining high accuracy, particularly
+                         for high-altitude drone localization.
+                               In this study, we propose a localization system that estimates the position of a drone
+                         by calculating both azimuth and elevation angles using two distributed microphone arrays,
+                         combined with TDOA measurements obtained through the GCC-PHAT technique. Unlike
+                         existing methods that often estimate AOA as azimuth or rely on single-array setups, our
+                         approach uses dual arrays to achieve higher accuracy and reduce computational complexity.
+                         This configuration mitigates angular errors inherent in traditional approaches for tracking
+                         drones at high altitudes. The effectiveness of the proposed method is validated through a
+                         series of simulations and experimental evaluations.

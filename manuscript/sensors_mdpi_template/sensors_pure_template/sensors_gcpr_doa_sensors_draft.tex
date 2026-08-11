@@ -1,0 +1,445 @@
+﻿%  LaTeX support: latex@mdpi.com
+%  For support, please attach all files needed for compiling as well as the log file, and specify your operating system, LaTeX version, and LaTeX editor.
+%  Local note: Sensors migration draft prepared from the project TSP manuscript on 2026-08-11.
+
+%=================================================================
+\documentclass[sensors,article,submit,pdftex,moreauthors]{Definitions/mdpi}
+\graphicspath{{figures/}}
+
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{ }
+\daterevised{ }
+\dateaccepted{ }
+\datepublished{ }
+\hreflink{https://doi.org/}
+
+%=================================================================
+% Full title of the paper
+\Title{Multi-Source DOA Estimation with Microphone Arrays Using Geometry-Conditioned Covariance Reconstruction}
+
+% MDPI internal command: Title for citation in the left column
+\TitleCitation{Geometry-Conditioned Covariance Reconstruction for DOA Estimation}
+
+% Author Orchid ID: enter ID or remove command
+%\newcommand{\orcidauthorA}{0000-0000-0000-000X}
+
+% Authors, for the paper
+\Author{Zixuan Liu $^{1}$ and Wei Xiong $^{2,3,*}$}
+
+% MDPI internal command: Authors, for metadata in PDF
+\AuthorNames{Zixuan Liu and Wei Xiong}
+
+% MDPI internal command: Authors, for citation in the left column
+\AuthorCitation{Liu, Z.; Xiong, W.}
+
+% Affiliations / Addresses
+\address{%
+$^{1}$ \quad Detroit Green Technology Institute, Hubei University of Technology, Wuhan 430068, China\\
+$^{2}$ \quad School of Electrical and Electronic Engineering, Hubei University of Technology, Wuhan 430068, China\\
+$^{3}$ \quad Department of Computer Science and Engineering, University of South Carolina, Columbia, SC 29201, USA}
+
+% Contact information of the corresponding author
+\corres{Correspondence: xw@mail.hbut.edu.cn}
+
+% Abstract
+\abstract{Microphone-array direction-of-arrival (DOA) estimation becomes challenging when the number of active sources, the array geometry, and the acoustic conditions vary across recordings. GCPR-DOA addresses this setting with a geometry-conditioned covariance-reconstruction estimator for broadband one- to three-source DOA estimation. The model encodes sensor-pair geometry and frequency information, aggregates valid pair features with masked symmetric pooling, predicts a set of three-dimensional source directions, and reconstructs cross-spectral matrices from the estimated directions, source powers, and noise. This design combines geometry-aware representation learning with a signal-domain reconstruction objective, linking the predicted directions to the measured array covariance. We evaluate the method under a locked five-seed protocol combining controlled synthetic scenes, LOCATA recordings, classical baselines, and paired ablations. On LOCATA, the three-refinement-step configuration obtains a mean OSPA of 56.12 degrees, a source-count F1 score of 0.94, and a mean latency of 37.68 ms across 83,295 evaluated frames. The evaluation reports a reproducible learned estimator for multi-source microphone-array sensing with explicit geometry conditioning, source-count estimation, covariance consistency, and measured real-time cost.}
+
+% Keywords
+\keyword{direction-of-arrival estimation; microphone arrays; sound source localization; covariance reconstruction; source-count estimation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\section{Introduction}
+
+Direction-of-arrival (DOA) estimation with microphone arrays is a basic requirement in many acoustic sensing systems. It appears in spatial audio capture, robot audition, acoustic scene analysis, surveillance, sound-source mapping, drone monitoring, and other source-localization tasks \cite{ref-nah,ref-robotics-survey,ref-mic-arrays-book,ref-sensors-03,ref-sensors-16}. In these settings, the estimator is rarely used under a single clean condition. The number of active sources can change, the array geometry may vary, and the recordings often include reverberation, noise, or sensor-dependent artifacts.
+
+In the Sensors literature on acoustic localization, DOA estimation is usually treated as part of the full sensing chain rather than as angle estimation alone. A microphone array must collect multichannel waveforms, preserve useful phase relations, process broadband observations, and report a direction estimate that a downstream system can actually use. In compact MEMS arrays and distributed acoustic sensors, the array layout is part of the measurement process. In robot audition and scene analysis, the number of active sources can change from frame to frame. That makes DOA estimation a joint problem of signal modeling, geometry handling, and source-set inference.
+
+The harder part is not just angular estimation. In a microphone array, spatial evidence is embedded in pairwise phase and magnitude relations that depend on sensor spacing, frequency, source direction, source power, and noise. A representation trained on one fixed channel order may mix source information with the layout of a particular array. That matters when microphones are reconfigured, dropped, or deployed as a distributed system. The output side has a similar problem. Multi-source DOA is naturally a set-valued task, but many estimators either assume a fixed source count or require that count as an external input.
+
+Classical acoustic-array processing gives a clear physical basis for this task. GCC and TDOA methods estimate relative delays, steered-response methods search directions through a steering model, subspace methods separate signal and noise components, and sparse methods fit a compact spatial representation \cite{ref-gcc,ref-srp,ref-music,ref-esprit,ref-sparse-array}. These methods remain useful because their assumptions are explicit. They also explain why array geometry, frequency, source count, and covariance structure should not be treated as incidental details. The same factors become harder to handle when the recording is broadband, reverberant, or collected with different arrays.
+
+Learning-based DOA estimators address part of this problem by replacing hand-designed spatial processing with data-driven representations. Convolutional, recurrent, and sound-event localization networks can learn acoustic patterns from multichannel features and have been used for noisy or reverberant scenes \cite{ref-cnn-noise-doa,ref-crnn-doa,ref-seldnet,ref-crnn-ambisonics,ref-dl-ssl-survey}. This line of work is attractive for complex recordings, but the input representation often fixes the number and order of channels. The output representation can also fix the number of sources. For a reconfigurable microphone-array system, these choices make it hard to use one estimator across array layouts and source counts.
+
+Another issue is the connection between predicted directions and the measured array signal. Direct angular supervision is useful, but it does not by itself check whether the predicted directions can explain the observed cross-spectral structure. For broadband microphone-array sensing, the covariance carries the acoustic signature of direction, source power, sensor geometry, and noise. A learned estimator that keeps this signal-domain constraint can be easier to interpret and less detached from the physical observation.
+
+The gap addressed here is the combination of these requirements. A practical multi-source DOA estimator should use the physical sensor geometry without depending on one channel order, predict a variable number of sources, and keep the predicted directions tied to the measured covariance. It should also be evaluated with both localization and source-count metrics, because a low angular error is incomplete if the number of reported sources is wrong. The same evaluation should include measured recordings, synthetic stress cases, classical baselines, ablations, and runtime.
+
+This paper proposes GCPR-DOA, a geometry-conditioned covariance-reconstruction estimator for broadband multi-source DOA estimation. Instead of treating the cross-spectral matrix as a fixed image-like input, GCPR-DOA encodes sensor-pair observations together with relative sensor geometry and frequency information. Masked symmetric pooling produces a representation that is insensitive to sensor ordering. A set-valued output head predicts three-dimensional source directions and source-existence probabilities, and the predicted sources are used to reconstruct a positive-semidefinite covariance model.
+
+The main contributions are:
+\begin{itemize}
+\item A geometry-conditioned sensor-pair representation for microphone-array DOA estimation across array layouts and sensor orderings.
+\item A variable-cardinality prediction design that estimates one to three three-dimensional source directions with explicit source-existence probabilities.
+\item A covariance-reconstruction objective that links the predicted source set to the measured cross-spectral matrices through source-power and noise estimates.
+\item A locked evaluation protocol covering multi-geometry simulation, LOCATA recordings, classical baselines, paired ablations, stress tests, and latency measurements.
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~2 reviews related work. Section~3 describes the broadband array model, the GCPR-DOA estimator, and the locked evaluation protocol. Section~4 reports the synthetic, LOCATA, ablation, stress-test, and latency results. Section~5 discusses the observed behavior of the method, and Section~6 concludes the paper.
+
+\section{Related Work}
+
+\subsection{Microphone-Array Localization and Acoustic Sensor Systems}
+
+Microphone-array localization uses spatially separated acoustic sensors to relate propagation delays, inter-channel phase differences, and array geometry to source direction. This principle supports robot audition, acoustic cameras, distributed monitoring, and outdoor sound-source localization. Standard treatments formulate the problem through steering vectors, time-delay estimation, beamforming, and broadband array processing \cite{ref-gcc,ref-chan-ho,ref-srp,ref-mic-arrays-book,ref-benesty,ref-rafaely}. In Sensors papers on acoustic localization, this signal-processing view is often tied to hardware and deployment conditions. Small MEMS arrays, distributed microphone-array sensors, wireless acoustic sensor networks, and drone acoustic-localization systems show how array aperture, sensor placement, synchronization, and environmental noise affect localization accuracy \cite{ref-sensors-06,ref-sensors-13,ref-sensors-16}. These studies motivate geometry-aware DOA estimation. They also leave a practical question for reconfigurable arrays, where the number, order, or placement of microphones may change between deployments.
+
+Two patterns recur in this literature. Array geometry is not a neutral implementation detail: a compact array, a distributed network, and a spherical array present different baselines, aperture, and ambiguity patterns. The output also depends on the application. Some systems need a single bearing, while others need a source set, a map, or a tracking input. Here the focus stays on the DOA part of that chain, with the geometry and source-set structure kept in the estimator rather than hidden in preprocessing.
+
+\subsection{Model-Based DOA Estimation}
+
+Model-based DOA estimators remain a strong reference point because they make the acoustic assumptions explicit. Time-difference and generalized cross-correlation methods estimate relative delays and then infer source position or direction \cite{ref-gcc,ref-chan-ho}. Beamforming and steered-response methods search over candidate directions by measuring the consistency of microphone signals under a steering model, with SRP-PHAT being widely used in reverberant acoustic scenes \cite{ref-capon,ref-srp,ref-salvati-srp}. Subspace methods such as MUSIC and ESPRIT exploit the separation between signal and noise subspaces and can obtain high angular resolution under favorable conditions \cite{ref-music,ref-esprit}. For wideband or coherent sources, coherent subspace processing and sparse reconstruction methods extend the model by aligning frequency bins or imposing structured sparsity on the spatial spectrum \cite{ref-cssm,ref-sparse-array,ref-sbl,ref-sbl-basis}.
+
+These methods are most effective when the array manifold, source count, noise model, and signal subspace are well specified. Source-number selection criteria address part of this setting and introduce a separate model-dependent step \cite{ref-mdl}. In real recordings, broadband speech, reverberation, coherent reflections, low signal-to-noise ratio, and calibration or geometry mismatch can shift the data away from these assumptions \cite{ref-locata}. Model-based estimators provide physically interpretable baselines and a useful signal model, and they motivate flexible estimation across source counts and array geometries.
+
+The model-based family also defines the quantities used by GCPR-DOA. Steering vectors describe how a direction maps to phase across sensors. Cross-spectral matrices summarize frequency-domain second-order structure. Source powers and noise powers determine whether a direction explains the observed covariance. GCPR-DOA does not replace these quantities with an unrelated feature space. It uses them as the input representation and as the reconstruction target.
+
+\subsection{Learning-Based and Set-Valued Estimation}
+
+Learning-based localization methods replace part of the handcrafted processing chain with data-driven feature extraction and regression or classification. Convolutional and recurrent networks have been used to estimate DOA from broadband spatial features. Convolutional recurrent models and Ambisonics-based systems extend the formulation to temporal scenes and sound-event localization and detection \cite{ref-cnn-noise-doa,ref-crnn-doa,ref-seldnet,ref-crnn-ambisonics,ref-dl-ssl-survey}. Recent Sensors work has also explored multi-task learning and multiple-signal-input strategies to improve DOA estimation accuracy \cite{ref-sensors-14}. These methods can learn acoustic regularities that are not easy to specify analytically, especially in noisy and reverberant conditions. Many designs define their inputs and outputs for a fixed channel order, array geometry, or source number. Changing the microphone layout or the number of active sources then requires additional adaptation.
+
+The fixed-input pattern is convenient for network design, but it is less natural for array processing. A channel index has no acoustic meaning by itself; its meaning comes from the sensor position and from the sensor pair in which it appears. A model that receives only an ordered tensor must learn that geometry implicitly from training data. GCPR-DOA instead encodes pairwise CSM and coherence entries together with relative sensor coordinates.
+
+Set-based modeling provides a natural formulation for unordered and variable-cardinality DOA estimation. Permutation-invariant encoders aggregate information without relying on an arbitrary input order \cite{ref-deepsets,ref-set-transformer}. Assignment-based set prediction compares unordered estimates with unordered targets and avoids forcing a fixed correspondence between output slots and physical sources \cite{ref-detr,ref-kuhn,ref-munkres}. Evaluation metrics for multi-object estimation follow the same logic, since a useful score must account for localization error, missed or false sources, and assignment ambiguity \cite{ref-ospa,ref-sensors-08}. For acoustic DOA estimation, the remaining issue is to connect the predicted set back to the measured multichannel signal. GCPR-DOA follows this direction by combining sensor-pair geometry, set-valued direction prediction, and covariance reconstruction of the observed cross-spectral structure.
+
+\section{Materials and Methods}
+
+Figure~\ref{fig:method-overview} outlines the GCPR-DOA pipeline. The method takes broadband CSMs, microphone coordinates, valid-sensor masks, and frequency bins as input. It returns a set of up to three unit-norm 3D directions with source-existence probabilities. The design has three main elements: geometry-conditioned pair encoding, set-valued DOA prediction, and positive-semidefinite covariance reconstruction. The following subsections define the array model, the estimator, the training objective, the inference refinement, and the evaluation protocol.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig1_method_overview.pdf}
+\caption{Overview of the GCPR-DOA estimator. Cross-spectral matrix entries are encoded together with sensor-pair geometry, frequency information, and masks. Masked symmetric pooling produces a sensor-order-invariant representation, a set-valued head predicts source directions and existence probabilities, and the predicted directions are constrained through positive-semidefinite covariance reconstruction.}
+\label{fig:method-overview}
+\end{figure}
+
+The pipeline is organized around the quantities that are available in a practical array recording. The CSM describes the measured inter-channel relation at each frequency. The sensor coordinates describe the geometry that produced that relation. The valid-sensor mask records which microphones are present for a given example. GCPR-DOA keeps these three inputs separate until the pair-encoding stage, so the same model can receive different array layouts without changing the channel order or the network head.
+
+\subsection{Broadband Array Model}
+
+Let $p_m \in \mathbb{R}^3$ denote the position of sensor $m$, $u_k \in \mathbb{R}^3$ a unit-norm far-field source direction, $f$ a frequency bin, and $c$ the speed of sound. The steering response is
+\begin{linenomath}
+\begin{equation}
+    a_m(u_k, f) = \exp\left(-j 2 \pi f p_m^\top u_k / c\right).
+\end{equation}
+\end{linenomath}
+For each frequency, the observed cross-spectral matrix (CSM) is modeled as
+\begin{linenomath}
+\begin{equation}
+    R_f \approx A_f(U) \operatorname{diag}(q_f) A_f(U)^{H} + \sigma_f^2 I,
+\end{equation}
+\end{linenomath}
+where $U$ is the set of active source directions, $q_f$ are nonnegative source powers, and $\sigma_f^2$ is the noise power.
+
+This covariance form links the learning target to the signal model. It defines the synthetic generator used for pretraining and stress testing, and it gives the reconstruction target used in training and inference. For each scene, the number of active sources is sampled between one and three. The synthetic generator forms finite-snapshot CSMs from complex source signals, steering responses, and additive noise. This keeps the training input in the same covariance domain used by the estimator.
+
+The model assumes far-field propagation within the evaluated DOA setting. This is the same angular setting used by the LOCATA DOA evaluation and by the synthetic scenes. The source directions are represented as unit vectors rather than azimuth-only angles, which keeps the formulation compatible with three-dimensional microphone arrays. The covariance model is not used as a full room-acoustic simulator. It is used as a compact frequency-domain relation between direction, geometry, source power, and noise.
+
+\subsection{Geometry-Conditioned Set Estimator}
+
+GCPR-DOA represents the array through sensor-pair observations. For each valid pair $(m,n)$ and frequency $f$, the feature vector contains the real part, imaginary part, and magnitude of the normalized CSM entry; the real part, imaginary part, and magnitude of the coherence entry; the geometry term $(p_m-p_n)f/c$; and a normalized log-frequency feature. Invalid sensors and diagonal entries are excluded by the pair mask. This representation places the measured acoustic relation and the corresponding baseline geometry in the same local feature.
+
+The pair representation follows the way a microphone array carries DOA information. A single channel has no directional phase relation by itself. A sensor pair contains a frequency-dependent phase and magnitude relation, and that relation changes with the baseline vector. Normalized CSM and coherence features reduce sensitivity to absolute signal energy, while the magnitude channels retain useful strength information. The geometry term expresses the relative propagation phase scale for that sensor pair and frequency.
+
+A shared multilayer perceptron encodes all pair features with the same weights. The locked model uses a hidden dimension of 128 and GELU nonlinearities. Encoded pair features are averaged over valid off-diagonal sensor pairs by masked symmetric pooling. The resulting frequency-level context is combined with the normalized frequency feature and then averaged over frequency to form a global context vector. This design gives the network a geometry-aware representation whose output is unchanged by microphone reindexing.
+
+Masked symmetric pooling is used because the number of valid pairs depends on the array and on the sensor mask. A fixed tensor layout would require padding or a fixed channel order to define the input. In the proposed representation, each valid pair contributes one encoded observation and invalid pairs do not enter the average. Reindexing microphones changes the order of pair features but not their pooled summary.
+
+The set-valued head uses three learned source queries, matching the maximum source count in the protocol. Each query is combined with the global context and decoded into a unit-norm direction and a source-existence logit. The same frequency context predicts nonnegative source powers and noise powers through softplus heads. At inference, source slots with existence probability at least 0.5 are retained. The head treats the number of active sources as part of the prediction.
+
+The three source queries should be read as output slots, not as ordered sources. Their order has no physical meaning. During training, the assignment loss chooses the correspondence between predicted slots and target sources. During inference, the existence probability decides which slots remain in the reported source set. This keeps the output format aligned with multi-source DOA, where the source set is unordered and its cardinality changes across frames.
+
+\subsection{Training Objective}
+
+The training loss combines angular supervision with signal-domain covariance consistency. Target directions are matched to prediction slots by the minimum angular cost because the predicted and target source sets are unordered. With at most three source slots, the implementation enumerates all valid assignments, which is equivalent to Hungarian matching for this small set size. The matched direction loss is the mean angular distance,
+\begin{linenomath}
+\begin{equation}
+    \mathcal{L}_{\mathrm{dir}} =
+    \frac{1}{|\mathcal{M}|}\sum_{(i,k)\in \mathcal{M}}
+    \arccos\left(\hat{u}_i^\top u_k\right),
+\end{equation}
+\end{linenomath}
+where $\mathcal{M}$ is the optimal assignment between active targets and predicted source slots.
+
+The existence term is a binary cross-entropy loss on the matched source slots. The reconstruction term rebuilds a CSM from the predicted directions, source powers, existence probabilities, and noise powers. It compares observed and reconstructed coherence on valid off-diagonal sensor pairs and compares log diagonal energy on valid sensors. This term connects the predicted direction set to the measured multichannel covariance. The total loss is
+\begin{linenomath}
+\begin{equation}
+    \mathcal{L} =
+    \mathcal{L}_{\mathrm{dir}}
+    + 0.25\,\mathcal{L}_{\mathrm{exist}}
+    + 0.1\,\mathcal{L}_{\mathrm{rec}} .
+\end{equation}
+\end{linenomath}
+During the first five synthetic-training epochs, the reconstruction weight is selected from $\{0.05,0.1,0.2\}$ according to the locked protocol schedule.
+
+The three loss terms have different roles. The direction term trains the angular estimates. The existence term trains the source-count decision. The reconstruction term checks the predicted source set against the observed signal structure. This combination avoids treating source count and covariance consistency as post-processing steps. The model learns them together with the direction estimates.
+
+\subsection{Inference Refinement}
+
+At inference, the network prediction is used directly or refined by a fixed covariance-only update. The refinement keeps the predicted existence probabilities, source powers, and noise powers fixed, and updates only the source directions. Each update takes a gradient step on $\mathcal{L}_{\mathrm{rec}}$ with initial step size 0.05. A backtracking line search halves the step size up to six times and accepts the first normalized direction update with a lower reconstruction loss. The protocol reports both zero-step and three-step outputs to show the direct network estimate and the refined estimate separately.
+
+The refinement stage is deliberately limited. It does not change the number of sources and does not retrain the network for a recording. Its purpose is to test whether a small covariance-based adjustment changes the final DOA estimates and runtime. Reporting both settings separates the learned feed-forward estimator from the optional covariance-fitting step.
+
+\subsection{Experimental Protocol}
+
+The synthetic protocol follows the same variables used by the model. Training scenes use 4, 6, 8, 10, 12, 16, 20, 24, or 32 sensors, one to three sources, 8 frequency bins from 500 to 3500 Hz, 32 snapshots, and SNRs from $-15$ to 10 dB. The nominal aperture is 0.30 m and the propagation speed is 343 m/s. Training uses ULA, planar, and random geometries. Evaluation additionally includes spherical geometries, giving a direct test of geometry-conditioned transfer.
+
+In addition to the nominal synthetic setting, the locked evaluation includes stress scenarios with 8 snapshots, 5 mm sensor-position perturbation, 25\% sensor dropout, and coherent sources. These scenarios probe snapshot scarcity, geometry perturbation, missing sensors, and source coherence. The model is trained with five seeds, 30 synthetic epochs, 500 synthetic steps per epoch, and batch size 16. AdamW is used with learning rate $3\times10^{-4}$ and weight decay $10^{-4}$.
+
+LOCATA development recordings are used only for training and validation splits, and LOCATA evaluation recordings are reserved for final testing. The protocol assigns complete recordings to each split. The final LOCATA accounting is generated from the verified \texttt{dataset\_manifest.json}.
+
+Classical baselines include SRP-PHAT, MUSIC, NormMUSIC, and sparse Bayesian learning. Each classical baseline is reported in both oracle source-count and estimated source-count modes. The primary metric is OSPA in degrees. Secondary metrics include source-count exact accuracy, precision, recall, F1, ACC5, ACC10, calibration, tail angular error, and latency.
+
+OSPA is used because the output is a source set. It penalizes angular localization error and source-count mismatch in one score. Mean, median, and 95th-percentile angular errors are also reported to show the distribution of matched-source errors. Source-count F1 is reported separately because a DOA system can localize well on matched sources while still over-reporting or under-reporting active sources. Latency is measured per frame for the same inference setting used in each result row.
+
+\section{Results}
+
+\subsection{Main LOCATA Performance}
+
+Across five LOCATA seeds, GCPR-DOA reached a mean OSPA of 56.12 degrees after three refinement steps (Table~\ref{tab:formal-main}). Source-count F1 was 0.94 across 83,295 evaluated frames. The same model without refinement gave 56.03 degrees OSPA and 4.06 ms latency per frame, compared with 37.68 ms after refinement.
+
+The two GCPR-DOA rows give nearly the same aggregate localization score. The zero-step setting had a mean angular error of 61.10 degrees and a median angular error of 48.82 degrees. The three-step setting had a mean angular error of 61.21 degrees and a median angular error of 48.95 degrees. The source-count exact accuracy was 0.89 in both settings. These values show that the network prediction already determines most of the LOCATA result, while refinement mainly changes runtime.
+
+GCPR-DOA gave lower OSPA than the estimated-count versions of MUSIC, NormMUSIC, SRP-PHAT, and SBL (Table~\ref{tab:classical-baselines}). The oracle-count SBL baseline had the lowest OSPA, 51.58 degrees, with a latency of 234.70 ms. GCPR-DOA kept source-count estimation in the model and ran faster than SBL in both refinement settings.
+
+The oracle-count rows provide a useful reference because they receive the true number of active sources. MUSIC, NormMUSIC, SRP-PHAT, and SBL all improved in OSPA when the source count was supplied externally. Among estimated-count baselines, SBL gave the lowest OSPA at 60.28 degrees, followed by NormMUSIC, SRP-PHAT, and MUSIC. GCPR-DOA remained below these estimated-count rows while reporting its own source count.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig3_locata_strata.pdf}
+\caption{LOCATA refinement-three OSPA stratified by evaluation array and task. Each cell reports the mean OSPA in degrees across the five-seed evaluation. Lower values indicate better localization.}
+\label{fig:locata-strata}
+\end{figure}
+
+\IfFileExists{generated_results_tables.tex}{\input{generated_results_tables.tex}}{}
+
+\subsection{Array and Task Stratification}
+
+Figure~\ref{fig:locata-strata} and Table~\ref{tab:locata-array-task} break down the LOCATA results by array and task. The lowest refinement-three OSPA was 33.30 degrees on benchmark2 task 3. The highest OSPA was 78.46 degrees on dummy task 4. On benchmark2, source-count F1 was 1.00 for tasks 1, 3, and 5, and 0.91 for task 6.
+
+The same estimator was used for benchmark2, dicit, dummy, and eigenmike arrays. For each array, the model received the corresponding sensor coordinates and valid-sensor masks. The table reports performance from one geometry-conditioned interface across four measured array configurations.
+
+The array-task table also shows that source-count behavior and angular error do not move identically. Some single-array rows have high source-count F1 but larger OSPA, such as dicit task 5. Other rows have lower source-count F1 and a more moderate angular error, such as benchmark2 task 4. The Results section reports both set-level OSPA and source-count metrics rather than using only matched-source angular error.
+
+\subsection{Synthetic Stress Tests}
+
+The synthetic stress suite used the same trained estimator under controlled acoustic perturbations (Table~\ref{tab:synthetic-stress}). The nominal setting gave 75.26 degrees OSPA and a source-count F1 of 0.60. Sensor dropout and sensor-position perturbation gave similar OSPA values, 74.47 and 74.62 degrees. The coherent-source setting had the largest OSPA, 76.49 degrees. The low-snapshot setting gave 73.27 degrees.
+
+The source-count F1 values stayed close across the stress settings, ranging from 0.58 to 0.61. Figure~\ref{fig:ablation-stress} summarizes the same stress-test results for the final refinement setting.
+
+The stress-test rows were not designed to change one metric in isolation. Low snapshots reduce covariance estimation quality. Sensor-position perturbation changes the geometry used by the steering relation. Sensor dropout changes the valid pair set. Coherent sources alter the covariance structure. Across these settings, the OSPA range was 73.27 to 76.49 degrees. The coherent-source row had the largest OSPA and a 95th-percentile angular error of 125.90 degrees.
+
+\subsection{Ablation Study}
+
+The ablation study compared the full model with three controlled variants (Table~\ref{tab:ablations}). Removing geometry conditioning changed OSPA by -4.31 degrees in the full-minus-comparator comparison. Replacing the variable-cardinality head with a fixed two-source setting changed OSPA by -3.27 degrees. Removing covariance reconstruction gave a smaller difference of -0.58 degrees.
+
+The largest paired difference came from the geometry-conditioning ablation. The fixed-source variant also moved the result away from the full model. The covariance-reconstruction ablation had the smallest direct OSPA difference in this evaluation.
+
+The confidence intervals give the scale of these paired differences. For the no-geometry comparison, the 95\% interval was from -10.68 to 2.18 degrees. For the fixed-two-source comparison, the interval was from -7.58 to -0.07 degrees. For the no-reconstruction comparison, the interval was from -2.77 to 1.10 degrees. These rows are reported as paired differences because all variants are evaluated on the same LOCATA frame set.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig4_ablation_stress.pdf}
+\caption{Ablation and stress-test evidence. (a) Paired OSPA differences between the full model and each comparator with 95\% confidence intervals; negative values favor the full model. (b) Mean synthetic-stress OSPA for the final refinement setting.}
+\label{fig:ablation-stress}
+\end{figure}
+
+\subsection{Error Diagnostics and Efficiency}
+
+The zero-step and three-step LOCATA rows give the main efficiency profile. The zero-step prediction ran at 4.06 ms per frame. The three-step refinement ran at 37.68 ms per frame (Table~\ref{tab:formal-main}). Aggregate OSPA changed from 56.03 to 56.12 degrees.
+
+In the baseline table, SRP-PHAT had the lowest latency, and SBL had the highest latency. GCPR-DOA fell between these two groups. Its zero-step latency was close to the classical real-time range, while keeping source-count prediction in the learned estimator.
+
+The latency comparison separates two use cases. The zero-step GCPR-DOA row is the feed-forward estimator and is the relevant setting when frame rate is the main constraint. The three-step row adds covariance refinement and is the relevant setting when an application can spend more time per frame. The SBL rows are slower because they solve a sparse fitting problem, while SRP-PHAT is faster because it uses a direct steered-response computation.
+
+\section{Discussion}
+
+On LOCATA, GCPR-DOA handled measured array changes while estimating source direction and source count together. The same trained estimator was used on benchmark2, dicit, dummy, and eigenmike recordings by changing the sensor coordinates and masks. Because the input describes the array geometry explicitly, the model is not tied to one microphone layout.
+
+That is exactly why the pair representation matters. In a fixed-channel neural estimator, the array geometry is usually embedded in the training tensor. A change in microphone layout changes the meaning of each channel relation. GCPR-DOA instead represents each relation with the corresponding sensor-pair geometry. The LOCATA stratification does not make the four arrays equally easy, but it does show that one model interface can be used across them.
+
+The architecture follows the microphone-array observation fairly closely. Each feature is built from one sensor pair, one frequency bin, and the corresponding cross-spectral entry. The relative sensor position is included before pooling, and invalid pairs are masked out. After pooling, the model predicts a small set of candidate sources with existence scores. This gives the network a direct way to use geometry while keeping the output compatible with a changing number of sources.
+
+The source-count result is part of the contribution as well. Multi-source DOA errors are not only angular errors. A system can report a plausible direction and still miss a source or add a false one. The source-count F1 of 0.94 on LOCATA suggests that the slot-existence head stayed usable on measured recordings. The estimator reports source existence and direction together rather than using a separate source-number stage.
+
+It also keeps a clear connection to classical array processing. SRP-PHAT, MUSIC, and sparse Bayesian methods use an explicit steering model and search or fit directions from the array data. Fixed-channel neural estimators usually move more of this process into the learned representation. GCPR-DOA uses a learned mapping, but the predicted directions are still tied back to the measured covariance through the reconstruction term.
+
+Read the baseline comparison with the source-count setting in mind. Oracle-count baselines answer a different question because the number of active sources is supplied. Estimated-count baselines are closer to the deployed setting. GCPR-DOA was below the estimated-count classical baselines in OSPA, while oracle-count SBL had the lowest OSPA overall. That is consistent with the goal of combining source-count prediction and DOA estimation in one learned estimator.
+
+The ablation pattern supports the main components. Removing geometry conditioning produced the largest paired change among the tested variants. The fixed-source variant also changed the result, which agrees with the source-count setting of the task. The covariance-reconstruction ablation had a smaller OSPA change in this evaluation, even though the same reconstruction model is used by the training loss and refinement step.
+
+More importantly, the covariance term is a signal-domain constraint rather than only a direct OSPA improver. Its role is to make the predicted direction set reconstruct the observed multichannel covariance with source and noise powers. In the reported ablation, removing it changed OSPA less than the geometry and fixed-source variants. The reconstruction model still matters, because it supplies the objective used during refinement and keeps the method tied to the array signal.
+
+Runtime is where the refinement setting matters most. Direct prediction ran at 4.06 ms per frame on LOCATA. Three refinement steps increased latency to 37.68 ms per frame, with almost the same aggregate OSPA. For real-time use, the zero-step output is the natural setting. Refinement is mainly useful when an application can spend more time per frame on covariance fitting.
+
+That small difference between zero-step and three-step OSPA also affects how the method should be used. In a real-time pipeline, the feed-forward result is the main operating mode. The refinement step is better treated as an optional correction or diagnostic, not as a required stage. The same trained model can then be run under two latency budgets.
+
+The experiments also show where the current setting is most stressed. Some LOCATA array-task combinations produced higher OSPA than others, and the coherent-source synthetic setting gave the largest stress-test OSPA. Those cases point to the next technical targets: coherent sources, moving scenes, stronger reverberation, and longer-range recordings. They can be studied within the same geometry-conditioned covariance-reconstruction framework.
+
+For now, the evaluation covers the one- to three-source protocol and the LOCATA and synthetic conditions used here. That scope matches the reported contribution because the method is built for variable-cardinality DOA in that range. Extending the source-count range would require more output slots, matching changes, and training data with denser source mixtures. Extending the acoustic setting would require measured recordings that cover the target room, outdoor, or moving-source conditions.
+
+\section{Conclusions}
+
+GCPR-DOA is a geometry-conditioned covariance-reconstruction estimator for broadband multi-source DOA estimation with microphone arrays. It represents each cross-spectral entry together with sensor-pair geometry and frequency, aggregates valid pairs by masked symmetric pooling, and predicts a set of one to three three-dimensional source directions with source-existence scores. The predicted directions, source powers, and noise powers are also used to reconstruct the measured covariance, giving the learned estimator a signal-domain training and refinement target.
+
+We evaluated the model with a locked five-seed protocol using synthetic multi-geometry scenes, LOCATA recordings, classical baselines, ablations, stress tests, and latency measurements. On LOCATA, the three-step setting obtained a mean OSPA of 56.12 degrees and a source-count F1 score of 0.94 across 83,295 evaluated frames. The zero-step setting ran at 4.06 ms per frame, while three refinement steps ran at 37.68 ms per frame. Against estimated-count classical baselines, GCPR-DOA reported lower OSPA while keeping source-count prediction inside the model.
+
+This study stays within one- to three-source broadband DOA under the synthetic and LOCATA conditions used in the protocol. Within that scope, the results show how geometry-aware representation learning, set-valued source prediction, covariance reconstruction, and measured runtime reporting can be combined. Future work will extend this formulation to stronger coherent-source cases, moving acoustic scenes, and longer-range or more reverberant recordings.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\vspace{6pt}
+
+\authorcontributions{Zixuan Liu: conceptualization, methodology, software, formal analysis, investigation, visualization, writing--original draft. Wei Xiong: conceptualization, validation, supervision, writing--review and editing, project administration.}
+
+\funding{This work was supported in part by the National Natural Science Foundation of China (62202148). It was also supported by the Natural Science Foundation of Hubei Province (2022CFB908 and 2019CFB530). It was also supported by the China Scholarship Council (201808420418). The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.}
+
+\institutionalreview{Not applicable.}
+
+\informedconsent{Not applicable.}
+
+\dataavailability{The LOCATA recordings used in this study are publicly available from the LOCATA Challenge. Project-generated experimental outputs are available from the corresponding author upon reasonable request.}
+
+\acknowledgments{Not applicable.}
+
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+\abbreviations{Abbreviations}{
+The following abbreviations are used in this manuscript:\\
+
+\noindent
+\begin{tabular}{@{}ll}
+CSM & Cross-spectral matrix\\
+DOA & Direction of arrival\\
+LOCATA & Localization and tracking dataset\\
+MUSIC & Multiple signal classification\\
+OSPA & Optimal subpattern assignment\\
+SBL & Sparse Bayesian learning\\
+SRP-PHAT & Steered-response power with phase transform
+\end{tabular}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{adjustwidth}{-\extralength}{0cm}
+
+\reftitle{References}
+
+\begin{thebibliography}{999}
+\bibitem{ref-gcc}
+Knapp, C.; Carter, G. The generalized correlation method for estimation of time delay. \textit{IEEE Trans. Acoust. Speech Signal Process.} \textbf{1976}, \textit{24}, 320--327. \url{https://doi.org/10.1109/TASSP.1976.1162830}.
+
+\bibitem{ref-capon}
+Capon, J. High-resolution frequency-wavenumber spectrum analysis. \textit{Proc. IEEE} \textbf{1969}, \textit{57}, 1408--1418. \url{https://doi.org/10.1109/PROC.1969.7278}.
+
+\bibitem{ref-music}
+Schmidt, R. Multiple emitter location and signal parameter estimation. \textit{IEEE Trans. Antennas Propag.} \textbf{1986}, \textit{34}, 276--280. \url{https://doi.org/10.1109/TAP.1986.1143830}.
+
+\bibitem{ref-esprit}
+Roy, R.; Kailath, T. ESPRIT-estimation of signal parameters via rotational invariance techniques. \textit{IEEE Trans. Acoust. Speech Signal Process.} \textbf{1989}, \textit{37}, 984--995. \url{https://doi.org/10.1109/29.32276}.
+
+\bibitem{ref-mdl}
+Wax, M.; Kailath, T. Detection of signals by information theoretic criteria. \textit{IEEE Trans. Acoust. Speech Signal Process.} \textbf{1985}, \textit{33}, 387--392. \url{https://doi.org/10.1109/TASSP.1985.1164557}.
+
+\bibitem{ref-chan-ho}
+Chan, Y.T.; Ho, K.C. A simple and efficient estimator for hyperbolic location. \textit{IEEE Trans. Signal Process.} \textbf{1994}, \textit{42}, 1905--1915. \url{https://doi.org/10.1109/78.301830}.
+
+\bibitem{ref-srp}
+DiBiase, J.H.; Silverman, H.F.; Brandstein, M.S. Robust localization in reverberant rooms. In \textit{Microphone Arrays: Signal Processing Techniques and Applications}; Brandstein, M., Ward, D., Eds.; Springer: Berlin/Heidelberg, Germany, 2001; pp. 157--180. \url{https://doi.org/10.1007/978-3-662-04619-7_8}.
+
+\bibitem{ref-mic-arrays-book}
+Brandstein, M.; Ward, D., Eds. \textit{Microphone Arrays: Signal Processing Techniques and Applications}; Springer: Berlin/Heidelberg, Germany, 2001.
+
+\bibitem{ref-benesty}
+Benesty, J.; Chen, J.; Huang, Y. \textit{Microphone Array Signal Processing}; Springer: Berlin/Heidelberg, Germany, 2008. \url{https://doi.org/10.1007/978-3-540-78612-2}.
+
+\bibitem{ref-rafaely}
+Rafaely, B. \textit{Fundamentals of Spherical Array Processing}; Springer: Berlin/Heidelberg, Germany, 2015. \url{https://doi.org/10.1007/978-3-662-45664-4}.
+
+\bibitem{ref-locata}
+Evers, C.; Lollmann, H.W.; Mellmann, H.; Schmidt, A.; Barfuss, H.; Naylor, P.A.; Kellermann, W. The LOCATA challenge: Acoustic source localization and tracking. \textit{IEEE/ACM Trans. Audio Speech Lang. Process.} \textbf{2020}, \textit{28}, 1620--1643. \url{https://doi.org/10.1109/TASLP.2020.2990485}.
+
+\bibitem{ref-nah}
+Williams, E.G.; Maynard, J.D.; Skudrzyk, E. Nearfield acoustic holography: I. Theory of generalized holography and the development of NAH. \textit{J. Acoust. Soc. Am.} \textbf{1985}, \textit{78}, 1395--1413. \url{https://doi.org/10.1121/1.392911}.
+
+\bibitem{ref-sparse-array}
+Malioutov, D.; Cetin, M.; Willsky, A.S. A sparse signal reconstruction perspective for source localization with sensor arrays. \textit{IEEE Trans. Signal Process.} \textbf{2005}, \textit{53}, 3010--3022. \url{https://doi.org/10.1109/TSP.2005.850882}.
+
+\bibitem{ref-sbl}
+Tipping, M.E. Sparse Bayesian learning and the relevance vector machine. \textit{J. Mach. Learn. Res.} \textbf{2001}, \textit{1}, 211--244.
+
+\bibitem{ref-sbl-basis}
+Wipf, D.P.; Rao, B.D. Sparse Bayesian learning for basis selection. \textit{IEEE Trans. Signal Process.} \textbf{2004}, \textit{52}, 2153--2164. \url{https://doi.org/10.1109/TSP.2004.831016}.
+
+\bibitem{ref-cssm}
+Wang, H.; Kaveh, M. Coherent signal-subspace processing for the detection and estimation of angles of arrival of multiple wide-band sources. \textit{IEEE Trans. Acoust. Speech Signal Process.} \textbf{1985}, \textit{33}, 823--831. \url{https://doi.org/10.1109/TASSP.1985.1164667}.
+
+\bibitem{ref-salvati-srp}
+Salvati, D.; Drioli, C.; Foresti, G.L. Incoherent frequency fusion for broadband steered response power algorithms in noisy environments. \textit{IEEE Signal Process. Lett.} \textbf{2014}, \textit{21}, 581--585. \url{https://doi.org/10.1109/LSP.2014.2311164}.
+
+\bibitem{ref-robotics-survey}
+Argentieri, S.; Danes, P.; Soueres, P. A survey on sound source localization in robotics: From binaural to array processing methods. \textit{Comput. Speech Lang.} \textbf{2015}, \textit{34}, 87--112. \url{https://doi.org/10.1016/j.csl.2015.03.003}.
+
+\bibitem{ref-cnn-noise-doa}
+Chakrabarty, S.; Habets, E.A.P. Broadband DOA estimation using convolutional neural networks trained with noise signals. In \textit{Proc. IEEE Workshop Appl. Signal Process. Audio Acoust. (WASPAA)}; IEEE: New Paltz, NY, USA, 2017; pp. 136--140. \url{https://doi.org/10.1109/WASPAA.2017.8170010}.
+
+\bibitem{ref-crnn-doa}
+Adavanne, S.; Politis, A.; Virtanen, T. Direction of arrival estimation for multiple sound sources using convolutional recurrent neural network. In \textit{Proc. 26th Eur. Signal Process. Conf. (EUSIPCO)}; IEEE: Rome, Italy, 2018; pp. 1462--1466. \url{https://doi.org/10.23919/EUSIPCO.2018.8553182}.
+
+\bibitem{ref-seldnet}
+Adavanne, S.; Politis, A.; Nikunen, J.; Virtanen, T. Sound event localization and detection of overlapping sources using convolutional recurrent neural networks. \textit{IEEE J. Sel. Top. Signal Process.} \textbf{2019}, \textit{13}, 34--48. \url{https://doi.org/10.1109/JSTSP.2018.2885636}.
+
+\bibitem{ref-crnn-ambisonics}
+Perotin, L.; Serizel, R.; Vincent, E.; Guerin, A. CRNN-based multiple DoA estimation using acoustic intensity features for Ambisonics recordings. \textit{IEEE J. Sel. Top. Signal Process.} \textbf{2019}, \textit{13}, 22--33. \url{https://doi.org/10.1109/JSTSP.2019.2900164}.
+
+\bibitem{ref-dl-ssl-survey}
+Grumiaux, P.A.; Kitic, S.; Girin, L.; Guerin, A. A survey of sound source localization with deep learning methods. \textit{J. Acoust. Soc. Am.} \textbf{2022}, \textit{152}, 107--151. \url{https://doi.org/10.1121/10.0011809}.
+
+\bibitem{ref-deepsets}
+Zaheer, M.; Kottur, S.; Ravanbakhsh, S.; Poczos, B.; Salakhutdinov, R.; Smola, A. Deep sets. In \textit{Advances in Neural Information Processing Systems}; Curran Associates: Red Hook, NY, USA, 2017; Volume 30.
+
+\bibitem{ref-set-transformer}
+Lee, J.; Lee, Y.; Kim, J.; Kosiorek, A.; Choi, S.; Teh, Y.W. Set Transformer: A framework for attention-based permutation-invariant neural networks. In \textit{Proc. 36th Int. Conf. Mach. Learn.}; PMLR: Long Beach, CA, USA, 2019; Volume 97, pp. 3744--3753.
+
+\bibitem{ref-detr}
+Carion, N.; Massa, F.; Synnaeve, G.; Usunier, N.; Kirillov, A.; Zagoruyko, S. End-to-end object detection with transformers. In \textit{Computer Vision--ECCV 2020}; Springer: Cham, Switzerland, 2020; pp. 213--229. \url{https://doi.org/10.1007/978-3-030-58452-8_13}.
+
+\bibitem{ref-ospa}
+Schuhmacher, D.; Vo, B.T.; Vo, B.N. A consistent metric for performance evaluation of multi-object filters. \textit{IEEE Trans. Signal Process.} \textbf{2008}, \textit{56}, 3447--3457. \url{https://doi.org/10.1109/TSP.2008.920469}.
+
+\bibitem{ref-kuhn}
+Kuhn, H.W. The Hungarian method for the assignment problem. \textit{Nav. Res. Logist. Q.} \textbf{1955}, \textit{2}, 83--97. \url{https://doi.org/10.1002/nav.3800020109}.
+
+\bibitem{ref-munkres}
+Munkres, J. Algorithms for the assignment and transportation problems. \textit{J. Soc. Ind. Appl. Math.} \textbf{1957}, \textit{5}, 32--38. \url{https://doi.org/10.1137/0105003}.
+
+\bibitem{ref-sensors-03}
+Jekaterynczuk, G.; Piotrowski, Z. A survey of sound source localization and detection methods and their applications. \textit{Sensors} \textbf{2024}, \textit{24}, 68. \url{https://doi.org/10.3390/s24010068}.
+
+\bibitem{ref-sensors-06}
+Tiete, J.; Dominguez, F.; Silva, B.; Segers, L.; Steenhaut, K.; Touhafi, A. SoundCompass: A distributed MEMS microphone array-based sensor for sound source localization. \textit{Sensors} \textbf{2014}, \textit{14}, 1918--1949. \url{https://doi.org/10.3390/s140201918}.
+
+\bibitem{ref-sensors-08}
+Hannan, M.A.; Crisafulli, O.; Giammello, G.; Sorbello, G. On the error metrics used for direction of arrival estimation. \textit{Sensors} \textbf{2025}, \textit{25}, 2358. \url{https://doi.org/10.3390/s25082358}.
+
+\bibitem{ref-sensors-13}
+Huang, Y.; Tong, J.; Hu, X.; Bao, M. A robust steered response power localization method for wireless acoustic sensor networks in an outdoor environment. \textit{Sensors} \textbf{2021}, \textit{21}, 1591. \url{https://doi.org/10.3390/s21051591}.
+
+\bibitem{ref-sensors-14}
+Bianco, S.; Celona, L.; Crotti, P.; Napoletano, P.; Petraglia, G.; Vinetti, P. Enhancing direction-of-arrival estimation with multi-task learning. \textit{Sensors} \textbf{2024}, \textit{24}, 7390. \url{https://doi.org/10.3390/s24227390}.
+
+\bibitem{ref-sensors-16}
+Lim, J.; Joo, J.; Kim, S.C. Performance enhancement of drone acoustic source localization through distributed microphone arrays. \textit{Sensors} \textbf{2025}, \textit{25}, 1928. \url{https://doi.org/10.3390/s25061928}.
+\end{thebibliography}
+
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}

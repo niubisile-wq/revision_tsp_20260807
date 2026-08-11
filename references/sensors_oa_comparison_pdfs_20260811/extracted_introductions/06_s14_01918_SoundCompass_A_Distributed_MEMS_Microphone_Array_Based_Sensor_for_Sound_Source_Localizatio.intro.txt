@@ -1,0 +1,69 @@
+﻿Sound is everywhere in our daily environment, and its presence or absence has a direct effect on our
+health and lives. Numerous technologies to measure sound鈥攊ts loudness, its nature, its source鈥攁re
+therefore found in the environmental, industrial and military domain. In all these domains, localizing
+sound sources is of vital importance, and applications range from localizing sniper fire to identifying
+noisy engine parts. With a broad range of sound source localization applications in mind, we developed
+the SoundCompass, an acoustic sensor capable of measuring sound intensity and directionality.
+   The SoundCompass, as its name implies, is a compass for a sound field. It points to the direction
+of the loudest sound sources, while measuring the total sound pressure level (SPL). Our prototype is a
+20-cm circular printed circuit board (PCB) (Figure 1) containing a sensor array of 52 microphones, an
+inertial measurement unit (IMU) and a low-power field-programmable gate array (FPGA). It can work
+as a standalone sensor or as part of a distributed sensing application in a wireless sensor network (WSN).
+   The driving application of the SoundCompass is noise pollution mapping in urban environments.
+Urban noise pollution is of great concern to human health [1,2] and determining human exposure through
+noise mapping is among the priorities of the European Union environmental policies [3].
+
+      Figure 1. The SoundCompass circuit board without the field-programmable gate array
+      (FPGA) add-on board. (a) The top view of the SoundCompass microphone array; (b) the
+      bottom view of the SoundCompass microphone array with the debug cable attached.
+
+
+
+
+                             (a)                                         (b)
+
+
+  The sound field directionality is calculated with the microphone array on board the SoundCompass.
+Using beamforming, the microphone array measures the relative sound power per horizontal direction to
+Sensors 2014, 14                                                                                   1920
+
+
+form a 360鈼?overview of its surrounding sound field (Figure 2). The total SPL is measured directly by
+the sensor鈥檚 microphones.
+    The SoundCompass measures the relative sound power for a discrete number of directions or angles.
+The number of measurements per 360鈼?sweep is the angle resolution of the SoundCompass. These
+measurements, when represented in polar coordinates, form a polar power plot. In non-diffuse sound
+fields [4], the lobes of this power plot can then be used to estimate the bearing of nearby sound sources
+(Figure 2b).
+
+      Figure 2. The SoundCompass is a microphone array designed to spatially sample its
+      surrounding sound field. Using beamforming techniques, it performs a 360鈼?sound power
+      scan comprised of a configurable number of discrete angles (a). A polar power plot of this
+      scan points to the direction of nearby sound sources (b).
+
+
+
+
+                          (a)                                                (b)
+
+
+    The spatial output of a microphone array is commonly known as the steered response power (SRP) [5].
+SRP encompasses a broad range of spatial outputs from direction or bearing, similar to the polar power
+plot described above, to actual three-dimensional positioning. A polar power plot is a type of SRP and,
+in this article, will be referred to as the polar steered response power or P-SRP.
+    Several applications could potentially exploit the SoundCompass鈥檚 capability to point out the bearing
+of sound sources as a standalone sensor. However, the SoundCompass has also been designed to
+function in a distributed manner as part of a WSN. A WSN composed of nodes, each equipped with
+a SoundCompass, will be able to sample the sound field directionality and SPL in several geographical
+points. By fusing this information, applications, such as sound source localization and real-time noise
+maps, are possible.
+    The SoundCompass is presented here as a standalone sound field sensor. Nevertheless, its design does
+not overlook the unique constraints found in high-spatial density WSNs, such as low-power consumption
+and a small size. Additionally, strict timing constraints鈥攕ampling rates and global synchronization鈥攁re
+necessary to track mobile and transient sound sources.
+Sensors 2014, 14                                                                                     1921
+
+
+   This article presents the hardware and firmware design of our prototype together with a data fusion
+technique that exploits the use of the SoundCompass in a WSN to localize noise pollution sources with
+the future aim to generate accurate noise maps.

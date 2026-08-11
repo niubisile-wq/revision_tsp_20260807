@@ -1,0 +1,46 @@
+﻿Direction finding of moving vehicles by microphone arrays is very important in unattended ground
+sensor (UGS) systems [1,2] and intelligent transportation system (ITS) [3]. The ITS is used in the city
+Sensors 2014, 14                                                                                       4385
+
+while the UGS system is used in the battlefield. UGS generally consists of seismic, acoustic, passive
+infrared and daylight imager sensors. These are small, robust, ground-based intelligence surveillance
+and reconnaissance (ISR) networked devices that provide an early warning system capable of remote
+operation under all weather conditions. UGS will detect, track, classify and identify vehicles within
+their area of operation and report in near real-time.
+   The bearing of vehicle is an essential piece of intelligence and could also provide assisting information
+for other sensors. Direction finding is the basis of vehicle detection [4], vehicle counting [5], vehicle
+tracking [1] and moving vehicle velocity estimation [6]. Furthermore, using the estimated direction,
+multiple microphone arrays distributed over a planar region could work out the accurate position of
+vehicle [7鈥?].
+   To design a real-time direction finding system, it is very important to choose a suitable DOA
+estimation method. The criteria for choosing the method are given below:
+   飩?  Low complexity for real-time processing
+   飩?  High accuracy for the performance of the system
+   飩?  Moderate sampling rate for the hardware load
+    In general, methods for acoustic source direction finding can be divided into three categories based
+on their increasing computational complexity: time-delay-based methods [10鈥?2], spectral-based methods
+and parametric methods [13,14]. In time-delay-based methods the Time-Difference-Of-Arrival (TDOA) is
+obtained from the phase differences of microphones [15], and the performance of time delay
+estimation is dependent on the sampling rate. When the array aperture is small, time-delay-based
+methods have a high sampling rate, which worsens the load on the hardware system [16]. Parametric
+methods feature high computational cost [17] and thus are not suitable for real-time processing, while
+spectral-based methods such as the MUSIC [18], Root-MUSIC [19] and ESPRIT algorithms [20] are
+computationally attractive, while providing high accuracy. In addition, the performance of
+spectral-based methods is independent of the sampling rate as long as the Nyquist-Shannon sampling
+law is satisfied.
+    Another challenge for a microphone array in the field is the wind noise. In this paper we propose a
+spatial coherence-based method to estimate the useful band for vehicle direction finding. The sound of
+the vehicle in the field has free field characteristics and the wind noise has the characteristics of a noise
+field. According to reference [21], spatial coherence could be used to distinguish between the noise of
+the wind and the sound of the vehicle for each frequency bin.
+    In this paper, we design and implement a vehicle direction finding system using four MEMS
+microphones, a SHARC DSP processor, MAXIM simultaneous-sampling ADCs and supplemental
+hardware circuits. The real-time estimated DOA could be reported through a Bluetooth or UART
+module. The interference of wind noise in the field is reduced through estimation of the useful frequency
+band by spatial coherence. Because the designed aperture of the array is small and the acoustic signal of the
+vehicle is band limited, we use the MUSIC algorithm for its relatively low complexity and high accuracy.
+    The remainder of this paper is organized as follows: Section 2 presents the hardware design of the
+microphone array. Section 3 elaborates the signal processing method and software design. It illustrates
+the direction finding method and the solution to wind noise. System verification and experimental
+results with MEMS microphone array are given in Section 4 and conclusions are presented in Section 5.
+Sensors 2014, 14                                                                                       4386

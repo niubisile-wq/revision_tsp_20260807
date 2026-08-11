@@ -1,0 +1,79 @@
+﻿Estimation with Multiple Signal               DOA estimation is an application of array signal processing [1,2]. Usually, an array
+Inputs Using Deep Learning. Sensors      is composed of several sensors arranged in a certain form and distributed in different
+2024, 24, 2971. https://doi.org/         positions in space. All the elements in the array sense the spatial signals, which will be
+10.3390/s24102971                        used to determine the direction of multiple target sources. Nowadays, DOA estimation is
+Academic Editors: Shah Nawaz             widely used in various fields such as radar antennas, sonar systems, and wireless network
+Burokur, Paolo Rocca and Peng Li         positioning. In radar antenna design, designers utilize this technology to optimize the
+                                         layout of the antenna array and the configuration of antenna elements in order to more
+Received: 16 March 2024                  precisely determine the direction of signals [3]. By accurately controlling the directivity and
+Revised: 23 April 2024
+                                         beam width of the antenna, it is possible to effectively avoid or reduce interference from
+Accepted: 3 May 2024
+                                         other signal sources, thus enhancing the radar鈥檚 detection capabilities towards targets [4].
+Published: 7 May 2024
+                                              Signal denoising is a traditional classical problem. The first denoising algorithms were
+                                         used to smooth signals and eliminate singular points in receiving signals. Such denoising
+                                         algorithms include the mean algorithm and median algorithm [5]. We find that eigenvalue
+Copyright: 漏 2024 by the authors.
+                                         decomposition of the covariance matrix can improve the SNR by about 5 dB after the
+Licensee MDPI, Basel, Switzerland.       minimum noise variance is repeatedly subtracted from the signal and noise characteristics.
+This article is an open access article   In this paper, we name this method 鈥檆yclic noise reduction鈥? and it will be described in
+distributed under the terms and          detail in later sections.
+conditions of the Creative Commons            Traditional DOA estimation algorithms are model-based estimation methods, which
+Attribution (CC BY) license (https://    determine the signal parameters through mathematical derivation and related super-
+creativecommons.org/licenses/by/         resolution algorithms. However, these algorithms usually have a poor estimation per-
+4.0/).                                   formance under harsh conditions. Subspace-based DOA estimation methods, such as the
+
+
+
+Sensors 2024, 24, 2971. https://doi.org/10.3390/s24102971                                                   https://www.mdpi.com/journal/sensors
+Sensors 2024, 24, 2971                                                                                             2 of 11
+
+
+
+
+                         multiple signal classification (MUSIC) algorithm [6], require complex operations such as
+                         matrix eigenvalue decomposition and spectral peak searching, and a lot of computing
+                         resources. Minimum variance spectral estimation (MVM), proposed by Capon [7] in 1969,
+                         is an adaptive beamforming method and is not constrained by the array aperture. However,
+                         the disadvantage with these algorithms is that when the SNR is low, the DOA estimation
+                         errors are large. In view of the above problems, some scholars have adopted machine
+                         learning techniques [8鈥?0] such as neural networks and support vector machines [11] to
+                         estimate the DOA. Compared with traditional machine learning techniques, deep learning
+                         (DL) does not rely on interpretable model designs and can autonomously learn from a large
+                         amount of raw data to extract and mine features. DL models have a superior predictive
+                         performance, and once trained, the network requires only simple inference to complete esti-
+                         mation tasks [12,13]. Current DL-based DOA estimation studies typically use the received
+                         signals and their processed forms as network inputs, with the outputs being the corrected
+                         received signals or predicted angles [14,15]. Furthermore, DL has also been used to enhance
+                         traditional DOA estimation methods. For instance, Elbir [16] proposed the Deep MUSIC
+                         algorithm, which uses a learning-based data-driven architecture to learn the nonlinear
+                         relationship between input and output data through neural networks, achieving good DOA
+                         estimation results. However, the number of signal sources still needs to be preset.
+                               Current DOA estimation methods based on deep learning can roughly be divided into
+                         two categories. In the first group of methods, the DOA estimation problem is transformed
+                         into a neural network classification problem. The spatial angles are classified and the
+                         mapping relationship between the network input data and the DOA is learnt. For example,
+                         Liu et al. [17] proposed a two-level framework, which uses a multi-task autoencoder to
+                         roughly divide the parameter space and a parallel multi-layer classifier to further divide
+                         the sub-region. The framework uses the real and imaginary parts of the array receiving
+                         data covariance as input, and then extracts features to achieve high-precision direction
+                         estimation in the presence of array errors. In the second group of methods, the DOA
+                         estimation problem is transformed into a neural network regression problem, and features
+                         related to location information are extracted from the received signal and directly mapped
+                         to the source location through deep learning. For example, Wu et al. [18] regarded DOA
+                         estimation as a sparse linear inverse problem in compressed sensing, proposing a deep
+                         convolutional network that learns the inverse transformation from a large training dataset
+                         using sparse priors to obtain the DOA of the signal effectively in real time.
+                               In this paper, a regression model with ULA is used in the improved CAPON algorithm.
+                         By preprocessing the covariance of the real complex signal received by the uniform linear
+                         array, the DOA is estimated after training with the CAPON spectrum value as the label.
+                         The reduction in noise proves that, in the case of Gaussian noise, the algorithm combined
+                         with machine learning not only outputs better DOA estimation results in terms of accuracy,
+                         but also has more advantages in low-SNR environments compared to the traditional
+                         CAPON algorithm.
+                               The remainder of this paper is structured as follows. Section 1 presents the data
+                         model of bearing estimation for uniform linear arrays. Section 2 describes the 鈥榗yclic
+                         noise reduction鈥?method. In Section 3, we present the network architecture. In Section 4,
+                         the simulations and performance evaluations are described. Finally, Section 5 concludes
+                         the paper.

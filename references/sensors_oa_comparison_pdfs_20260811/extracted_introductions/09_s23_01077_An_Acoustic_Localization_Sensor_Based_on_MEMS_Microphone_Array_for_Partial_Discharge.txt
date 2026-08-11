@@ -1,0 +1,973 @@
+             sensors
+Article
+An Acoustic Localization Sensor Based on MEMS Microphone
+Array for Partial Discharge
+Jiaming Yan 1,† , Caihui Chen 2,† , Zhipeng Wu 2, *, Xiaoxia Ding 1 and Liang Lou 1,2, *
+
+                                         1   School of Microelectronics, Shanghai University, Shanghai 201800, China
+                                         2   The Shanghai Industrial µTechnology Research Institute, Shanghai 201899, China
+                                         *   Correspondence: zhipeng.wu@sitrigroup.com (Z.W.); liang.lou@sitrigroup.com (L.L.)
+                                         †   These authors contributed equally to this work.
+
+
+                                         Abstract: Partial discharge (PD) localization is important for monitoring and maintaining high-
+                                         voltage equipment, which can help to prevent accidents. In this work, an acoustic localization
+                                         sensor based on microelectromechanical system (MEMS) microphone array is proposed, which can
+                                         detect and locate the partial discharge through a beam-forming algorithm. The MEMS microphone
+                                         array consists of eight commercial MEMS microphones (SPV08A0LR5H-1, Knowles Electronics,
+                                         IL, USA) with an aperture size of about 0.1 m × 0.1 m, allowing for a small hardware size and
+                                         low cost. In order to optimize the acoustic performance of the array, a random array topology is
+                                         designed. The simulation analysis indicates that the designed random topology is superior to several
+                                         commonly used topologies. In terms of the localization algorithm, a deconvolution method called
+                                         Fourier-based fast iterative shrinkage thresholding algorithm (FFT-FISTA) is applied. Simulation and
+                                         experiment results demonstrate that FFT-FISTA used in the proposed acoustic localization sensor
+                                         has significant advantages over the conventional beam-forming algorithm on spatial resolution
+                                         and sidelobe suppression. Experimental results also show that the average localization error of the
+                                         proposed scheme is about 0.04 m, which can meet the demands of practical application.
+
+                                         Keywords: partial discharge; acoustic localization sensor; microphone array; beam-forming
+
+
+
+Citation: Yan, J.; Chen, C.; Wu, Z.;
+Ding, X.; Lou, L. An Acoustic            1. Introduction
+Localization Sensor Based on MEMS
+                                               Insulation failure in the power system will lead to equipment damage and shutdown,
+Microphone Array for Partial
+                                         causing huge economic losses and even safety accidents. Partial discharge (PD) is the
+Discharge. Sensors 2023, 23, 1077.
+                                         main indicator of insulation degradation [1]. Therefore, early attention to information
+https://doi.org/10.3390/s23031077
+                                         about PD can help avoid insulation failures. Partial discharges cause complex physical and
+Academic Editor: Theodore E.             chemical changes [2], such as pulse current [3], ultra-high frequency (UHF) electromagnetic
+Matikas                                  waves [4,5], acoustic wave [6–8], optical wave [9], gas [10], etc., which can be used as
+Received: 9 December 2022
+                                         indicators for PD detection. When the presence of PD is detected, it is necessary to confirm
+Revised: 8 January 2023                  its location. The location information can offer suggestions for defect severity analysis and
+Accepted: 11 January 2023                maintenance decisions. Two effective and well-liked methods for locating PDs are acoustic
+Published: 17 January 2023               and UHF methods. The UHF method has high detection sensitivity. UHF sensors are
+                                         usually placed inside power transformers and gas-insulated switchgear (GIS), providing
+                                         higher localization accuracy compared to the acoustic method [11,12]. If the detection is
+                                         performed outside of the equipment, the UHF sensor may be subjected to external interfer-
+Copyright: © 2023 by the authors.        ences, such as communication systems [13]. Another problem is the expensive cost due
+Licensee MDPI, Basel, Switzerland.       to the high sampling rate required for UHF systems. In comparison, the acoustic method
+This article is an open access article   is widely noticed for its low cost, ease of use, and great robustness to electromagnetic
+distributed under the terms and
+                                         interferences. Acoustic sensors can be easily mounted on the outside of equipment or used
+conditions of the Creative Commons
+                                         as a portable, contactless device to provide security to the user [14]. The technique of PD
+Attribution (CC BY) license (https://
+                                         acoustic localization has achieved many exciting outcomes over the years and is able to
+creativecommons.org/licenses/by/
+                                         meet the needs of the application.
+4.0/).
+
+
+
+
+Sensors 2023, 23, 1077. https://doi.org/10.3390/s23031077                                                  https://www.mdpi.com/journal/sensors
+Sensors 2023, 23, 1077                                                                                          2 of 15
+
+
+
+
+                               The acoustic localization method utilizes a set of acoustic sensors arranged at various
+                         positions to receive acoustic signals and determines the location of the source by processing
+                         the acquired data. Some studies are based on time-delay estimation [15,16]. The localization
+                         equations can be established according to the time difference of arrival (TDOA) of the
+                         acoustic waves to various sensors. The PD location can be obtained by solving these
+                         equations. This approach is particularly sensitive to TDOA errors, and it is essential to
+                         reliably estimate TDOA in complicated situations (low signal-to-noise ratio; absorption,
+                         reflection, refraction, and attenuation in the transmission of acoustic waves, etc.). Several
+                         researchers focus on advanced array signal processing techniques. Luo et al. measure the
+                         direction of arrival (DOA) of the PD acoustic wave by using an ultrasonic array, and an
+                         additional UHF system is used to measure the distance between the PD source and the
+                         sensor and obtain 3D coordinates for the PD [17,18]. Another method is to use multiple
+                         array platforms to measure the DOAs of the acoustic waves separately and solve for the
+                         coordinates in combination with the geometric principle [19,20]. Finding the 3D coordinates
+                         of PDs seems to be a complex task. In recent years, the acoustic visualization technique is
+                         used in the detection and localization of PDs, especially in air-insulated substations. This
+                         technique establishes a mapping relationship between the information of planar source
+                         distribution measured by an sensor array and the actual image captured by an optical
+                         camera [21]. It can provide a more intuitive and convenient way for the diagnosis of
+                         insulation status, which has a wide application prospect [22]. Dong et al. propose an
+                         ultrasonic sensor array with 31 sensors arranged in a double-helix arrangement, and use
+                         a high-resolution spatial spectrum estimation method combined with an image fusion
+                         technique to locate the corona discharge in the outdoor insulation, which has an angular
+                         error of 5.32% at 30 m distance [23]. Yu et al. propose an improved near-field acoustic
+                         holography (NAH) algorithm to visualize the measured sound field in order to locate
+                         the audible sound caused by transformer discharge faults [24]. They use a 112-channel
+                         microphone array to obtain a clear acoustic imaging map of the transformer discharge
+                         location with high resolution. There is no doubt that the acoustic localization performance
+                         is critical to the reliability of these PD localization systems and is the focus of research.
+                         Related studies are still ongoing. From our point of view, beam-forming is a promising
+                         method because of its fast computation speed and suitability for measurements over long
+                         distances and medium-high frequency signals [25,26]. However, the conventional beam-
+                         forming (CBF) algorithm has poor performance in spatial resolution and suffers serious
+                         sidelobe interferences [27]. These shortcomings obstruct its application in PD localization.
+                         Several improved algorithms are developed to overcome the limitations of CBF [28–31],
+                         and are expected to be employed for localizing the PD.
+                               In this work, an acoustic localization sensor is proposed for partial discharge local-
+                         ization. This sensor uses a microelectromechanical system (MEMS) microphone array
+                         to collect the acoustic waves generated by the PD source and obtains the location of the
+                         PD through the beam-forming algorithm. MEMS microphones are particularly attractive
+                         due to their low cost, small size, and compatibility with the complementary metal-oxide-
+                         semiconductor (CMOS) fabrication process. With these advantages, they are gradually
+                         replacing other types of microphones (such as electret condenser microphones) as the first
+                         choice for smartphones, wireless earphones, and microphone arrays. In the field of PD
+                         detection, MEMS microphones can help users construct compact and reliable detection
+                         systems. The MEMS microphone array consists of eight commercial MEMS microphones
+                         (SPV08A0LR5H-1, Knowles) with an aperture size of about 0.1 m × 0.1 m. A random
+                         topology is designed to improve the acoustic performance of the array. It is compared
+                         with several common array topologies in the simulation, and the results show that it has
+                         relatively optimal performance. With respect to the localization algorithm, a deconvolution
+                         method called Fourier-based fast iterative shrinkage-thresholding algorithm (FFT-FISTA) is
+                         applied, because it can effectively improve spatial resolution and suppress sidelobes [32].
+                         Through scanning the specified measurement area, an acoustic imaging map can eventually
+                         be obtained to confirm the presence and location of PD. The feasibility and performance of
+                         [32]. Through scanning the specified measurement area, an acoustic imaging map can
+                         eventually be obtained to confirm the presence and location of PD. The feasibility and
+Sensors 2023, 23, 1077   performance of the proposed scheme are evaluated in both simulation and experiment.               3 of 15In
+                         the experiment section, two setups are considered. For the first setup, an ultrasonic trans‐
+                         ducer is acted as the acoustic source for direct comparison with the simulation results. In
+                           thesecond
+                         the   proposedsetup,  a partial
+                                           scheme         dischargeintest
+                                                    are evaluated      bothplatform   is built
+                                                                             simulation        for actual PD
+                                                                                          and experiment.    In localization  test.
+                                                                                                                 the experiment
+                           section, two
+                         Simulation    andsetups  are considered.
+                                            experiment                             setup,
+                                                                     For the firsthat
+                                                          results demonstrate          the an  ultrasonic
+                                                                                           proposed        transducer
+                                                                                                       scheme           is spatial
+                                                                                                                           acted
+                                                                                                                 has high
+                           as the acoustic
+                         resolution                       direct comparison
+                                             source foreliminates
+                                      and effectively                sidelobe with    the simulation
+                                                                                contaminations.         results. In the localiza‐
+                                                                                                                         second
+                                                                                                    Furthermore,
+                           setup,  a partial discharge   test platform  is built for actual PD   localization  test.
+                         tion precision is evaluated, with an average error of 0.04 m. Overall, this work achieves   Simulation
+                           and experiment
+                         satisfactory                 demonstrate that
+                                              results performance
+                                        localization                      theaproposed
+                                                                      using               scheme
+                                                                               miniaturized,       has high
+                                                                                                low‐cost      spatiallocalization
+                                                                                                           acoustic   resolution
+                           and
+                         sensor.effectively eliminates  sidelobe   contaminations.   Furthermore,    the localization  precision
+                           is evaluated, with an average error of 0.04 m. Overall, this work achieves satisfactory
+                            The Designperformance
+                         2.localization    of Acousticusing              Sensorlow-cost acoustic localization sensor.
+                                                               a miniaturized,
+                                                         Localization
+                           2. The
+                         2.1. The Principle
+                                   Design of      Acoustic Beam‐Forming
+                                               of Acoustic   Localization Sensor
+                               TheisPrinciple
+                           2.1.As    shown in       Acoustic1,Beam-Forming
+                                                 of Figure    an array with M sensors at a certain distance from the acous‐
+                         tic source  is used    for  measurement,
+                                As is shown in Figure 1, an array     and  theM
+                                                                         with     sensorsof
+                                                                                position    atthe  mth sensor
+                                                                                               a certain         relative
+                                                                                                          distance        to the
+                                                                                                                    from the     center
+                                                                                                                              acoustic
+                            the array
+                         ofsource       is rmfor
+                                   is used    . The                and of
+                                                      basic principle
+                                                  measurement,          thebeam‐forming
+                                                                            position of theismth to scan
+                                                                                                    sensorthe  space to
+                                                                                                             relative based   on signal
+                                                                                                                         the center of
+                           the array
+                         delay         is rm . Theand
+                                compensation         basic  principlesummation.
+                                                          weighted     of beam-forming          to scan
+                                                                                             is by
+                                                                                     It starts           the space
+                                                                                                   creating          basedcalculation
+                                                                                                                            on signal
+                                                                                                              an acoustic
+                           delayincompensation
+                         plane                        and weightedarea
+                                   the desired measurement            summation.                thecreating
+                                                                                     It starts by
+                                                                          and discretizing                   an acoustic
+                                                                                                    plane into             calculation
+                                                                                                                 a grid with   N points
+                           plane  in the  desired    measurement     area and   discretizing   the plane   into a
+                         distributed at certain intervals, with the point positions represented by r. The signals grid  with N points
+                                                                                                                                    col‐
+                                 by eachatsensor
+                           distributed
+                         lected               certainareintervals, with the point
+                                                           back‐propagated      to thepositions
+                                                                                        point basedrepresented     by r. The signals
+                                                                                                       on the corresponding       delay
+                           collected by each sensor are back-propagated to the point based on the corresponding
+                         and  ultimately summed, which is a process known as “focusing”. The output of each point
+                           delay and ultimately summed, which is a process known as “focusing”. The output of each
+                         is plotted on an acoustic imaging map to indicate the source location. Consequently, the
+                           point is plotted on an acoustic imaging map to indicate the source location. Consequently,
+                         outputs at the corresponding position of the acoustic source are enhanced to form main
+                           the outputs at the corresponding position of the acoustic source are enhanced to form
+                         lobes, and the outputs at the other positions are attenuated to form sidelobes. The cross‐
+                           main lobes, and the outputs at the other positions are attenuated to form sidelobes. The
+                         spectral   imaging
+                           cross-spectral        function
+                                             imaging        (CSIF) (CSIF)
+                                                          function   is one isofone
+                                                                                 theofconventional      beam‐forming
+                                                                                         the conventional      beam-forming(CBF)(CBF)
+                                                                                                                                  algo‐
+                         rithms,  which    is  widely    used  [33]. The  output    of CSIF   can  be written
+                           algorithms, which is widely used [33]. The output of CSIF can be written as follows:  as follows:
+
+                                                                                                         CvH (Hr) r 
+                                                                                              11 vv(r)rCv
+                                                                                    b  r
+                                                                                  b (r) =  
+                                                                                              M uu(rr)Eu
+                                                                                                                                                                              (1)
+                                                                                                          EuHH(r)r 
+                                                                                                p
+                                                                                              M
+
+                          whereE E
+                         where         MM
+                                    is is  ×M× matrix
+                                                 M matrix   withwith      all elements
+                                                                    all elements          of 1,of   C 1,                  the cross-spectral
+                                                                                                               C iscross‐spectral
+                                                                                                           is the                                 matrix     matrix
+                                                                                                                                                                 of theofsoundthe
+                           sound    pressure   signals.     v ( r ) = [ v  ( r ) , v  ( r ) , . . . v      ( r )
+                         pressure signals. v  r    v1  r  , v 21 r  ,...v m2  r  ,...v M  rm  is M, . . . v   ( r )]  is  the    steering
+                                                                                                                            the steering row vector,              row    vector,
+                           vm (r) = e− jk|r−rm,| /where
+                                                  | r − rmk|,where        k
+                                                                    2 f / c  =    2π   f  /c    is wavenumber,                  f is frequency,            c is velocity  of of
+                         v r   e                                               is wavenumber,                       f is  frequency,             c is velocity               the
+                                      jk r  rm
+                                         / rr
+                                                                                                                                                  r   . “   ”Mdenotes
+                           m                         m
+                                                                                                    h                                                                             i
+                                                                                                                     22             22                     2        H           2
+                           the  acoustic   wave.  u  ( r ) can    be given     by    u (  r )
+                         acoustic wave. u  r  can be given by u  r    v1  r  ,1v2  r  ,...2vm  r  ,... v M m
+                                                                                               =       | v
+                                                                                                         2
+                                                                                                             ( r  )|   , | v ( r )|  , . . . | v    ( 2
+                                                                                                                                                      r 
+                                                                                                                                                        )|   , . .. | v ( r )|     .
+                                                                                             
+                                H
+                         conjugate    transpose.
+                          “(·) ” denotes      conjugate transpose.
+
+
+
+
+                         Figure 1. Beam‐forming method and its coordinate system.
+                           Figure 1. Beam-forming method and its coordinate system.
+
+                           2.2. Sensor Array Design
+                               The array performance has a large impact on the localization results [34], so it is
+                           necessary to focus on the design of the sensor array. The performance factors affected by
+Sensors 2023, 23, 1077                                                                                             4 of 15
+
+
+
+
+                         the array design mainly include spatial resolution, sidelobe distributions and levels, and
+                         spatial aliasing [35]. Specifically, the spatial resolution refers to the ability to discriminate
+                         between two sources close to each other. Spatial resolution can be calculated with the
+                         Rayleigh formula and is mainly reflected by the size of the main lobe in the imaging map,
+                         and a narrower main lobe means a higher resolution. The presence of high-level sidelobes
+                         contaminates the imaging map and makes the results of the acoustic source localization
+                         uncertain. The spatial aliasing effect may produce ghost sources at other positions that are
+                         similar to the real sources, owing to the inability to satisfy the spatial sampling theorem. As
+                         a result, the upper frequency of the signal that the array can resolve will be limited. Hence,
+                         what is reflected by these factors can be used to evaluate and guide the array design as well
+                         as optimization efforts. In addition, it is also necessary to consider the constraints on the
+                         cost and size of the array in practical applications. A small aperture array with a limited
+                         number of sensors not only can be easily carried and efficiently applied to many complex
+                         environments, but it can also effectively reduce costs and system complexity.
+                               In this section, an array model is constructed considering the above factors. The array
+                         size is set at approximately 0.1 m × 0.1 m, allowing for easy portability and placement.
+                         The number of sensors is determined to be eight for reducing the processing burden and
+                         cost. In order to enhance the acoustic performance, an array topology is determined in
+                         a random way, which is shown in Figure 2a. The results of acoustic source localization
+                         based on the CSIF are analyzed through a simulation employing a MATLAB program to
+                         evaluate the designed topology. Meanwhile, several common array topologies (including
+                         line array, rectangular array, circular array, L-shaped array, semi-circular array) are used for
+                         comparison, which are shown in Figure 2b–f. These topologies maintain a similar array size
+                         to the proposed one, and the number of array elements is also set to eight. Figure 3 shows
+                         the results of acoustic source localization for different topologies when the measuring
+                         distance is 3 m. The size of the calculation plane is 1.2 m × 1.2 m with focus points at
+                         a spacing of 0.01 m. A single acoustic source with the frequency of 40 kHz is placed at
+                         (0.35, 0.35). The output of CSIF is expressed in dB, and its maximum value is normalized.
+                         The dynamic range is set as 20 dB. The localization result of line array is shown in Figure 3a,
+                         which can only implement source identification in one dimension. Figure 3b,d show that
+                         the rectangular array and the circular array produce ghost sources in maps because of
+                         spatial aliasing. Although L-shaped and semi-circular arrays can identify a source in the
+                         2D plane, as shown in Figure 3c,e, their main lobes are slightly larger than the random
+                         array’s. In addition, the sidelobe distribution and level are well improved through the
+                         semi-circular array and the random array. In a summary, the designed random topology
+                         meets the basic localization requirements and has the best performance compared to these
+                         common array topologies.
+                               The corresponding hardware is designed according to the above array model, as
+                         shown in Figure 4. The entire hardware size is 12 cm × 11 cm. The used acoustic sensor is a
+                         MEMS microphone (SPV08A0LR5H-1, Knowles), which is a miniature, high-performance,
+                         low power, matched-sensitivity bottom-port silicon microphone. The main parameters of
+                         SPV08A0LR5H-1 are summarized in Table 1. The acoustic wave signal is converted to a
+                         voltage by the MEMS microphone, then amplified and filtered before output. Through
+                         utilizing the gap between the MEMS microphones, the signal conditioning circuit is in-
+                         tegrated with the microphone on a small PCB unit known as an “Unit” in the subset of
+                         Figure 4. The MEMS microphone is mounted on the back of the unit, and a PCB hole is
+                         made in the middle of the unit for the acoustic port at the bottom of the MEMS microphone
+                         to be exposed. The signal conditioning circuit has a gain of about 36 dB and a frequency
+                         range of 600 Hz to 57 kHz.
+Sensors 2023, 23, x FOR PEER REVIEW                                                                                                               5 of 15
+     Sensors 2023, 23, 1077                                                                                                                5 of 15
+   Sensors 2023, 23, x FOR PEER REVIEW                                                                                                       5 of 15
+
+
+
+
+                                    Figure 2. Array topologies (the red dots represent sensors). (a) proposed random topology; (b) line
+                                                 Array
+                                     Figure2.2.Array
+                                   Figure                topologies
+                                                      topologies     (the
+                                                                   (the redredots
+                                                                               dots  representsensors).
+                                                                                  represent     sensors). (a)   proposedrandom
+                                                                                                                           random topology;(b) line
+                                    topology;   (c) rectangular  topology;   (d) L‐shaped                    proposed
+                                                                                           topology; (e)(a)circular  topology; (f) topology;
+                                                                                                                                   semi‐circular
+                                     (b) line
+                                   topology;  topology; (c) rectangular  topology;  (d) L-shaped  topology;   (e) circular topology; (f) semi-
+                                    topology. (c) rectangular topology; (d) L-shaped topology; (e) circular topology; (f) semi-circular
+                                     circular topology.
+                                   topology.
+
+
+
+
+                                     Figure 3.
+                                    Figure           CSIF results of different
+                                                 The CSIF
+                                              3. The                 differenttopologies
+                                                                                topologiesatat33mmaway    fromananacoustic
+                                                                                                    awayfrom       acousticsource at at
+                                                                                                                             source  (0.35, 0.35).
+                                                                                                                                        (0.35, 0.35).
+                                     (a) proposed
+                                    (a)                      topology; (b)
+                                         proposed random topology;           linetopology;
+                                                                         (b)line  topology;(c)(c)rectangular
+                                                                                                  rectangulartopology; (d)(d)
+                                                                                                               topology;      L‐shaped
+                                                                                                                            L-shaped      topology;
+                                                                                                                                       topology;
+                                     (e) circular
+                                    (e)  circular topology;     semi‐circulartopology.
+                                                            (f) semi-circular
+                                                  topology; (f)                 topology.
+                                   Figure 3. The CSIF results of different topologies at 3 m away from an acoustic source at (0.35, 0.35).
+                                   (a) proposed random topology; (b) line topology; (c) rectangular topology; (d) L-shaped topology;
+                                          The corresponding hardware is designed according to the above array model, as
+                                   (e) circular topology; (f) semi-circular topology.
+                                    shown in Figure 4. The entire hardware size is 12 cm × 11 cm. The used acoustic sensor is
+                                       The corresponding hardware is designed according to the above array model, as
+                                   shown in Figure 4. The entire hardware size is 12 cm × 11 cm. The used acoustic sensor is
+                                          Parameter                                     Specification
+                                         Sensitivity                                     −42 dBV/Pa
+                                  Operating frequency range                            100 Hz~80 kHz
+Sensors 2023, 23, 1077                Center frequency                                      40 kHz                6 of 15
+                                    Package dimensions                           2.75 mm × 1.85 mm × 0.90 mm
+
+
+
+
+                         Figure 4.
+                         Figure    Hardware of
+                                4. Hardware    the MEMS
+                                            of the MEMS microphone array (with
+                                                        microphone array          size of
+                                                                         (with aa size of 12 cm ×
+                                                                                          12 cm   11cm).
+                                                                                                × 11 cm).
+
+                         2.3. FFT-FISTA
+                         Table 1. The main parameters of SPV08A0LR5H-1 [36].
+                               CBFs, such as CSIF, produce a wide main lobe at the location of the acoustic source,
+                                                    resolution and high-level sidelobes atSpecification
+                                             Parameter
+                         resulting in low spatial                                          positions where there is no
+                         acoustic source. Deconvolution
+                                             Sensitivity     algorithms have been developed    to get around these re-
+                                                                                          −42 dBV/Pa
+                                     The output
+                         strictions. Operating    of CBF can
+                                               frequency                                100 Hz~80 of
+                                                              be approximated as the convolution
+                                                          range                                     kHzthe actual acous-
+                                         Center frequency
+                         tic source distribution                                               kHz aim of deconvolu-
+                                                                                            40 The
+                                                   and the array point spread function (PSF).
+                                        Package dimensions                       2.75 mm × 1.85 mm × 0.90 mm
+                         tion is to recover the actual acoustic source distribution from the output of CBF; that is, to
+
+                         2.3. FFT-FISTA
+                               CBFs, such as CSIF, produce a wide main lobe at the location of the acoustic source,
+                         resulting in low spatial resolution and high-level sidelobes at positions where there is no
+                         acoustic source. Deconvolution algorithms have been developed to get around these re-
+                         strictions. The output of CBF can be approximated as the convolution of the actual acoustic
+                         source distribution and the array point spread function (PSF). The aim of deconvolution
+                         is to recover the actual acoustic source distribution from the output of CBF; that is, to
+                         eliminate the influence of the PSF, which can obviously improve spatial resolution and
+                         suppress sidelobes.
+                               Assume that there are several acoustic sources in the space and each source is incoher-
+                         ent. The cross-spectral of received signals is given by
+
+                                                            C = ∑ s(ri )vH (ri )v(ri )                               (2)
+                                                                  ri
+
+                         which is equivalent to the sum of the cross-spectral from each acoustic source. ri is the
+                         location of the source. s(ri ) is sound pressure contribution at the center of the array.
+Sensors 2023, 23, 1077                                                                                                        7 of 15
+
+
+
+
+                             The array PSF, which is defined as the beam-forming contribution at focus points
+                         produced by the point sound source ri with unit intensity, can be given by
+
+                                                                         1 |ri |2 v(r)vH (ri )v(ri )vH (r)
+                                                      ϕ ps f (r|ri ) =             p                                             (3)
+                                                                         M            u(r)EuH (r)
+
+                               Depending on Equations (2) and (3), Equation (1) can be modified as
+
+                                                                 b(r) = ∑ s(ri ) ϕ ps f (r|ri )                                  (4)
+                                                                            ri
+
+                              Through assuming that the PSF is shift-invariant, the fast Fourier transform (FFT) can
+                         be used to accelerate the computation and thus improve efficiency. The shift-invariant PSF
+                         only depends on the relative location of the observation point and the source. Then,
+
+                                                               b(r) = ∑ s(ri ) ϕ ps f (r − ri )                                  (5)
+                                                                           ri
+
+                              The convolution operation can be converted to a wavenumber domain product with
+                         FFT, which can be written as
+
+                                                             B = S ∗ P = F −1 ( F (S) ◦ F (P))                                   (6)
+
+                                                               h CBF output
+                         where B and S are matrices consisting of        i and sound pressure contribution
+                         at each focus point, respectively. P =                  ϕ ps f (r − ri ) is matrix with shift-invariant PSF.
+                         Moreover “ ∗ ” is convolution symbol and “ ◦ ” is Hadamard product. F and F −1 represent
+                         2D Fourier transform and its inverse. The sound pressure contribution S is calculated by
+                         minimizing the following expression
+
+                                                              1 −1                       2
+                                                                k F ( F (S) ◦ F (P)) − Bk Fro                                    (7)
+                                                              2
+                         where k · k Fro is the Frobenius norm, each element of the matrix S is greater than or equal
+                         to zero. The process of the FFT-FISTA is summarized in Algorithm 1.
+
+                          Algorithm 1 FFT-FISTA
+                          Input: shift-invariant PSF matrix P, the output matrix of CSIF B, the number of iterations K;
+                          1: Initialization: S(0) = 0, Y(1) = S(0) , τ (1) = 1;
+                          2: loop                                                      
+                          3:    S( t ) = ρ + Y( t ) − F −1 F (P R ) ◦ F F −1 F Y( t ) ◦ F (P ) − B      /L ;
+                                                     r                  !
+                                                                    2
+                                  ( t + 1 )   1                ( t )
+                          4:    τ           = 2 1+ 1+4 τ                  ;
+                                                                                     
+                          5:     Y(t+1) = S(t) + τ (t) − 1 /τ (t+1) S(t) − S(t−1) ;
+                          6:    if t > K then
+                          7:        break;
+                          8:    end if
+                          9:    t = t + 1;
+                          10: end loop
+                          Output: S(t) ;
+
+                              In Algorithm 1, ρ+ denotes the Euclidean projection of S onto the non-negative orthant,
+                         PR is obtained by a 180◦ rotation of P. L is a Lipschitz constant [32].
+                              It is worth noting that, since the deconvolution algorithm accelerated by the fast
+                         Fourier transform is based on the assumption that the point spread function is shift-
+                         invariant, the PSF at the center of the computational plane is typically utilized as the
+                         shift-invariant PSF. However, the shift-invariant PSF is a good approximation only when
+    Sensors 2023, 23, 1077                                                                                                        8 of 15
+
+
+
+
+                                      it is close to the center of the computational plane. As the acoustic source deviates from
+                                      the center of the plane, the imaging results will deteriorate. To improve this problem, an
+                                      irregular focus point grid proposed in [37] is used instead of the traditional regular one.
+
+                                      3. Simulation of the Acoustic Localization Sensor
+                                          In this section, the simulation is performed through MATLAB to evaluate the proposed
+                                    scheme. The corresponding array model in Section 2 and the coordinate system in Figure 1
+                                    are established. A 40 kHz acoustic source with a known location is set in the calculation
+                                    plane (x-y plane). Two measurement distances (z = 2, 3 m, respectively) are considered in
+                                    this simulation. In the case of a measurement distance of 2 m, the acoustic imaging maps
+                                    of the proposed scheme are shown in Figure 5a,c, where the acoustic source is set at (0, 0)
+                                    and (−0.10, 0.20), respectively. The size of the calculation plane is 0.8 m × 0.8 m with the
+                                    irregular focus point grid mentioned in the above section. The number of deconvolution
+                                    iterations is 1500, and the dynamic range is 20 dB. In addition, the results based on the CSIF
+                                    algorithm are used to compare and analyze, as shown in Figure 5b,d. It can be found that
+                                    both methods are able to identify the target acoustic source. However, the main lobe of the
+                                    CSIF-based scheme covers large areas, and the sidelobe interferences are serious, leading
+Sensors 2023, 23, x FOR PEER REVIEW to contamination of the imaging map, while the FFT-FISTA-based scheme significantly          9 of 15
+                                    reduces the size of the main lobe, improves the spatial resolution, and effectively suppresses
+                                    the sidelobes, which provides better performance.
+
+
+
+
+                                (a)                                                                     (b)
+
+
+
+
+                                (c)                                                                     (d)
+                                 Figure 5. The simulation results of a single acoustic source at different positions including (0, 0)
+                                   Figure 5. The simulation results of a single acoustic source at different positions including (0, 0)
+                                 and (−0.10, 0.20). Distance is 2 m. (a) FFT‐FISTA, (0, 0); (b) CSIF, (0, 0); (c) FFT‐FISTA, (−0.10, 0.20);
+                                   and (−0.10, 0.20). Distance is 2 m. (a) FFT-FISTA, (0, 0); (b) CSIF, (0, 0); (c) FFT-FISTA, (−0.10, 0.20);
+                                 (d) CSIF, (−0.10, 0.20).
+                                   (d) CSIF, (−0.10, 0.20).
+
+                                        Then,the
+                                       Then,   themeasuring    distanceisisincreased
+                                                   measuring distance       increased   toto      andand
+                                                                                               3 m,
+                                                                                            3 m,       thethe  acoustic
+                                                                                                           acoustic       imaging
+                                                                                                                      imaging         of of
+                                                                                                                               mapsmaps
+                                   theFFT‐FISTA‐based
+                                 the                      schemeand
+                                       FFT-FISTA-based scheme       andthe    CSIF‐based
+                                                                         theCSIF-based          scheme
+                                                                                             scheme    areare  shown
+                                                                                                           shown        in Figure
+                                                                                                                    in Figure       6a,c and
+                                                                                                                               6a,c and
+                                   Figure6b,d,
+                                 Figure   6b,d, where
+                                                where the
+                                                       theacoustic source
+                                                            acoustic            isatset
+                                                                           is set
+                                                                      source         (0,at
+                                                                                         0) (0,     and−(0.20,
+                                                                                             and0)(0.20,  0.45), −0.45),
+                                                                                                                 respectively. The size The
+                                                                                                                          respectively.
+                                   of the
+                                 size     calculation
+                                      of the          plane
+                                             calculation    is adjusted
+                                                         plane          to 1.2
+                                                                is adjusted   tom1.2 ×m 1.2× m      as distance
+                                                                                             1.2asmthe            increases,
+                                                                                                        the distance         and other
+                                                                                                                       increases,  and other
+                                   settings remain  unchanged.   From  Figure   6,
+                                 settings remain unchanged. From Figure 6, the same conclusion as the previous can
+                                                                                   the  same    conclusion   as the  previous  case case can
+                                      drawn. According to the simulation results, the proposed scheme not only identifies
+                                 bebedrawn.   According to the simulation results, the proposed scheme not only identifies
+                                 and locates the target source, but it also achieves a high resolution with effective sidelobe
+                                 interference elimination in the measurement range.
+                               Then, the measuring distance is increased to 3 m, and the acoustic imaging maps of
+                          the FFT‐FISTA‐based scheme and the CSIF‐based scheme are shown in Figure 6a,c and
+                          Figure 6b,d, where the acoustic source is set at (0, 0) and (0.20, −0.45), respectively. The
+                          size of the calculation plane is adjusted to 1.2 m × 1.2 m as the distance increases, and other
+Sensors 2023, 23, 1077                                                                                              9 of 15
+                          settings remain unchanged. From Figure 6, the same conclusion as the previous case can
+                          be drawn. According to the simulation results, the proposed scheme not only identifies
+                          and locates the target source, but it also achieves a high resolution with effective sidelobe
+                            and locates the target source, but it also achieves a high resolution with effective sidelobe
+                          interference elimination in the measurement range.
+                               interference elimination in the measurement range.
+
+
+
+
+                         (a)                                                                           (b)
+
+
+
+
+                         (c)                                                                           (d)
+
+                               Figure 6. The simulation results of a single acoustic source at different positions including (0, 0)
+                               and (0.20, −0.45). Distance is 3 m. (a) FFT-FISTA, (0, 0); (b) CSIF, (0, 0); (c) FFT-FISTA, (0.20, −0.45);
+                               (d) CSIF, (0.20, −0.45).
+
+                               4. Experiment and Discussion
+                                    In the following section, two experimental setups are built to validate the feasibility
+                               and performance of the acoustic localization sensor. The measurement system is composed
+                               of the designed MEMS microphone array, a data acquisition equipment (SPIDER-80X,
+                               Crystal Instruments, Santa Clara, CA, USA) with 8 channels for simultaneous acquisition,
+                               and a personal computer to process acquired signals. The sampling frequency is set to
+                               102,400 Hz. The conditioned signals from the microphone array are digitized by the
+                               SPIDER-80X and then loaded into the PC. The localization processing is carried out through
+                               algorithm programs in MATLAB.
+                                    In the first experimental setup, for a direct comparison with simulations, a signal
+                               generator is used to provide electrical excitation for the ultrasonic transducer, whose center
+                               frequency is 40 kHz, to radiate the acoustic wave outward as an acoustic source. A 40 kHz
+                               sine wave is applied to the transducer. The array is placed at a distance of 2 m from
+                               the transducer to sample the acoustic field. The first setup is shown in Figure 7. The
+                               size of the calculation plane is set to 0.8 m × 0.8 m with the irregular focus point grid,
+                               and the transducer is set at (0, 0) and (−0.10, 0.20), respectively. The iterations of the
+                               deconvolution algorithm are 1500, and the dynamic range is set at 10 dB. The FFT-FISTA-
+                               based scheme can correctly identify the target acoustic source from the ultrasonic transducer,
+                               as shown in Figure 8a,c. Moreover, it shows a sufficiently small main lobe with a high
+                               spatial resolution, while the sidelobes are almost completely suppressed. Nevertheless, as
+                               shown in Figure 8b,d, the main lobe coverage area of the CSIF-based scheme is significantly
+                               increased, resulting in a poor spatial resolution. The contamination of imaging maps caused
+                               by sidelobes is severe. The results of this experiment are consistent with the simulation.
+                                        algorithm are 1500, and the dynamic range is set at 10 dB. The FFT‐FISTA‐based scheme
+                                        can correctly identify the target acoustic source from the ultrasonic transducer, as shown
+                                        in Figure 8a,c. Moreover, it shows a sufficiently small main lobe with a high spatial reso‐
+                                        lution, while the sidelobes are almost completely suppressed. Nevertheless, as shown in
+                                        Figure 8b,d, the main lobe coverage area of the CSIF‐based scheme is significantly in‐
+    Sensors 2023, 23, 1077                                                                                                10 of 15
+                                        creased, resulting in a poor spatial resolution. The contamination of imaging maps caused
+                                        by sidelobes is severe. The results of this experiment are consistent with the simulation.
+
+
+
+
+                                        Figure 7. The setup of acoustic source localization experiment. The acoustic wave is produced by an
+                                                                                                                                     an of 15
+Sensors 2023, 23, x FOR PEER REVIEW Figure 7. The setup of acoustic source localization experiment. The acoustic wave is produced by 11
+                                      ultrasonic transducer shown in the left picture. The data acquisition system is shown on the right
+                                    ultrasonic transducer shown in the left picture. The data acquisition system is shown on the right
+                                      side of the figure.
+                                    side of the figure.
+
+                                             In the second experimental setup, a PD test platform is built for PD localization test‐
+                                        ing. As can be seen in Figure 9, the experimental platform mainly consists of a 10 kVA/150
+                                        kV transformer, a test console, a 150 kV/500 PF coupling capacitor, a 5.3 kΩ resistor for
+                                        over‐current protection, and a cone‐plate electrode model. The cone‐plate electrode model
+                                        is used to generate a partial discharge with a 50 Hz AC voltage applied to the high‐voltage
+                                        electrode of the discharge model.
+
+
+
+
+                                 (a)                                                                     (b)
+
+
+
+
+                                 (c)                                                                     (d)
+
+                                     Figure8.8.The
+                                   Figure          experiment
+                                                 The             resultsofofan
+                                                     experimentresults          acousticsource
+                                                                             anacoustic  source produced   by an
+                                                                                                  produced by    ultrasonictransducer
+                                                                                                              an ultrasonic  transduceratat dif‐
+                                   ferent positions.  (a) FFT‐FISTA,   (0, 0); (b) CSIF, (0, 0); (c) FFT‐FISTA, (−0.10, 0.20); (d)(d)
+                                                                                                                                   CSIF,
+                                     different positions. (a) FFT-FISTA, (0, 0); (b) CSIF, (0, 0); (c) FFT-FISTA, (−0.10, 0.20);         (−0.10,
+                                                                                                                                      CSIF,
+                                   0.20).
+                                     (−0.10, 0.20).
+
+                                            In the second experimental setup, a PD test platform is built for PD localization testing.
+                                       As can be seen in Figure 9, the experimental platform mainly consists of a 10 kVA/150 kV
+                                       transformer, a test console, a 150 kV/500 PF coupling capacitor, a 5.3 kΩ resistor for over-
+                                       current protection, and a cone-plate electrode model. The cone-plate electrode model is
+                                       used to generate a partial discharge with a 50 Hz AC voltage applied to the high-voltage
+                                       electrode of the discharge model.
+                         (c)                                                                       (d)
+                          Figure 8. The experiment results of an acoustic source produced by an ultrasonic transducer a
+Sensors 2023, 23, 1077                                                                                         11 of(d)
+                          ferent positions. (a) FFT‐FISTA, (0, 0); (b) CSIF, (0, 0); (c) FFT‐FISTA, (−0.10, 0.20);   15 CSIF, (−
+                          0.20).
+
+
+
+
+                         Figure 9. (a) The schematic diagram of PD test platform. (b) PD experiment site.
+
+                              The distance between two electrodes is 10 mm. The voltage is raised through the
+                         high-voltage test console to produce a significant discharge phenomenon. Considering the
+                         experimental safety distance and the space limitation of the laboratory, the measurement
+                         distance is set to 3 m. After connecting the experimental equipment and increasing the
+                         voltage, an obvious discharge phenomenon can be observed. The acquired signal from
+                         one of the channels is shown in Figure 10. The time and frequency domains reveal distinct
+                         discharge features, proving the PD can be effectively detected by our sensor. The size of the
+                         calculation plane is set to 1.2 m × 1.2 m. The PD model is located at (0, 0) and (0.20, −0.45),
+                         respectively. The other settings remained the same as in the previous experiment. As shown
+                         in Figure 11b,d, the CSIF-based scheme performs poorly, and high-level sidelobes appear
+                         in the maps, making identification and location of the PD source impossible. In contrast,
+                         the PD source can be clearly identified from Figure 11a,c. Moreover, due to the presence
+                         of environmental noise, slight sidelobes appear in the experimental results relative to the
+                         simulation. However, these faint sidelobes have almost no impact on localization results.
+                         Therefore, the FFT-FISTA-based scheme still demonstrates satisfactory performance.
+                                      As shown in Figure 11b,d, the CSIF‐based scheme performs poorly, and high‐level side‐
+                                     performance.
+                                      lobes appear in the maps, making identification and location of the PD source impossible.
+                                      In contrast, the PD source can be clearly identified from Figure 11a,c. Moreover, due to
+                                      the presence of environmental noise, slight sidelobes appear in the experimental results
+                                      relative to the simulation. However, these faint sidelobes have almost no impact on local‐
+Sensors 2023, 23, 1077                ization results. Therefore, the FFT‐FISTA‐based scheme still demonstrates satisfactory
+                                                                                                                           12 of 15
+                                      performance.
+
+
+
+
+                                    (a)                                                                 (b)
+                                     Figure 10. Time domain signal (a) from a microphone channel and the corresponding frequency
+                                     domain information (b).
+
+                                          On these bases, the localization accuracy of this acoustic localization senor is ana‐
+                                     lyzed
+                                     (a)    and summarized in Table 2. The absolute error is obtained (b)      from the distance be‐
+                                     tween the locating position (0 dB in the imaging map) and the actual position of the source.
+                                      Figure 10. Time
+                                     According        domain
+                                                    Table
+                                                 to domain      signalerrors
+                                                               these
+                                                           2,signal    (a) from a microphone  channel  and the corresponding frequency
+                                   Figure 10. Time                   (a) fromare                  the and
+                                                                                  acceptable channel
+                                                                                              for
+                                                                               a microphone            corresponding   detection
+                                                                                                           the corresponding      dis‐
+                                                                                                                               frequency
+                                      domain information (b).
+                                     tances.
+                                   domain information (b).
+                                            On these bases, the localization accuracy of this acoustic localization senor is ana‐
+                                       lyzed and summarized in Table 2. The absolute error is obtained from the distance be‐
+                                       tween the locating position (0 dB in the imaging map) and the actual position of the source.
+                                       According to Table 2, these errors are acceptable for the corresponding detection dis‐
+                                       tances.
+
+
+
+     Sensors 2023, 23, x FOR PEER REVIEW                                                                                           13 of 15
+
+
+                                    (a)                                                                 (b)
+
+
+
+
+                                     (a)                                                                 (b)
+
+
+
+
+                                     (c)                                                                (d)
+                                      Figure 11. The experiment results of a PD source at different positions. (a) FFT‐FISTA, (0, 0); (b)
+                                   Figure 11. The experiment results of a PD source at different positions. (a) FFT-FISTA, (0, 0); (b) CSIF,
+                                       CSIF, (0, 0); (c) FFT‐FISTA, (0.20, −0.45); (d) CSIF, (0.20, −0.45).
+                                   (0, 0); (c) FFT-FISTA, (0.20, −0.45); (d) CSIF, (0.20, −0.45).
+                                      Table 2. The localization results and errors.
+                                        On these bases, the localization accuracy of this acoustic localization senor is analyzed
+                                           Acoustic in Table
+                                   and summarized          Measurement
+                                                                2. The absolute Actual           Locating
+                                                                                 error is obtained from the 1       Absolute
+                                                                                                              distance  between the
+                                            Source         Distance  (m)     Position   (m)     Position  (m)       Error (m)
+                                   locating position (0 dB in the imaging map) and the actual position of the source. According
+                                   to Table  2, these errors are acceptable
+                                          transducer              2              (0,corresponding
+                                                                            for the  0)           (0,detection
+                                                                                                      0.05)    distances.
+                                                                                                                       0.05
+                                           transducer               2               (−0.10, 0.20)    (−0.12, 0.21)           0.02
+                                            The
+                                   Table 2.PD                      3 and errors.
+                                                localization results
+                                              model                                     (0, 0)        (0.03, 0.03)           0.04
+                                          PD model                   3              (0.20, −0.45)    (0.21, −0.49)1          0.04
+                                         Acoustic
+                                      1 The                 Measurement                Actual           Locating             Absolute
+                                            locating position refers to the location of the maximum value (0 dB in the imaging map).
+                                          Source            Distance (m)           Position (m)       Position (m)           Error (m)
+                                      5.transducer
+                                         Conclusions                  2                    (0, 0)             (0, 0.05)           0.05
+                                        transducer                    2                (−0.10, 0.20)       (−0.12, 0.21)          0.02
+                                            In this paper, an acoustic localization sensor is designed for partial discharge         locali‐
+                                        PD model                      3                    (0, 0)           (0.03, 0.03)          0.04
+                                      zation, involving the design of a sensor array and the application of the beam‐forming
+                                        PD model                      3                (0.20, −0.45)       (0.21, −0.49)          0.04
+                                      algorithm. Eight MEMS microphones are used in a random topology to form a small ap‐
+                                   1 The locating position refers to the location of the maximum value (0 dB in the imaging map).
+                                      erture array, which makes the hardware miniaturized and cost‐effective. The designed
+                                      random topology has the best performance compared to some common array topologies,
+                                      providing a basis for reliable acoustic localization. The acoustic source is located by FFT‐
+                                      FISTA, which is based on the principle of deconvolution to eliminate the effect of the array
+                                      point spread function in the conventional beam‐forming algorithm. Simulations and ex‐
+                                      periments with a sine wave source indicate that our scheme significantly improves the
+Sensors 2023, 23, 1077                                                                                                                13 of 15
+
+
+
+
+                                  5. Conclusions
+                                        In this paper, an acoustic localization sensor is designed for partial discharge local-
+                                  ization, involving the design of a sensor array and the application of the beam-forming
+                                  algorithm. Eight MEMS microphones are used in a random topology to form a small
+                                  aperture array, which makes the hardware miniaturized and cost-effective. The designed
+                                  random topology has the best performance compared to some common array topologies,
+                                  providing a basis for reliable acoustic localization. The acoustic source is located by FFT-
+                                  FISTA, which is based on the principle of deconvolution to eliminate the effect of the
+                                  array point spread function in the conventional beam-forming algorithm. Simulations and
+                                  experiments with a sine wave source indicate that our scheme significantly improves the
+                                  spatial resolution and suppresses the sidelobe interferences. Finally, the feasibility and
+                                  satisfactory performance of the presented scheme are validated on the PD test platform.
+                                  The average error of localization is about 0.04 m. The work in this paper can be combined
+                                  with an optical camera to locate the PD intuitively and conveniently. There are some
+                                  issues that need to be further studied. First, there are several types of PD (only one type is
+                                  considered in this paper), and different PD types exhibit distinct signal features. We will
+                                  further investigate these types and better adapt the present effort to the localization of these
+                                  various PD types. In addition, PD type identification is also an important task in insulation
+                                  condition monitoring that deserves in-depth research. Secondly, measurements in various
+                                  equipment and field environments need to be taken into account, and our scheme needs to
+                                  be adjusted and optimized according to the actual situation. Nevertheless, our ultimate
+                                  aim is to make the PD acoustic localization more reliable. Moreover, in future work, we
+                                  intend to integrate the embedded computing platform with the sensor array for a more
+                                  efficient and compact system.
+
+                                  Author Contributions: Conceptualization, J.Y. and L.L.; methodology, J.Y. and C.C.; software, J.Y.
+                                  and C.C.; validation, J.Y., Z.W. and X.D.; formal analysis, J.Y.; investigation, J.Y.; resources, J.Y.; data
+                                  curation, J.Y.; writing—original draft preparation, J.Y.; writing—review and editing, Z.W., C.C. and
+                                  X.D.; visualization, J.Y.; supervision, Z.W. and L.L. All authors have read and agreed to the published
+                                  version of the manuscript.
+                                  Funding: This research received no external funding.
+                                  Institutional Review Board Statement: Not applicable.
+                                  Informed Consent Statement: Not applicable.
+                                  Data Availability Statement: Not applicable.
+                                  Acknowledgments: The authors wish to thank the Shanghai Industrial µTechnology Research Insti-
+                                  tute (SITRI) for the experiment environment.
+                                  Conflicts of Interest: The authors declare no conflict of interest.
+
+References
+1.    Rathod, V.B.; Kumbhar, G.B.; Bhalja, B.R. Partial Discharge Detection and Localization in Power Transformers Based on Acoustic
+      Emission: Theory, Methods, and Recent Trends. IETE Tech. Rev. 2022, 39, 540–552. [CrossRef]
+2.    Gutfleisch, F.; Niemeyer, L. Measurement and Simulation of PD in Epoxy Voids. IEEE Trans. Dielect. Electr. Insul. 1995, 2, 729–743.
+      [CrossRef]
+3.    Reid, A.J.; Judd, M.D.; Fouracre, R.A.; Stewart, B.G.; Hepburn, D.M. Simultaneous Measurement of Partial Discharges Using
+      IEC60270 and Radio-Frequency Techniques. IEEE Trans. Dielectr. Electr. Insul. 2011, 18, 444–455. [CrossRef]
+4.    Jahangir, H.; Akbari, A.; Werle, P.; Szczechowski, J. UHF PD Measurements on Power Transformers-Advantages and Limitations.
+      IEEE Trans. Dielect. Electr. Insul. 2017, 24, 3933–3940. [CrossRef]
+5.    Beura, C.P.; Beltle, M.; Tenbohlen, S. Positioning of UHF PD Sensors on Power Transformers Based on the Attenuation of UHF
+      Signals. IEEE Trans. Power Deliv. 2019, 34, 1520–1529. [CrossRef]
+6.    Shanker, T.B.; Nagamani, H.N.; Antony, D.; Punekar, G.S. Effects of Transformer-Oil Temperature on Amplitude and Peak
+      Frequency of Partial Discharge Acoustic Signals. IEEE Trans. Power Deliv. 2018, 33, 3227–3229. [CrossRef]
+Sensors 2023, 23, 1077                                                                                                              14 of 15
+
+
+
+
+7.    Zhang, Z.; Lei, J.; Chen, W.; Yang, T.; Song, Y.; Wu, K.; Liu, F. Oil-paper Insulation Partial Discharge Ultrasonic Multifrequency
+      Sensing Array Based on Fibre-optic Fabry–Perot Sensor. High Volt. 2022, 7, 325–335. [CrossRef]
+8.    Ilkhechi, H.D.; Samimi, M.H. Applications of the Acoustic Method in Partial Discharge Measurement: A Review. IEEE Trans.
+      Dielect. Electr. Insul. 2021, 28, 42–51. [CrossRef]
+9.    Schwarz, R.; Muhr, M.; Pack, S. Partial Discharge Detection in Oil with Optical Methods. In Proceedings of the IEEE International
+      Conference on Dielectric Liquids, ICDL 2005, Coimbra, Portugal, 26 June–1 July 2005; pp. 240–243.
+10.   Mahmoudi, N.; Samimi, M.H.; Mohseni, H. Experiences with Transformer Diagnosis by DGA: Case Studies. IET Gener. Transm.
+      Amp Distrib. 2019, 13, 5431–5439. [CrossRef]
+11.   Dukanac, D. Application of UHF Method for Partial Discharge Source Location in Power Transformers. IEEE Trans. Dielect. Electr.
+      Insul. 2018, 25, 2266–2278. [CrossRef]
+12.   Karami, H.; Azadifar, M.; Mostajabi, A.; Rubinstein, M.; Karami, H.; Gharehpetian, G.B.; Rachidi, F. Partial Discharge Localization
+      Using Time Reversal: Application to Power Transformers. Sensors 2020, 20, 1419. [CrossRef] [PubMed]
+13.   Robles, G.; Fresno, J.; Martínez-Tarifa, J.; Ardila-Rey, J.; Parrado-Hernández, E. Partial Discharge Spectral Characterization in HF,
+      VHF and UHF Bands Using Particle Swarm Optimization. Sensors 2018, 18, 746. [CrossRef] [PubMed]
+14.   Dadashi Ilkhechi, H.; Samimi, M.H.; Yousefvand, R. Generation of Acoustic Phase-Resolved Partial Discharge Patterns by
+      Utilizing UHF Signals. Int. J. Electr. Power Energy Syst. 2019, 113, 906–915. [CrossRef]
+15.   Punekar, G.S.; Jadhav, P.; Bhavani, S.T.; Nagamani, H.N. Some Aspects of Location Identification of PD Source Using AE Signals
+      by an Iterative Method. In Proceedings of the 2012 IEEE 10th International Conference on the Properties and Applications of
+      Dielectric Materials, Bangalore, India, 24–28 July 2012; pp. 1–4.
+16.   Ghosh, R.; Chatterjee, B.; Dalai, S. A Method for the Localization of Partial Discharge Sources Using Partial Discharge Pulse
+      Information from Acoustic Emissions. IEEE Trans. Dielect. Electr. Insul. 2017, 24, 237–245. [CrossRef]
+17.   Luo, Y.; Ji, S.; Li, Y. Phased-Ultrasonic Receiving-Planar Array Transducer for Partial Discharge Location in Transformer. IEEE
+      Trans. Ultrason. Ferroelect. Freq. Contr. 2006, 53, 614–622. [CrossRef]
+18.   Xiaohu, X.; Yongfen, L.; Xiao, T.; Peng, C.; Yanming, L. Relocatable Ultrasonic Array and UHF Combined Sensor Applied to PD
+      Location in Oil. IEEE Sens. J. 2014, 14, 357–361. [CrossRef]
+19.   Xie, Q.; Li, T.; Tao, J.; Liu, X.; Liu, D.; Xu, Y. Comparison of the Acoustic Performance and Positioning Accuracy of Three Kinds of
+      Planar Partial Discharge Ultrasonic Array Sensors. IET Radar Sonar Amp Navig. 2016, 10, 166–173. [CrossRef]
+20.   Gao, S.; Zhang, Y.; Xie, Q.; Kan, Y.; Li, S.; Liu, D.; Lü, F. Research on Partial Discharge Source Localization Based on an Ultrasonic
+      Array and a Step-by-Step Over-Complete Dictionary. Energies 2017, 10, 593. [CrossRef]
+21.   Ao, M.; Ming, D.; Shuaiang, R. The Image Study of Partial Discharge Location by Acoustic Measurement. In Proceedings of the
+      2016 International Conference on Condition Monitoring and Diagnosis (CMD), Xi’an, China, 25–28 September 2016; pp. 733–736.
+22.   Dong, M.; Wang, B.; Ren, M.; Zhang, C.; Zhao, W.; Albarracin, R. Joint Visualization Diagnosis of Outdoor Insulation Status With
+      Optical and Acoustical Detections. IEEE Trans. Power Deliv. 2019, 34, 1221–1229. [CrossRef]
+23.   Dong, M.; Ma, A.; Ren, M.; Zhang, C.; Xie, J.; Albarracín, R. Positioning and Imaging Detection of Corona Discharge in Air with
+      Double Helix Acoustic Sensors Array. Energies 2017, 10, 2105. [CrossRef]
+24.   Yu, L.; Zhang, C.; Wang, R.; Yuan, G.; Wang, X. Grid-Moving Equivalent Source Method in a Probability Framework for the
+      Transformer Discharge Fault Localization. Measurement 2022, 191, 110800. [CrossRef]
+25.   Ginn, K.B.; Haddad, K. Noise Source Identification Techniques: Simple to Advanced Applications. Acoustics 2012, 2012, 7.
+26.   Shen, L.; Chu, Z.; Yang, Y.; Wang, G. Periodic Boundary Based FFT-FISTA for Sound Source Identification. Appl. Acoust. 2018,
+      130, 87–91. [CrossRef]
+27.   Billingsley, J.; Kinns, R. The Acoustic Telescope. J. Sound Vib. 1976, 48, 485–510. [CrossRef]
+28.   Sijtsma, P.; Merino-Martinez, R.; Malgoezar, A.M.; Snellen, M. High-Resolution CLEAN-SC: Theory and Experimental Validation.
+      Int. J. Aeroacoustics 2017, 16, 274–298. [CrossRef]
+29.   Ehrenfried, K.; Koop, L. Comparison of Iterative Deconvolution Algorithms for the Mapping of Acoustic Sources. AIAA J. 2007,
+      45, 1584–1595. [CrossRef]
+30.   Padois, T.; Berry, A. Orthogonal Matching Pursuit Applied to the Deconvolution Approach for the Mapping of Acoustic Sources
+      Inverse Problem. J. Acoust. Soc. Am. 2015, 138, 3678–3685. [CrossRef]
+31.   Yang, Y.; Chu, Z.; Wu, G. Iterative Reweighted Atomic Norm Minimization Based Two-Dimensional Multiple-Snapshot Grid-Free
+      Compressive Beamforming with Planar Microphone Array. J. Low Freq. Noise Vib. Act. Control. 2022, 41, 1354–1368. [CrossRef]
+32.   Lylloff, O.; Fernández-Grande, E.; Agerkvist, F.; Hald, J.; Tiana Roig, E.; Andersen, M.S. Improving the Efficiency of Deconvolution
+      Algorithms for Sound Source Localization. J. Acoust. Soc. Am. 2015, 138, 172–180. [CrossRef]
+33.   Chu, Z.; Yang, Y. Comparison of Deconvolution Methods for the Visualization of Acoustic Sources Based on Cross-Spectral
+      Imaging Function Beamforming. Mech. Syst. Signal Process. 2014, 48, 404–422. [CrossRef]
+34.   Cui, X.; Yan, Y.; Hu, Y.; Guo, M. Performance Comparison of Acoustic Emission Sensor Arrays in Different Topologies for the
+      Localization of Gas Leakage on a Flat-Surface Structure. Sens. Actuators A Phys. 2019, 300, 111659. [CrossRef]
+Sensors 2023, 23, 1077                                                                                                         15 of 15
+
+
+
+
+35.   Chiariotti, P.; Martarelli, M.; Castellini, P. Acoustic Beamforming for Noise Source Localization–Reviews, Methodology and
+      Applications. Mech. Syst. Signal Process. 2019, 120, 422–448. [CrossRef]
+36.   MEMS SPV08A0LR5H-1 Datasheet. Available online: https://www.knowles.com/docs/default-source/default-document-
+      library/spv08a0lr5h-1_tochi_datasheet.pdf?Status=Master&sfvrsn=883971b1_0 (accessed on 6 January 2023).
+37.   Chu, Z.; Chen, C.; Yang, Y.; Shen, L.; Chen, X. Improvement of Fourier-Based Fast Iterative Shrinkage-Thresholding Deconvolution
+      Algorithm for Acoustic Source Identification. Appl. Acoust. 2017, 123, 64–72. [CrossRef]
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+

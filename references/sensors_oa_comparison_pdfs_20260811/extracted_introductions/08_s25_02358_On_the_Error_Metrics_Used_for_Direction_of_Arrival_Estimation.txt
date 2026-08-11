@@ -1,0 +1,1187 @@
+Article
+
+On the Error Metrics Used for Direction of Arrival Estimation
+Mohammad Abdul Hannan 1,2, * , Ottavio Crisafulli 2,3 , Giuseppe Giammello 1,2                                     and Gino Sorbello 1,2
+
+                                         1   Department of Electrical, Electronics and Computer Engineering, University of Catania, I-95123 Catania, Italy;
+                                             giuseppe.giammello@phd.unict.it (G.G.); gino.sorbello@unict.it (G.S.)
+                                         2   Consorzio Nazionale Interuniversitario per le Telecomunicazioni, Research Unit University of Catania,
+                                             I-95123 Catania, Italy; ottavio.crisafulli@cnit.it
+                                         3   Department of Information Engineering, Infrastructure and Sustainable Energy, Mediterranea University of
+                                             Reggio Calabria, I-89122 Reggio Calabria, Italy
+                                         *   Correspondence: mohammadabdul.hannan@unict.it
+
+
+                                         Abstract: In this article, the error metrics used for evaluating the performance of direction
+                                         of arrival (DoA) estimation are thoroughly investigated to recommend the most suitable
+                                         one. This investigation highlights the lack of consensus in the literature regarding the
+                                         selection and definition of these metrics. We show that this disparity is particularly serious
+                                         in 2D DoA estimation, an aspect often overlooked by many authors. Notably, certain
+                                         widely accepted error metrics can yield inaccurate and misleading results. Therefore,
+                                         this article advocates for the adoption of a specific error metric that ensures accurate and
+                                         meaningful assessments of 2D DoA estimation. A set of numerical and experimental
+                                         results is presented to demonstrate the potential of the proposed error metric compared to
+                                         other well-known metrics. Unlike other metrics, our proposed error definition is frame-
+                                         independent. Finally, practical use cases are briefly discussed to highlight the pervasive
+                                         impact of this fundamental definition.
+
+                                         Keywords: DoA estimation; 2D DoA; RMSE; MSE; MAE; error metrics
+
+
+
+
+                                         1. Introduction
+                                              Direction of arrival (DoA) estimation is a long-standing area of research extensively
+                                         studied in various disciplines and fruitfully applied in many fields of engineering, including in
+Academic Editor: Jose F. Monserrat
+                                         radar systems [1], sonar, navigation, geophysical and seismic sensing, next-generation wireless
+Received: 12 February 2025
+                                         communications and sensing [2,3], the internet of things (IoTs), vehicular technology [4], and
+Revised: 2 April 2025
+                                         unmanned aerial vehicles (UAVs) [5], to name a few. As a matter of fact, a significant
+Accepted: 4 April 2025
+Published: 8 April 2025
+                                         number of publications exist on the state-of-the-art (SoA) literature on DoA estimation. To
+                                         provide some insights on the number of publications on this topic, the keyword “direction
+Citation: Hannan, M.A.; Crisafulli,
+O.; Giammello, G.; Sorbello, G. On the
+                                         of arrival estimation” was anonymously searched for in Scopus (https://www.scopus.com/
+Error Metrics Used for Direction of      (accessed on 17 June 2024)) and IEEE Explore (https://ieeexplore.ieee.org/Xplore/home.jsp
+Arrival Estimation. Sensors 2025, 25,    (accessed on 17 June 2024)) at 14:00 (GMT+2). It is worth reporting that there are a total
+2358. https://doi.org/10.3390/           of 8845 and 4375 journals, 8153 and 10,633 conferences, 257 and 237 other publications (i.e.,
+s25082358
+                                         manuscripts outside of journals and conferences) that have been published in Scopus and
+Copyright: © 2025 by the authors.        IEEE Explore, respectively.
+Licensee MDPI, Basel, Switzerland.            Although it is a mature topic, it has become a research area of great interest
+This article is an open access article
+                                         at present due to the recent advancements in (i) signal processing [4] and machine
+distributed under the terms and
+                                         learning techniques [6–8]; (ii) electronics and sensing devices [9,10]; and (iii) wireless
+conditions of the Creative Commons
+Attribution (CC BY) license
+                                         technologies [2,3] and services [5,11]. The number of manuscripts published on “direction
+(https://creativecommons.org/            of arrival estimation” (Figure 1a) and “2D direction of arrival estimation” (Figure 1b) in
+licenses/by/4.0/).                       the last six years in IEEE Explore is shown in Figure 1. Evidently, an average of about
+
+
+Sensors 2025, 25, 2358                                                                                                https://doi.org/10.3390/s25082358
+Sensors 2025, 25, 2358                                                                                                              2 of 15
+
+
+
+                         400 journals per year have published articles on DoA estimation, while 25 of them have
+                         focused on 2D DoA cases.
+                              Therefore, more works on 2D DoA estimation are expected in near future, not only
+                         because the number of publications on 2D DoA estimation has increased each year since
+                         2021, but also because of the great demand coming from the recent advances in wireless
+                         and communication technologies, including 5G/6G [12].
+
+                                                            IEEE Explore: Keyword - Direction of Arrival Estimation
+                                                   900
+                                                                  Journals
+                                                   800         Conferences
+                          Number of Publications
+
+
+                                                                    Others
+                                                   700
+                                                   600
+                                                   500
+                                                   400
+                                                   300
+                                                   200
+                                                   100
+                                                        0
+                                                                  20
+
+
+                                                                           20
+
+
+                                                                                      20
+
+
+                                                                                                   20
+
+
+                                                                                                           20
+
+
+                                                                                                                   20
+                                                                      24
+
+
+                                                                              23
+
+
+                                                                                        22
+
+
+                                                                                                    21
+
+
+                                                                                                            20
+
+
+                                                                                                                    19
+                                                                              Year of Publications
+                                                                                      (a)
+
+
+                                                        IEEE Explore: Keyword - 2D Direction of Arrival Estimation
+                                                   60
+                                                               Journals
+                                                            Conferences
+                                                   50
+                         Number of Publications
+
+
+
+
+                                                                 Others
+
+                                                   40
+
+                                                   30
+
+                                                   20
+
+                                                   10
+
+                                                    0
+                                                               20
+
+
+                                                                       20
+
+
+                                                                                20
+
+
+                                                                                            20
+
+
+                                                                                                    20
+
+
+                                                                                                            20
+                                                                 24
+
+
+                                                                         23
+
+
+                                                                                  22
+
+
+                                                                                              21
+
+
+                                                                                                      20
+
+
+                                                                                                              19
+
+
+
+
+                                                                           Year of Publications
+                                                                                (b)
+
+                         Figure 1. The number of publications in the last five years in IEEE Explore containing the keywords
+                         (a) “Direction of Arrival Estimation” and (b) “2D Direction of Arrival Estimation”.
+
+                              Throughout the SoA literature on DoA estimation, it is very common to evaluate the
+                         performance of these estimations with the Cramér–Rao Bound (CRB) and/or with an error
+                         metric. Although they are both related to the performance of the estimators, they serve
+                         different purposes in the context of statistical estimation and signal processing. The key
+                         differences between them are summarized below:
+                         •                         The CRB serves as a theoretical benchmark for the variance of unbiased estimators,
+                                                   whereas error metrics are practical tools used to assess the accuracy of any estimator,
+                                                   regardless of whether it is biased or unbiased;
+                         •                         The CRB focuses on the minimum achievable variance, offering insight into the
+                                                   optimal performance of an estimator. In contrast, error metrics concentrate on the
+Sensors 2025, 25, 2358                                                                                                               3 of 15
+
+
+
+                                                   actual performance of the estimator, providing a measure of how well it performs
+                                                   with real data.
+                                It is worth mentioning that the optimal achievable performance of different DoA
+                         estimators is well defined by means of the CRB in the literature. However, the actual
+                         performance of DoA estimators is evaluated using different error metrics, namely the mean
+                         absolute error (MAE) or mean square error (MSE) or root mean square error (RMSE).
+                                By checking the error metrics used for 2D DoA estimation in the analyzed literature
+                         (i.e., journals) from 2019 to 2024 (Figure 1b), the RMSE is the most widely used error metric
+                         (i.e., in 91 out of 139 papers), as shown in Figure 2. To provide more detail, we have
+                         highlighted the following facts:
+                         •                         The definition of the error metric used was included in about 22.5% papers. Otherwise,
+                                                   only the names of the error metrics used have been mentioned (e.g., MSE in [13] and
+                                                   RMSE in [14–16]).
+                         •                         Rather than defining a joint error metric, the azimuth and elevation error metrics have
+                                                   been separately defined in about 26% papers, following a pattern akin to that of 1D
+                                                   DoA estimation (e.g., [17–20]), thus resulting in a “conditional definition”.
+                         •                         The error metric that combines the azimuth and elevation error has been defined in
+                                                   about 28% papers (e.g., [8–10,21–27]) which is mathematically correct but incorrect in
+                                                   some real scenarios.
+                         •                         Only two (i.e., 1.5%) papers reported an error metric that combined both the θ and ϕ
+                                                   angular directions by evaluating the angle between the actual direction of arrival u
+                                                   and the estimated one û. As a matter of fact, this error metric is meaningful from both
+                                                   a mathematical and physical point of view.
+                         •                         In the roughly 22% papers remaining, the error metrics classified as “OTHERS” in
+                                                   Figure 2 were introduced. This category encompasses various definitions, including
+                                                   the cumulative distributed function (CDF) of the localization error [11] and other
+                                                   less-known/less widespread definitions (e.g., [28]), which are very problem-specific
+                                                   and can not be easily used as a figure of merit for performance comparisons.
+
+                                                    30
+                                                          MAE
+                                                          MSE
+                                                    25   RMSE
+                          Number of Publications
+
+
+
+
+                                                       OTHERS
+                                                           AE
+                                                    20
+
+                                                    15
+
+                                                    10
+
+                                                     5
+
+                                                     0
+                                                                20
+
+
+                                                                        20
+
+
+                                                                                 20
+
+
+                                                                                         20
+
+
+                                                                                                  20
+
+
+                                                                                                          20
+                                                                   2
+
+
+                                                                           2
+
+
+                                                                                    2
+
+
+                                                                                            2
+
+
+                                                                                                     2
+
+
+                                                                                                             1
+                                                                   4
+
+
+                                                                           3
+
+
+                                                                                    2
+
+
+                                                                                            1
+
+
+                                                                                                     0
+
+
+                                                                                                             9
+
+
+
+
+                                                                           Year of Publications
+                         Figure 2. Error metrics used to assess 2D DoA estimation in last six years.
+
+                              As can be inferred, there is no unique or largely adopted error metric for 2D DoA
+                         estimation, hence it seems useful to base a study on the identification of the most effective
+                         one. To this end, this article aims to analyze in depth popularly used error metrics to
+Sensors 2025, 25, 2358                                                                                             4 of 15
+
+
+
+                         recommend a meaningful and versatile error metric for 2D DoA estimation. In summary,
+                         the key contributions of this paper are as follows:
+                         •    A comprehensive literature review on error metrics used for 1D and 2D DoA estimation.
+                         •    A statistical analysis of the research trends in DoA estimation over the past six years,
+                              highlighting its growing significance.
+                         •    A statistical review of error metric choices in recent studies, revealing the lack of
+                              consensus among researchers.
+                         •    A mathematical derivation of commonly used error metrics, progressing from simple
+                              error estimation to DoA estimation, considering the number of signals, Monte Carlo
+                              simulations (trials), and both 1D and 2D cases.
+                         •    A numerical analysis of various error metrics applied to test cases, demonstrating
+                              inconsistencies between the estimated and observable errors.
+                         •    The proposal of a new error metric for 2D DoA estimation that accounts for the problem’s
+                              inherent 3D nature, ensuring consistency between the estimated and physical errors.
+                         •    A validation of the proposed error metric using both numerical and experimental data,
+                              and a comparison of the new metric with existing metrics.
+                         •    A discussion on current and potential use cases, emphasizing the importance of
+                              properly defining error metrics in DoA estimation.
+                              The rest of the paper is organized as follows: In Section 2, the most commonly-used
+                         error metrics for 1D DoA are listed and defined. In Section 3, an in-depth analysis of each
+                         metric used for 2D DoA estimation is provided. In Section 4, the sensitivity of the error
+                         metrics used for 2D DoA estimation is analyzed using experimental data. Section 5 includes
+                         some use cases of the error metrics. Finally, some conclusions are drawn in Section 6.
+
+                         2. Error Metrics for 1D DoA Estimation
+                              Let us start with the following definitions:
+
+                                                                  ΨE = ψ̂ − ψ                                         (1)
+
+                                                                  ΨSE = Ψ2E                                           (2)
+                                                                    √
+                                                             ΨRSE = ΨSE = |Ψ E |                                      (3)
+
+                         where Ψ is called the estimation error between the true direction of arrival (DoA), ψ , and the
+                         estimated one, ψ̂. The subscripts of Ψ may indicate the name of an error metric, depending
+                         on its mathematical formulation (i.e., Ψ E , ΨSE , and ΨRSE may refer to error, square error,
+                         and root square error, respectively). The error values (1) and (3) are expressed with the
+                         same units as ψ—in either degrees or radians. Moreover, the following observations can be
+                         drawn: (i) Ψ E (1) is the straightforward way of defining the error; (ii) the ΨSE in (2) seems
+                         to be an unconventional definition for a metric since it is not suitable for quantitative error
+                         assessments; and (iii) ΨRSE (3) may not be the most intuitive error metric, but it is widely
+                         adopted since it transforms the ΨSE into a quantity with appropriate measurement unit,
+                         making its value physically understandable.
+                              In order to gain more insights into the error figures in (1)–(3), a numerical analysis of
+                         three simple test cases (TCs) has been performed and the results are summarized in Table 1.
+                         As expected, Ψ E and ΨRSE correctly estimate the error value in all cases, whereas ΨSE is not
+                         proportional to the error. Moreover, only ΨE gives the sign of the error; that is, the direction
+                         of the deviation from the actual value. Therefore, the following questions arise:
+                         •    Why is ΨE (1) not widely used?
+                         •    Why is ΨSE (2) even considered an error metric?
+                         •    Why is ΨRSE (3) widely used?
+Sensors 2025, 25, 2358                                                                                               5 of 15
+
+
+
+                         Table 1. Numerical analysis of error seen in simple DoA estimation cases.
+
+                               TC                ψ               ψ̂               ΨE               ΨSE         ΨRSE
+                                1                10               5               −5               25            5
+                                2                10              10               0                0             0
+                                3                10              15               5                25            5
+
+                               To answer these questions, let us consider the case of M directions of arrival (i.e., M
+                         sources, thus a multiple-value estimation problem) and let us extend the definitions of ΨE ,
+                         ΨSE , and ΨRSE as follows:
+
+                                                                     M
+                                                            ΨAE = M
+                                                                  1
+                                                                    ∑m =1 ( ψ̂m − ψm )                                  (4)
+                                                                     M
+                                                          ΨASE = M
+                                                                 1
+                                                                   ∑m =1 ( ψ̂m − ψm )
+                                                                                      2                                 (5)
+                                                                             q
+                                                                       M
+                                                       ΨRMSE,a = M 1
+                                                                     ∑m =1     (ψ̂m − ψm )2
+                                                                       1  M
+                                                                 =     M ∑m=1 |( ψ̂m − ψm )|                            (6)
+                                                                      q
+                                                                             M
+                                                       ΨRMSE,b   =        1
+                                                                          M ∑m=1 ( ψ̂m − ψm ) .
+                                                                                             2
+
+
+                              Thus, ΨAE (4) is an average error (AE) metric, ΨASE (5) is an average square error
+                         (ASE) metric, and ΨRMSE,a and ΨRMSE,b of (6) are root mean square error (RMSE) metrics.
+                              Then, let us analyze the results in Table 2 of the numerical analysis when M = 3. It
+                         turns out that only ΨRMSE,a in (6), that is, the extended version of ΨRSE to multiple-value
+                         estimation problems, provides the correct estimation of the error in all cases tested, while
+                         ΨAE (i.e., the extended version of ΨE ) fails to for Case 3. As a result, ΨE (1) and ΨAE (4)
+                         are not widely used. Regarding ΨSE (2) and ΨASE (5), they work more as figures of merit
+                         and penalize larger errors more than a smaller ones (i.e., they may be suitable for a specific
+                         optimization problem but not appropriate for defining a general quantitative error metric).
+                         On the other hand, it is worth pointing out that ΨRMSE,b (6) is the most widely used error
+                         metric, even though it does not always accurately linearly quantify the error (e.g., Case
+                         3 and Case 5 in Table 2). However, ΨRMSE,a and ΨRMSE,b (6) are the most straightforward
+                         extensions of the single-value estimation to a multiple-value estimation.
+
+                         Table 2. Numerical analysis of error for M = 3 values.
+
+                              TC             ψ              ψ̂          Ψ AE           ΨASE        ΨRMSE,a     ΨRMSE,b
+                               1         [5,10,15]        [4,9,14]        −1            1                 1       1
+                               2         [5,10,15]       [5,10,15]        0              0                0       0
+                               3         [5,10,15]        [5,9,16]        0            0.67             0.67    0.82
+                               4         [5,10,15]      [10,15,20]        5             25               5        5
+                               5         [5,10,15]      [20,10,15]        5             75               5      8.66
+
+
+                               Let us now consider that the performance of a DoA estimator is always evaluated in
+                         the statistical sense with respect to different noise realizations, which are also approached
+                         as trials or observations. Therefore, Equations (4)–(6) are modified by taking into account
+                         N Monte-Carlo trials:
+                                                                     N    M
+                                                      ΨME =       1
+                                                                 MN ∑n=1 ∑m=1 ( ψ̂m,n − ψm,n )
+                                                                     N    M                                             (7)
+                                                      ΨMAE =      1
+                                                                 MN ∑n=1 ∑m=1 | ψ̂m,n − ψm,n |
+
+                                                                     N    M
+                                                      ΨMSE =      1
+                                                                 MN ∑n=1 ∑m=1 ( ψ̂m,n − ψm,n )
+                                                                                               2                        (8)
+Sensors 2025, 25, 2358                                                                                            6 of 15
+
+
+                                                                                    q
+                                                                       N     M
+                                                ΨRMSE,c =         1
+                                                                MN ∑n=1 ∑m=1      (ψ̂m,n − ψm,n )2
+                                                                q
+                                                                         N     M
+                                                ΨRMSE,d =            1
+                                                                    MN ∑qn=1 ∑m=1 ( ψ̂m,n − ψm,n )
+                                                                                                   2
+                                                                                                                     (9)
+                                                                     M          N
+                                                ΨRMSE,e =       1            1
+                                                                M ∑m=1q N ∑n=1 ( ψ̂m,n − ψm,n )
+                                                                                                    2
+
+                                                                     N         M
+                                                 ΨRMSE,f =      1
+                                                                N ∑ n =1
+                                                                           1
+                                                                           M ∑m=1 ( ψ̂m,n − ψm,n ) .
+                                                                                                   2
+
+
+                              In the literature, the metric ΨME (7) is referred to as the Mean Error (ME), ΨMAE (7)
+                         as the mean absolute error (MAE) (e.g., [8,29] for 2D cases), ΨMSE (8) as the mean square
+                         error (MSE) [2], and ΨRMSE,c –ΨRMSE,f (9) as the RMSE. Also, in this case, it is worth noting
+                         there are various definitions of RMSE [10]. For example, the definition of ΨRMSE,c is hardly
+                         ever found in the literature
+                                              q        as the definitions of ΨMAE and ΨRMSE,c are equivalent due
+                         to the relationship (ψ̂m,n − ψm,n )2 = |ψ̂m,n − ψm,n |. ΨRMSE,d is adopted in [30–33]. The
+                         definition of ΨRMSE,e is adopted in [34] (p. 5500213) and [35] (Equation (44)), whereas
+                         ΨRMSE,f is in [36] (p. 3378) and [37] (p. 7).
+                              Other variations not reported here include a metric similar to ΨRMSE,d but that consid-
+                         ers 2MN instead of MN (e.g., [38] (p. 214), [39] (Equation (34)), and [40] (p. 2804), where the
+                         addition of the term ‘2’ is due to the 2D DoA estimation scenario) and a metric similar to
+                         ΨRMSE,f , but that also considers the cases where the number of estimated angles is different
+                         from the number of true angles [41] (Equation (15)). Since ΨME and ΨMSE yield incorrect
+                         estimations in some cases (as shown in Table 2), RMSEs have gained popularity as widely
+                         accepted error metrics. It is recommended that ΨRMSE,a and ΨRMSE,c are the best metrics
+                         for 1D DoA estimation when N = 1 and N > 1, respectively, as the results of these metrics
+                         largely coincide with the ΨAE , as shown in Table 2.
+
+                         3. Error Metrics for 2D DoA Estimation
+                              In 2D DoA estimation, the direction of arrival is characterized by two angles. Some
+                         authors (e.g., those in [17–20]) have proposed defining the error metric separately for each
+                         each angular coordinate θ and ϕ (as defined in a spherical reference system) by applying
+                         the 1D RMSE metric in (9) (ΨRMSE,d ) independently for θ and for ϕ. The θ error and ϕ error
+                         are then defined separately:
+                                                               q
+                                                   ΨRMSE,θ =       1            M
+                                                                         ∑nN=1 ∑m =1 ( θ̂m,n − θm,n )
+                                                                                                      2
+                                                               q MN                                                 (10)
+                                                                      N    M
+                                                  ΨRMSE,ϕ =        1
+                                                                  MN ∑n=1 ∑m=1 ( ϕ̂m,n − ϕm,n ) .
+                                                                                               2
+
+
+                             Such an approach may not offer a comprehensive view of the error in 2D DoA esti-
+                         mation since (10) does not provide a joint error. To address this issue, other authors have
+                         combined the azimuth and the elevation error (e.g., [8] (Equation (11))):
+
+                                                              N    M
+                                               MAE = MN ∑ ∑ (| θ̂m,n − θm,n | + | ϕ̂m,n − ϕm,n |)
+                                              Ψ2D     1
+                                                                                                                    (11)
+                                                             n =1 m =1
+
+                         or (e.g., [8] (Equation (12)), [9,10,21–27]):
+                                                     v
+                                                     u 1 N M
+                                                     u
+
+                                                      MNn∑  ∑ (θ̂m,n− θm,n )2+(ϕ̂m,n− ϕm,n )2 .
+                                               2D
+                                              ΨRMSE =t
+                                                                                             
+                                                                                                                    (12)
+                                                         =1 m =1
+
+                              The 2D superscript in this context indicates that the two angular errors are combined
+                         by treating them as a two-dimensional array index while ignoring the physical 3D prob-
+                         lem. Both expressions, (11) and (12), sometimes provide unexpected results when, for
+                         instance, incoming signals arrive from directions close to the z-axis, as in Figure 3a. Indeed,
+Sensors 2025, 25, 2358                                                                                                 7 of 15
+
+
+
+                         even though the true and estimated angles are close (Figure 3a), the estimated error is
+                         surprisingly high (Table 3).
+
+                         Table 3. Numerical analysis of error in 2D DoA estimation.
+
+                               TC          Θ ≡ (θ, ϕ)        Θ
+                                                             b ≡ (θ̂, ϕ̂)          Ψ2D
+                                                                                    MAE                Ψ2D
+                                                                                                        RMSE   Ψ3D
+                                                                                                                MAE
+                                1             (5,90)            (5,270)             180                 180      10
+                                2            (45,90)           (45,270)             180                 180      90
+                                3            (45,90)           (45,180)              90                  90      60
+                                4            (45,90)            (5,180)             130                 98.5    45.2
+
+
+                              Furthermore, only a few papers (e.g., [7] (Equation (32)) and [42] (Equation (16)))
+                         consider a 3D error metric, which works as follows.
+                              Let Θ ≡ (θ, ϕ) be the true DoA, while Θ  b ≡ (θ̂, ϕ̂) is the estimated one (Figure 3).
+                         By expressing the angular directions in terms of cosine directions, we can define the unit
+                                       b:
+                         vectors u and u
+
+                                               Θ ≡ (θ, ϕ) ↔ u ≡ (sin θ cos ϕ, sin θ sin ϕ, cos θ )
+                                               Θ              b ≡ (sin θ̂ cos ϕ̂, sin θ̂ sin ϕ̂, cos θ̂ ).
+                                               b ≡ (θ̂, ϕ̂) ↔ u
+
+                              Then, the root square error in the cosine director space becomes
+                                                         q
+                                               Ψ3D
+                                                RSE =        (û x − u x )2 + (ûy − uy )2 + (ûz − uz )2 .              (13)
+
+                               The 3D superscript underscores that we are considering a physical three-
+                         dimensional problem.
+                               This error index (13) quantifies the Euclidean distance between two unit vectors, u and
+                         b , without direct information about the angular error. Therefore, the error in the angular
+                         u
+                         domain can be defined (see [42] (Equation (16)) and [7] (Equation (32))):
+
+                                             Ψ3D
+                                              AE = arccos( u · u
+                                                               b ) = arccos(u x û x + uy ûy + uz ûz ) .               (14)
+
+                         As a matter of fact, (13) and (14) are related to each other, as
+                                                                                               2   !
+                                                                                     Ψ3D
+                                                              Ψ3D
+                                                               AE     =    arccos 1 − RSE                              (15a)
+                                                                                      2
+                                                                           q
+                                                       or, Ψ3D
+                                                            RSE       =        (2 − 2 cos Ψ3D
+                                                                                           AE ).                       (15b)
+
+                              Although the units of (13) and (14) are different, it can be observed that they are approxi-
+                         mately equivalent when the angular error is small; i.e., for Ψ3DAE << 1, the cosine in (15b) can
+                         be expanded in series and (15b) can be simplified to Ψ3D  RSE ≈  Ψ3D
+                                                                                            AE , as in Appendix A. Finally,
+                         similarly to (11), the extension of Ψ AE to M DoAs and N trials is given by
+                                                              3D
+
+
+
+                                                                        1 N M 3D
+                                                                       MN n∑  ∑ ΨAEm,n .
+                                                          Ψ3D
+                                                           MAE =                                                         (16)
+                                                                           =1 m =1
+
+
+                              For a comparative analysis of the error figures for 2D DoA estimation, let us consider
+                         the test cases shown in Figure 3. The results are summarized in Table 3. Clearly, the error
+                         defined in the cosine director’s space provides meaningful results in all cases.
+                              An interesting point to note is that although [7] correctly identifies that minimizing
+                         the space angle (14) is the ultimate goal, the final proposed solution in [7] takes a different
+Sensors 2025, 25, 2358                                                                                                        8 of 15
+
+
+
+                         approach and maps the unit vectors u and u       b differently, in a four component array [7]
+                         (Equation (36)), for the purpose of optimization. As a consequence, the error SE2 adopted
+                         in [7] (Equation (37)) fails miserably at quantifying the error for the cases shown in Figure 3.
+                         For instance, the metric SE2 [7] (Equation (37)) provides the same error value for the
+                         scenarios presented in Figure 3a,b, which is evidently a wrong and misleading result. In
+                         addition, SE2 provides a smaller error for the scenarios shown in Figure 3c,d compared to
+                         the one shown in Figure 3a, which is a completely wrong error estimation.
+                                              z                                                   z
+                                                                                       ( ,   )
+                                    ( ,   )         ( ,   )
+
+
+
+                                                                                                                  ( ,     )
+
+
+
+
+                                                                          y                                               y
+                         x                                                     x
+                                              (a)                                                (b)
+
+                                              z                                                   z
+                                                                                                        ( ,   )
+                                                              ( ,    )
+
+
+
+                                                                    ( ,   )                                       ( ,     )
+
+
+
+
+                                                                          y                                               y
+                         x                                                     x
+                                              (c)                                                (d)
+
+                         Figure 3. Representation of the test cases—(a) Case 1, (b) Case 2, (c) Case 3, and (d) Case 4.
+
+                              As a result, only [42] (Equation (16)) suggested an error metric which is equivalent
+                         to the metric we proposed in Equation (14). Therefore, the less commonly adopted error
+                         metric (14) and its extended version (16) are the correct ones and should be recommended
+                         for current and future 2D applications. In [42], the extended version of the metric (14) is
+                         not (16); instead, an RSME is calculated [42] (Equation (17)) which, using the notation of
+                         this paper, can be expressed as
+                                                                  v
+                                                                  u 1 N M 
+                                                                  u                  2
+                                                                    MN n∑  ∑ AEm,n .
+                                                           3D
+                                                          ΨRMSE = t             Ψ 3D                                            (17)
+                                                                        =1 m =1
+
+                         M = 1 should be chosen since [42] (Equation (17)) considers only one direction of arrival.
+                                                                                                         MAE = ΨRMSE )
+                         It is worth pointing out that Equations (16) and (17) are exactly equal (i.e., Ψ3D      3D
+
+                         when M = N = 1. On the other hand, they provide different errors for any incorrect
+                         estimation when M > 1 or N > 1. For example, consider TC 2 to TC 4 in Table 3 and in
+                         Figure 3a–c, where there are three different estimations (i.e., N = 3) of the same incoming
+                         DoA, Θ ≡ (θ, ϕ) = (45, 90). In this case, the MAE and RSME error estimated with
+                         Equations (16) and (17) are Ψ3DMAE = 65.06 deg and ΨRMSE = 67.68 deg, respectively, very
+                                                                                 3D
+
+                         close estimations, though not identical. Therefore, the proposed error metric Ψ3D  MAE (16) is
+                         different from [42] (Equation (17)) and demonstrates all the necessary attributes for broad
+                         adoption in 2D DoA estimation. For completeness, Table 4 outlines the computational costs
+                         of the error metrics in terms of the number of operations performed. The proposed error
+Sensors 2025, 25, 2358                                                                                                                                                                                9 of 15
+
+
+
+                         metric requires approximately three times more operations than conventional metrics due
+                         to the additional computations of the unit vector components and their dot products.
+
+                         Table 4. Computational complexity in terms of number of operations.
+
+                                                           Error Metric                                    Complexity                                                  Example: M = N = 1
+                                                               Ψ2D
+                                                                MAE                              O(5MN + ( MN − 1) + 1)                                                                 6
+                                                               Ψ2D
+                                                                RMSE                             O(5MN + ( MN − 1) + 2)                                                                 7
+                                                               Ψ3D
+                                                                MAE                              O(18MN + ( MN − 1) + 1)                                                                19
+
+
+                         4. Experimental Validation
+                              In this section, the performance of the error metrics in different electromagnetic
+                         scenarios is analyzed with a locator [43] specifically designed for Bluetooth Low-Energy
+                         (BLE) applications. The details of the fabricated 3 × 3 array and its application for DoA
+                         estimation are reported in [43] for a single channel and in [44] for multiple channels of
+                         the BLE band. The DoAs are estimated with the classical MUltiple SIgnal Classification
+                         (MUSIC) method using the Conventional Steering Matrix (CSV) and Embedded Radiation
+                         Pattern (ERP), as discussed in [43].
+
+                         4.1. Dependence of Incoming DoA
+                              In the first scenario analyzed, the sensitivity to the direction of the incoming signals,
+                         as indicated in TC 1 and TC 2 of Table 3 and Figure 3a,b, is analyzed within a real setup
+                         under varying noise levels, as shown in Figure 4.
+                                                           Estimated with CSV: TC 1 - (θ,φ)=(5,90) [deg]                                         Estimated with CSV: TC 2 - (θ,φ)=(45,90) [deg]
+                                                      8                                                                                     8
+                                                  2                                                                                     2
+                                                                                                Ψ2D
+                                                                                                 MAE                                                                                  Ψ2D
+                                                                                                                                                                                       MAE
+                                                  26                                                                                    26
+                                                                                               Ψ2D                                                                                   Ψ2D
+                         Estimation Error [deg]
+
+
+
+
+                                                                                                               Estimation Error [deg]
+
+
+
+
+                                                                                                RMSE                                                                                  RMSE
+                                                      4                                                                                     4
+                                                  2                                                                                     2
+                                                                                                Ψ3D
+                                                                                                 MAE                                                                                  Ψ3D
+                                                                                                                                                                                       MAE
+                                                      2                                                                                     2
+                                                  2                                                                                     2
+
+                                                      0
+                                                  2                                                                                     20
+
+                                                  2-2                                                                                   2-2
+
+                                                  2-4                                                                                   2-4
+                                                     -10      0           10              20               ∞                               -10       0          10              20                ∞
+                                                                               SNR [dB]                                                                              SNR [dB]
+
+                                                                               (a)                                                                                 (b)
+
+                                                           Estimated with ERP: TC 1 - (θ,φ)=(5,90) [deg]                                         Estimated with ERP: TC 2 - (θ,φ)=(45,90) [deg]
+                                                  28                                                                                    28
+                                                                                                Ψ2D
+                                                                                                 MAE                                                                                  Ψ2D
+                                                                                                                                                                                       MAE
+                                                  26                                                                                    26
+                                                                                               Ψ2D                                                                                   Ψ2D
+                         Estimation Error [deg]
+
+
+
+
+                                                                                                               Estimation Error [deg]
+
+
+
+
+                                                                                                RMSE                                                                                  RMSE
+                                                  24                                                                                    24
+                                                                                                Ψ3D
+                                                                                                 MAE                                                                                  Ψ3D
+                                                                                                                                                                                       MAE
+
+                                                  22                                                                                    22
+
+                                                  20                                                                                    20
+
+                                                  2-2                                                                                   2-2
+
+                                                  2-4                                                                                   2-4
+                                                     -10      0           10              20               ∞                               -10       0          10              20                ∞
+                                                                               SNR [dB]                                                                              SNR [dB]
+
+                                                                               (c)                                                                                 (d)
+
+                         Figure 4. Error vs. SNR, estimated using different metrics: CSV method (a) TC 1 and (b) TC 2; ERP
+                         method (c) TC 1 and (d) TC 2.
+
+                              Specifically, the estimation error for TC 1 when using the CSV approach is shown in
+                         Figure 4a and that when using the ERP is shown in Figure 4c, while the error for TC 2 is
+                         presented in Figure 4b when using the CSV approach and Figure 4d when using the ERP.
+Sensors 2025, 25, 2358                                                                                                         10 of 15
+
+
+
+                         As expected and confirmed by [43], the ERP outperforms the CSV in DoA estimation in
+                         terms of both metrics; however, the proposed metric (Ψ3D  MAE ) consistently produces lower
+                         estimated errors compared to commonly used metrics across the different cases and in
+                         noisy scenarios. The errors evaluated using the 2D metrics are, in general, overestimated
+                         for the θ ≈ 0 case compared to the one found with the proposed 3D metric, reinforcing the
+                         results in Table 3. Finally, the estimated errors for TC 2 are less sensitive to the choice of
+                         error metric, which aligns with the findings in Table 3 for some DoAs (i.e., TC 2 to TC 4).
+                         This suggests that 2D error metric definitions may exaggerate the error in DoAs from the
+                         broadside (θ ≈ 0) direction.
+
+                         4.2. Reference Frame Dependence
+                               To verify the universality of the metric across reference systems, an analysis was
+                         performed using the same physical direction of arrival but adopting different conventions
+                         for the reference system, specifically by using the antenna’s plane, labeled as the YZ plane,
+                         as illustrated in Figure 5b, instead of the previously considered XY plane, as shown in
+                         Figure 5a. Thus, the same incoming signal from the broadside direction will have the
+                         direction of arrival (θ, ϕ) = (0, 0) as the first choice, Figure 5a, when the antenna array lays
+                         in the XY plane, and (θ, ϕ) = (90, 0) as the second choice, Figure 5b, when the the antennas
+                         lay in the YZ plane. The estimated errors obtained from the different metrics at varying
+                         noise levels are presented in Figure 5c. Notably, the proposed metric, Ψ3D   MAE , demonstrates
+                         a consistent error across reference systems, while other metrics show sensitivity to the
+                         different reference systems, as highlighted in Figure 5c.
+
+
+
+
+                                           (a)                                                                           (b)
+
+                                                                                  Incoming DoA from Broadside
+                                                                     210
+                                                                                                              XY: Ψ2D
+                                                                                                                   MAE
+                                                                     28                                       YZ: Ψ2D
+                                                                                                                   MAE
+                                                                                                             XY: Ψ2D
+                                            Estimation Error [deg]
+
+
+
+
+                                                                                                                  RMSE
+                                                                     26
+                                                                                                             YZ: Ψ2D
+                                                                                                                  RMSE
+                                                                     2
+                                                                         4
+                                                                                                              XY: Ψ3D
+                                                                                                                   MAE
+                                                                                                              YZ: Ψ3D
+                                                                                                                   MAE
+                                                                     22
+
+                                                                     20
+
+                                                                     2-2
+
+                                                                     2-4
+                                                                        -10   0         10              20               ∞
+                                                                                             SNR [dB]
+
+                                                                                             (c)
+
+                         Figure 5. Frame dependence—(a) locator in XY plane, (b) locator in YZ plane, and (c) errors evaluated
+                         using different metrics.
+Sensors 2025, 25, 2358                                                                                                                                                                                   11 of 15
+
+
+
+                         4.3. Dependence on Number of Trials
+                               The proposed metric, Ψ3D   MAE (Equation (16)), is not exactly equal to ΨRMSE (in
+                                                                                                              3D
+
+                         Equation (17)), which is an extended version of Equation (14) reported in [42] (Equation (17)),
+                         at M = 1, although Ψ3D  MAE = ΨRMSE when M = N = 1. Therefore, the number of DoAs
+                                                           3D
+
+                         (M) and the number of trials (N) both parameters that these error metrics are sensitive
+                         to when M ̸= 1 or N ̸= 1. Figure 6 shows the dependence of error estimation on the
+                         number of trials, N, with the proposed metric (Equation (16)) and with the metric reported
+                         in [42] (Equation (17)), which is equal to the metric Ψ3D
+                                                                                 RMSE (Equation (17)), when M = 1.
+                         It is clearly evident that the error metric discussed in [42] (Equation (17)) and the newly
+                         proposed one are very similar but not exactly equal.
+                                                         Estimated with CSV: N=10, TC 1 - (θ,φ)=(5,90) [deg]                                       Estimated with ERP: N=10, TC 1 - (θ,φ)=(5,90) [deg]
+                                                  80                                                                                        80
+                                                  70                                            Ψ3D
+                                                                                                 RMSE                                       70                                            Ψ3D
+                                                                                                                                                                                           RMSE
+                         Estimation Error [deg]
+
+
+
+
+                                                                                                                   Estimation Error [deg]
+                                                  60                                            Ψ3D                                         60                                            Ψ3D
+                                                                                                 MAE                                                                                       MAE
+                                                  50                                                                                        50
+                                                  40                                                                                        40
+                                                  30                                                                                        30
+                                                  20                                                                                        20
+                                                  10                                                                                        10
+                                                  0                                                                                         0
+                                                   -10          0          10              20                  ∞                             -10          0          10              20                  ∞
+
+
+                                                                                SNR [dB]                                                                                  SNR [dB]
+
+                                                                             (a)                                                                                       (b)
+
+                         Figure 6. Sensitivity to number of trials—(a) CSV and (b) ERP.
+
+                         5. Potential Use Cases
+                               The proper definition of an error metric is not only important for evaluating the perfor-
+                         mance of an estimator, but it also plays an important role in improving the accuracy of some
+                         iterative methods [45,46], learning-based methods [47–49], and hybrid methods [47].
+                               Iterative algorithms first perform a preliminary estimation using approximations,
+                         reduced angular samples, or fewer snapshots in order to provide a quick estimation. The
+                         output of that preliminary estimation is then fed into an iterative loop in order to refine the
+                         result. To this end, some algorithms utilize directly estimated DoAs, some utilize estimation
+                         errors, some utilize both estimated DoAs and estimated errors, and, last but not least, some
+                         utilize other quantities taken from either the estimated DoAs or estimated error or both.
+                         Therefore, the choice of error metric is crucial, especially for 2D DoA estimation in iterative
+                         algorithms. The fundamental steps of an iterative estimator include the following:
+                         1.                            Collect data (e.g., array signal snapshots).
+                         2.                            Estimate quick/rough DoAs.
+                         3.                            Compute DoA estimation error by means of a proper error metric for 2D DoAs.
+                         4.                            Refine data (i.e., by noise cancellation) or angular range (i.e., by defining the range
+                                                       of the estimated DoA) or angular samples (i.e., by defining a dense grid for higher
+                                                       resolution) based on the estimated DoAs and estimated errors.
+                         5.                            Restimate the DoA with the refined data or angular range or angular samples.
+                         6.                            Continue 3–5 until the stopping criteria are reached.
+                              It is understood that in this context, the error to be evaluated can be either between the
+                         estimated DoA and the ground truth or between two successive estimations (refinements).
+                              In addition, the DoA estimation error serves as a critical component during the training
+                         phase of machine learning-based DoA estimators. It is used in multiple ways to improve
+                         model accuracy, robustness, and generalization. In supervised learning approaches, estima-
+                         tion errors can be used as ground truth labels to train deep learning models [48] such as
+Sensors 2025, 25, 2358                                                                                               12 of 15
+
+
+
+                         convolutional neural networks (CNNs). During the training phase, a CNN algorithm learns
+                         to predict the DoA by minimizing the estimation error quantified using an error metric
+                         (i.e., loss function). By optimizing this loss function, the network adjusts its parameters to
+                         reduce the estimation error, thereby improving its predictive performance. Moreover, in
+                         reinforcement learning (RL), DoA estimation error serves as a reward. The model iteratively
+                         refines DoA predictions by minimizing the estimation error and maximizing the reward.
+                         For example, Deep Q-Networks (DQNs) [49] are used to adjust beamforming parameters
+                         based on estimated errors.
+                                The estimation error obtained by means of a proper error metric is a key component of
+                         hybrid DoA estimation methods [47], which combine multiple techniques, such as classical
+                         and machine learning-based approaches. The critical steps of a hybrid estimator include
+                         the following:
+                         1.   Collect training data (e.g., array signal snapshots) on known true DoAs.
+                         2.   Estimate DoAs using conventional methods (e.g., MUSIC).
+                         3.   Compute the DoA estimation error by means of a proper error metric for 2D DoAs.
+                         4.   Train a leaning method (e.g., a CNN) to predict DoA correction factors based on
+                              input features.
+                         5.   Apply the correction to improve DoA estimation accuracy.
+                               From the above discussion, it is clear that the choice of error metric is a critical one that
+                         influences various aspects of iterative methods and machine learning, including stopping
+                         criteria, reward evaluations, and dataset training.
+
+                         6. Conclusions
+                              The error metrics used in the SoA literature on DoA estimation have been reviewed
+                         thoroughly and a “proper and unique” error metric for 2D DoA estimation has been
+                         recommended. In recent papers, a proper definition of the error metric used is often omitted,
+                         and, in some cases, inappropriate ones that lack a meaningful physical interpretation are
+                         adopted. It has been observed that commonly used error metrics can sometimes yield
+                         incorrect and misleading results due to the physical 3D nature of the 2D DoA estimation
+                         problem. Therefore, we proposed an error-free universal error metric, which was defined
+                         by exploiting the cosine directors in Equation (14). In addition, it has been verified, using
+                         numerous representative examples, that the proposed new error metric is able to provide
+                         meaningful results as it is related to the angular difference between the actual direction of
+                         arrival and its estimation. Finally, the sensitivity of different error metrics were validated
+                         using the experimental data from a fabricated 3 × 3 locator designed for BLE applications.
+                         The experimental validation confirmed that the proposed metric is insensitive to the
+                         direction of incoming signals, the reference system used, and the number of trials conducted
+                         compared to other well-known error metrics.
+
+                         Author Contributions: M.A.H.: literature review, problem formulation, example preparation, and
+                         discussion; O.C.: literature review and problem formulation; G.G.: literature review and problem
+                         formulation; G.S.: literature review, problem formulation, example preparation, and discussion. All
+                         authors have read and agreed to the published version of the manuscript.
+
+                         Funding: This work was partially supported by the European Union under the Italian National
+                         Recovery and Resilience Plan (NRRP) of NextGenerationEU, in partnership with Telecommunications
+                         of the Future” (PE0000001—program “RESTART”).
+
+                         Data Availability Statement: The original contributions presented in this study are included in
+                         the article.
+Sensors 2025, 25, 2358                                                                                            13 of 15
+
+
+
+                         Acknowledgments: The authors express their heartfelt gratitude to Andrea Massa of the ELEDIA
+                         Research Center, for his invaluable feedback on this topic and his unwavering support throughout
+                         this endeavor.
+
+                         Conflicts of Interest: The authors declare no conflicts of interest.
+
+                         Abbreviations
+                         The following abbreviations are used in this manuscript:
+
+                         DoA      Direction of Arrival
+                         RMSE     Root Mean Square Error
+                         MSE      Mean Square Error
+                         MAE      Mean Absolute Error
+                         IoT      Internet of Things
+                         UAV      Unmanned Aerial Vehicle
+                         IEEE     Institute of Electrical and Electronics Engineers
+                         5G       Fifth Generation
+                         6G       Sixth Generation
+                         CRB      Cramér–Rao Bound
+                         CDF      Cumulative Distributed Function
+                         TC       Test Case
+                         1D       One-Dimensional
+                         2D       Two-Dimensional
+
+                         Appendix A
+                             This appendix presents the derivation of the key relationships between the RSE and
+                         AE metrics.
+                             Starting from the definition of the RSE error, (13), we express the squared RSE error,
+                              2
+                          Ψ3D
+                           RSE , in terms of the dot product of the unit vectors u and ub:
+
+                                     2
+                               Ψ3D
+                                RSE        = (û x − u x )2 + (ûy − uy )2 + (ûz − uz )2 = |u − u
+                                                                                                 b |2 =
+
+                                                             b ) · (u − u
+                                                      = (u − u                       b·u−u·u
+                                                                        b) = u · u − u         b = 2 − 2u · u
+                                                                                             b·u
+                                                                                           b+u              b (A1)
+
+                         Similarly, from the definition of the AE error, (14), we obtain a direct expression of the
+                         cosine of the angular error
+                                                                
+                                                         cos Ψ3D
+                                                              AE = u x û x + uy ûy + uz ûz = u · u
+                                                                                                    b               (A2)
+
+                         To derive the relationship, (15), linking the RSE and AE errors, we combine (A1) and (A2)
+                                                                          2                  
+                                                                    Ψ3D
+                                                                     RSE        = 2 − 2 cos Ψ3D
+                                                                                             AE                     (A3)
+
+                                                                            2
+                                                                     Ψ3D
+                                                                      RSE
+                                                                                 = 1 − cos Ψ3D
+                                                                                            AE
+                                                                       2
+                                                                                               2
+                                                                                        Ψ3D
+                                                                    cos Ψ3D
+                                                                         AE = 1 −
+                                                                                         RSE
+                                                                                                                    (A4)
+                                                                                          2
+                         by inverting the last expression (A4), we obtain (15a):
+                                                                                               2    !
+                                                                                         Ψ3D
+                                                                 Ψ3D
+                                                                  AE = arccos         1 − RSE
+                                                                                          2
+Sensors 2025, 25, 2358                                                                                                            14 of 15
+
+
+
+                                  by taking the square root of (A3) we obtain (15b):
+                                                                                q
+                                                                       Ψ3D
+                                                                        RSE =       (2 − 2 cos Ψ3D
+                                                                                                AE ).
+
+
+References
+1.    Wen, F.; Shi, J.; He, J.; Truong, T.K. 2D-DOD and 2D-DOA estimation using sparse L-shaped EMVS-MIMO radar. IEEE Trans.
+      Aerosp. Electron. Syst. 2022, 59, 2077–2084.
+2.    Wang, Z.; Mu, X.; Liu, Y. STARS enabled integrated sensing and communications. IEEE Trans. Wireless Commun. 2023, 22,
+      6750–6765.
+3.    Keivaan, S.A.; Burasa, P.; Wu, K. Virtual Receiver Matrix and Combinatory Analog Operations for Future Multifunction
+      Reconfigurable Sensing and Communication Wireless Systems. IEEE Trans. Microw. Theory Tech. 2022, 71, 424–433.
+4.    Wen, F.; Gui, G.; Gacanin, H.; Sari, H. Compressive sampling framework for 2D-DOA and polarization estimation in mmWave
+      polarized massive MIMO systems. IEEE Trans. Wireless Commun. 2022, 22, 3071–3083.
+5.    Wen, F.; Shi, J.; Gui, G.; Gacanin, H.; Dobre, O.A. 3D positioning method for anonymous UAV based on bistatic polarized MIMO
+      radar. IEEE IoT J. 2022, 10, 815–827.
+6.    Wan, L.; Sun, Y.; Sun, L.; Ning, Z.; Rodrigues, J.J. Deep learning based autonomous vehicle super resolution DOA estimation for
+      safety driving. IEEE Trans. Intell. Transp. Syst. 2020, 22, 4301–4315.
+7.    You, M.Y. A unified two-dimensional direction finding approach for sensor arrays based on deep neural networks with
+      inhomogeneous angle and frequency partition. IEEE Sens. J. 2022, 22, 6840–6850. [CrossRef]
+8.    Zhu, W.; Zhang, M.; Li, P.; Wu, C. Two-dimensional DOA estimation via deep ensemble learning. IEEE Access 2020, 8, 124544–
+      124552.
+9.    Alawsh, S.A.; Mohamed, M.H.; Aboumahmoud, I.; Alhassoun, M.; Muqaibel, A.H. Sparse Billboard and T-Shaped Arrays for
+      Two-Dimensional Direction of Arrival Estimation. IEEE Open J. Signal Process. 2023, 4, 322–335. [CrossRef]
+10.   Aboumahmoud, I.; Muqaibel, A.; Alhassoun, M.; Alawsh, S. A review of sparse sensor arrays for two-dimensional direction-of-
+      arrival estimation. IEEE Access 2021, 9, 92999–93017. [CrossRef]
+11.   Chen, Z.; Wang, L.; Chen, L. Virtual antenna array and multipath AOA-delay fingerprints based location for moving targets.
+      IEEE Access 2020, 8, 186919–186931.
+12.   Pan, M.; Liu, P.; Liu, S.; Qi, W.; Huang, Y.; You, X.; Jia, X.; Li, X. Efficient joint DOA and TOA estimation for indoor positioning
+      with 5G picocell base stations. IEEE Trans. Instrum. Meas. 2022, 71, 1–19.
+13.   Mirza, H.A.; Raja, M.A.Z.; Chaudhary, N.I.; Qureshi, I.M.; Malik, A.N. A robust multi sample compressive sensing technique for
+      DOA estimation using sparse antenna array. IEEE Access 2020, 8, 140848–140861.
+14.   Zhang, Z.; Wen, F.; Shi, J.; He, J.; Truong, T.K. 2D-DOA estimation for coherent signals via a polarized uniform rectangular array.
+      IEEE Signal Process. Lett. 2023, 30, 893–897.
+15.   Ma, H.; Tao, H.; Xie, J.; Cheng, X. Parameters estimation of 3-D near-field sources with arbitrarily spaced electromagnetic
+      vector-sensors. IEEE Commun. Lett. 2022, 26, 2764–2768.
+16.   Zheng, Z.; Mu, S. 2-D Direction Finding with Pair-Matching Operation for L-Shaped Nested Array. IEEE Commun. Lett. 2020,
+      25, 975–979.
+17.   Li, J.; Ma, P.; Zhang, X.; Zhao, G. Improved DFT algorithm for 2D DOA estimation based on 1D nested array motion. IEEE
+      Commun. Lett. 2020, 24, 1953–1956.
+18.   Yu, Q.; Lei, Z.; Hu, H.; An, J.; Chen, W. A novel 2D off-grid DOA estimation method based on compressive sensing and least
+      square optimization. IEEE Access 2019, 7, 113596–113604.
+19.   Xiao, K.; Zhao, J.; He, Y.; Li, C.; Cheng, W. Abnormal behavior detection scheme of UAV using recurrent neural networks. IEEE
+      Access 2019, 7, 110293–110305.
+20.   Wang, K.; Shi, L.; Chen, T. Two-Dimensional Separable Gridless Direction-of-Arrival Estimation Based on Finite Rate of
+      Innovation. IEEE Access 2021, 9, 17275–17283.
+21.   Chen, H.; Chen, W.; Wang, Y.; Bian, K.; Xiang, N.; Li, K.; Zhang, Z. A Low Computational Cost Lightning Mapping Algorithm
+      with a Nonuniform L-Shaped Array: Principle and Verification. IEEE Trans. Geosci. Remote Sens. 2021, 60, 1–10. [CrossRef]
+22.   Tian, Y.; Mei, R.; Huang, Y.; Tang, X.; Cui, T. 2D-DOA Estimation in Arc-Array with a DNN Based Covariance Matrix Completion
+      Strategy. IEEE Access 2022, 10, 57608–57620.
+23.   Zhang, Y.; Wang, Y.; Tian, Z.; Leus, G.; Zhang, G. Efficient angle estimation for MIMO systems via redundancy reduction
+      representation. IEEE Signal Process. Lett. 2022, 29, 1052–1056.
+24.   Li, Z.; Zhang, X.; Shen, J. 2D-DOA estimation of strictly noncircular sources utilizing connection-matrix for L-shaped array. IEEE
+      Wirel. Commun. Lett. 2020, 10, 296–300. [CrossRef]
+Sensors 2025, 25, 2358                                                                                                            15 of 15
+
+
+
+25.   Liu, S.; Zhang, Z.; Guo, Y. 2-D DOA estimation with imperfect L-shaped array using active calibration. IEEE Commun. Lett. 2020,
+      25, 1178–1182.
+26.   Peng, Z.; Si, W.; Zeng, F. 2-D DOA estimation for L-shaped sparse array via joint use of spatial and temporal information. IEEE
+      Commun. Lett. 2020, 24, 1934–1938.
+27.   Tang, W.G.; Jiang, H.; Pang, S.X. Grid-free DOD and DOA estimation for MIMO radar via duality-based 2D atomic norm
+      minimization. IEEE Access 2019, 7, 60827–60836.
+28.   Ohmae, A.; Yagitani, S. Direction-of-Arrival Estimation with Planar Luneburg Lens and Waveguide Metasurface Absorber. IEEE
+      Access 2023, 11, 21968–21976. [CrossRef]
+29.   Zhao, W.; Zhang, J.K.; Zhang, X.P.; Zheng, R. Multiple-Target Localization by Millimeter-Wave Radars with Trapezoid Virtual
+      Antenna Arrays. IEEE IoT J. 2022, 9, 19589–19598.
+30.   Zhao, P.; Wu, Q.; Chen, Z.; Hu, G.; Wang, L.; Wan, L. Generalized Nested Array Configuration Family for Direction-of-Arrival
+      Estimation. IEEE Trans. Veh. Technol. 2023, 72, 10380–10392. [CrossRef]
+31.   Chen, H.; Jiang, Z.; Liu, W.; Tian, Y.; Wang, G. Conjugate augmented decoupled 3-D parameters estimation method for near-field
+      sources. IEEE Trans. Aerosp. Electron. Syst. 2022, 58, 4681–4689.
+32.   Qin, S.; Zhang, Y.D.; Amin, M.G. Improved two-dimensional DOA estimation using parallel coprime arrays. Signal Process. 2020,
+      172, 107428.
+33.   Ye, Z.; Liu, C. 2-D DOA estimation in the presence of mutual coupling. IEEE Trans. Antennas Propag. 2008, 56, 3150–3158.
+34.   He, D.; Chen, X.; Pei, L.; Zhu, F.; Jiang, L.; Yu, W. Multi-BS spatial spectrum fusion for 2-D DOA estimation and localization using
+      UCA in massive MIMO system. IEEE Trans. Instrum. Meas. 2020, 70, 1–13.
+35.   Niu, C.; Zhang, Y.; Guo, J. Interlaced double-precision 2-D angle estimation algorithm using L-shaped nested arrays. IEEE Signal
+      Process. Lett. 2016, 23, 522–526.
+36.   Liu, C.L.; Vaidyanathan, P.P. Hourglass arrays and other novel 2-D sparse arrays with reduced mutual coupling. IEEE Trans.
+      Signal Process. 2017, 65, 3369–3383.
+37.   Sun, L.; Yang, M.; Chen, B. Thermos array: Two-dimensional sparse array with reduced mutual coupling. Int. J. Antennas Propag.
+      2018, 2018, 3624514.
+38.   Elbir, A.M. L-shaped coprime array structures for DOA estimation. Multidimens. Syst. Signal Process. 2020, 31, 205–219.
+39.   Wu, F.; Cao, F.; Ni, X.; Chen, C.; Zhang, Y.; Xu, J. L-shaped sparse array structure for 2-D DOA estimation. IEEE Access 2020,
+      8, 140030–140037.
+40.   Elbir, A.M. V-shaped sparse arrays for 2-D doa estimation. Circuits Syst. Signal Process. 2019, 38, 2792–2809.
+41.   Rocca, P.; Hannan, M.A.; Salucci, M.; Massa, A. Single-snapshot DoA estimation in array antennas with mutual coupling through
+      a multiscaling BCS strategy. IEEE Trans. Antennas Propag. 2017, 65, 3203–3213.
+42.   Jackson, B.R. 2D Direction of Arrival Estimation Using Uniform Circular Arrays with Radiation Pattern Reconfigurable Antennas.
+      IEEE Access 2022, 10, 11909–11923.
+43.   Crisafulli, O.; Piazzese, N.I.; Pavone, S.C.; Giammello, G.; Galvagna, G.; Pitrulli, S.; Morabito, A.F.; Donato, L.D.; Sardo, M.;
+      Sorbello, G. Performance Analysis of BLE-5.1 Angle of Arrival Estimation Using Embedded Radiation Patterns on a 3 × 3 Uniform
+      Rectangular Array. IEEE Access 2024, 12, 42572–42584. [CrossRef]
+44.   Hannan, M.A.; Crisafulli, O.; Pavone, S.C.; Di Donato, L.; Sorbello, G. Fast Direction of Arrival Estimation Using Subspace-Based
+      Methods for BLE Applications. In Proceedings of the 2024 IEEE International Symposium on Antennas and Propagation and
+      INC/USNC-URSI Radio Science Meeting (AP-S/INC-USNC-URSI), Florence, Italy, 14–19 July 2024; pp. 1457–1458. [CrossRef]
+45.   Boddi, M.; Rosamilia, M.; Aubry, A.; De Maio, A. Iterative Calibration and Direction-of-Arrival Estimation for Uniform Circular
+      Arrays Affected by Mutual Coupling. IEEE Sens. Lett. 2024, 8, 1–4. [CrossRef]
+46.   Chen, Y.; Huang, L.T.; So, H.C. Selective Range Iterative Adaptive Approach for High-Resolution DOA Estimation. IEEE Access
+      2019, 7, 15634–15640. [CrossRef]
+47.   Shu, F.; Shi, B.; Chen, Y.; Bai, J.; Li, Y.; Liu, T.; Han, Z.; You, X. A New Heterogeneous Hybrid Massive MIMO Receiver with an
+      Intrinsic Ability of Removing Phase Ambiguity of DOA Estimation via Machine Learning. IEEE Trans. Mach. Learn. Commun.
+      Netw. 2025, 3, 17–29. [CrossRef]
+48.   Zheng, S.; Yang, Z.; Shen, W.; Zhang, L.; Zhu, J.; Zhao, Z.; Yang, X. Deep Learning-Based DOA Estimation. IEEE Trans. Cogn.
+      Commun. Netw. 2024, 10, 819–835. [CrossRef]
+49.   Feng, Q.; Tang, T.; Wu, Z.; Zhang, Y.; Wang, D. A Deep Reinforcement Learning-Based Shortwave Multistation Autonomous
+      Cooperative Direction Finding and Localization Method. IEEE Sens. J. 2024, 24, 40123–40136. [CrossRef]
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+

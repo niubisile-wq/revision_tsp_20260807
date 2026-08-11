@@ -1,0 +1,1302 @@
+               sensors
+Article
+A Robust Steered Response Power Localization Method for
+Wireless Acoustic Sensor Networks in an Outdoor Environment
+Yiwei Huang 1,2 , Jianfei Tong 1 , Xiaoqing Hu 1 and Ming Bao 1, *
+
+                                          1   Key Laboratory of Noise and Vibration Research, Institute of Acoustics, Chinese Academy of Sciences,
+                                              Beijing 100190, China; huangyiwei@mail.ioa.ac.cn (Y.H.); tongjianfei@mail.ioa.ac.cn (J.T.);
+                                              auxqhu@gmail.com (X.F.)
+                                          2   University of Chinese Academy of Sciences, Beijing 100049, China
+                                          *   Correspondence: baoming@mail.ioa.ac.cn
+
+
+                                          Abstract: The localization of outdoor acoustic sources has attracted attention in wireless sensor
+                                          networks. In this paper, the steered response power (SRP) localization of band-pass signal associated
+                                          with steering time delay uncertainty and coarser spatial grids is considered. We propose a modified
+                                          SRP-based source localization method for enhancing the localization robustness in outdoor scenarios.
+                                          In particular, we derive a sufficient condition dependent on the generalized cross-correlation (GCC)
+                                          waveform function for robust on-grid source localization and show that the SRP function with GCCs
+                                          satisfying this condition can suppress the disturbances induced by the grid distance and the uncertain
+                                          steering time delays. Then a GCC refinement procedure for band-pass GCCs is designed, which uses
+                                          complex wavelet functions in multiple sub-bands to filter the GCCs and averages the envelopes of
+                                          the filtered GCCs as the equivalent GCC to match the sufficient condition. Simulation results and
+         
+                                   field experiments demonstrate the excellent performance of the proposed method against the existing
+Citation: Huang, Y.; Tong, J.; Hu, X.;    SRP-based methods.
+Bao, M. A Robust Steered Response
+Power Localization Method for             Keywords: source localization; wireless acoustic sensor networks; steered response power; general-
+Wireless Acoustic Sensor Networks in      ized cross-correlation
+Outdoor Environment. Sensors 2021,
+21, 1591. https://doi.org/10.3390/
+s21051591
+                                          1. Introduction
+Academic Editor: Raquel                        With the rapid development of communication technology and mobile computing
+Caballero-Aguila                          devices, applications of wireless acoustic sensor networks (WASNs) are becoming pop-
+                                          ular in acoustic signal processing. Particularly, WASN-based sound source localization
+Received: 19 January 2021
+                                          has captured researchers’ attention in the last two decades [1–5]. The existing methods
+Accepted: 19 February 2021
+                                          available for passive source localization in WASNs include (1) the received energy-based
+Published: 25 February 2021
+                                          approaches [6–9]; (2) the direction of arrival (DOA)-based approaches [10,11]; (3) the time
+                                          of arrival (TOA)-based approaches [12]; (4) the time difference of arrival (TDOA)-based
+Publisher’s Note: MDPI stays neutral
+                                          approaches [13–15] and (5) the steered response power (SRP)-based approaches [16–22].
+with regard to jurisdictional claims in
+                                               Most methods require a pre-processing stage in which specific modalities are mea-
+published maps and institutional affil-
+                                          sured from sensor signals before the location-estimating stage. In contrast, the SRP-based
+iations.
+                                          approaches locate the source position or direction by maximizing the power of spatially
+                                          steered filter and sum beamformer of a group of sensors and contain only one decision step
+                                          in processing sensor signals to estimate location. Without information compression and
+                                          disturbances resulting from partial mistakes in the front-end stage, the SRP-based solutions
+Copyright: © 2021 by the authors.
+                                          can usually yield more robust performance in noisy and reverberant acoustic environments.
+Licensee MDPI, Basel, Switzerland.
+                                          Practical implementations commonly use the generalized cross-correlation [23]-based form
+This article is an open access article
+                                          of the SRP function [16] to reduce computation. The methods similar to the GCC-expression
+distributed under the terms and
+                                          of SRP function are also called a “global coherence field (GCF)” in several references [24,25].
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+                                               In practice, the primary constraint of the SRP-based approaches is the time-consuming
+creativecommons.org/licenses/by/
+                                          on-grid searching procedure for finding their global maximums. Hence, it has been a hot
+4.0/).
+                                          issue to reduce the computational cost for the SRP-based approaches. In [17], a stochastic
+
+
+
+
+Sensors 2021, 21, 1591. https://doi.org/10.3390/s21051591                                                    https://www.mdpi.com/journal/sensors
+Sensors 2021, 21, 1591                                                                                          2 of 20
+
+
+
+
+                         region construction (SRC) method is proposed to avoid global grid searching. However,
+                         this strategy also causes information loss. In [26], a geometrically sampled grid set based
+                         on the TDOA gradient is proposed to improve the SRP performances. An alternative
+                         strategy to solve the high-cost searching problem is adopting some adaptive SRP functions
+                         regarding the grid resolution to apply a coarse or a hierarchical searching. In [27], the
+                         authors use the low-frequency component of GCC for coarse grid resolution and the
+                         high-frequency component for fine grids in the SRP-based DOA estimation. In [28], the
+                         authors adopt a Gaussian low-pass filter to the GCC for coarse grids. For full-band signals,
+                         a similar kind of modification is proposed both in microphone arrays [29] and WASNs
+                         [18,19], respectively, in which the spatial spectrum of a given grid is calculated from the
+                         sum of the phase-transform weighted GCCs (GCC-Phase Transform (PHAT)s) within a
+                         time window containing the TDOA values in the volume surrounding the grid, instead of
+                         the original GCC-PHAT in the SRP function.
+                               The SRP-based approaches can provide a robust solution in DOA estimation and
+                         source localization tasks in confined spaces. However, they could lose their robustness in
+                         an outdoor WASN scenario due to the synthetic effect of the following factors. (1) Grid
+                         size, since the monitoring area in outdoor cases may become much more extensive than
+                         the area of indoor applications, and the proper searching grids would be much coarser (e.g.,
+                         meter-level grids outdoors compared with centimeter-level grids indoors). (2) Steering
+                         time delay uncertainty; in the classical SRP-based localization frame, the steering time
+                         delay at a given position is generated from an ideal propagation model and is always
+                         assumed to be entirely right. However, the steering time delay to the source position is
+                         different from the actual propagation time. Such a difference becomes no more negligible
+                         in the outdoor environment and causes a defocus effect, even though the WASN system
+                         is well synchronized. (3) Signal passband; when processing the acoustic data collected
+                         in outdoor environments, high-pass or band-pass filtering is indispensable because the
+                         environmental noise is intense in the low-frequency range, and the source signals in the
+                         real world often possess the band-pass characteristic. The synthetic effect of these three
+                         factors would make it difficult to achieve stable localization results. The Modified-SRP
+                         functional (MSRP) method introduced in [18,19] provides an elegant solution for scalable
+                         grids but it is not suitable for band-pass signals. In [21], the authors elaborate on the SRP
+                         in band-pass situations and use the GCC-PHAT envelope or frequency-shifted GCC-PHAT
+                         to enhance the robustness in such situations. Nevertheless, the above two methods hardly
+                         consider the other two factors (the grid and the steering time uncertainty). In [30], the
+                         authors propose a Frequency-Sliding GCC (FSGCC) method, which uses singular value
+                         decomposition (SVD) or weighted SVD (WSVD) on the FSGCC matrix and can intelligently
+                         extract time delay information of the source signal from multiple sub-band GCCs. The
+                         authors adopt the WSVD-FSGCC to the MSRP functional for source localization. This
+                         solution can provide excellent localization performance in the band-pass situation with
+                         scalable grids. However, in outdoor applications, the high computation cost of the SVD of
+                         giant matrices is inevitable due to the long GCC range.
+                               Previously, several common acoustic source placements have been proposed in
+                         outdoor scenarios. They mostly focus on localizing the source from TDOA [31] and
+                         DOA [32,33] measurements. Some uncertainties are then introduced by the estimation
+                         error of TDOA or DOA estimating algorithms. Moreover, some useful information is also
+                         compressed, which results in unstable performance. In this direction, in this paper, a robust
+                         SRP-based outdoor source localization problem is discussed.
+                               In this paper, a modified SRP-based method is proposed, in which the systematic
+                         influence of the above inevitable factors in outdoor WASNs scenarios is considered. The
+                         localization performance is analyzed using the normalized contribution of the signal
+                         components in the SRP function. A sufficient condition dependent on the GCC waveform
+                         function for robust on-grid SRP-based source localization is derived by geometrical analysis.
+                         The SRP function using GCCs satisfying this condition can suppress the disturbances
+                         induced by the grid distance and the uncertain steering time delay. A GCC refinement
+Sensors 2021, 21, 1591                                                                                             3 of 20
+
+
+
+
+                         procedure for band-pass GCCs is then designed, which uses the complex wavelet functions
+                         in multiple sub-bands to filter the GCC and averages the envelopes of the filtered GCCs
+                         as the equivalent GCC to match the sufficient condition. Simulation results and field
+                         experiments demonstrate the excellent performance of the proposed method against the
+                         existing SRP-based methods.
+                              The rest of this paper is organized as follows. In Section 2, the outdoor SRP-based
+                         source localization problem is formulated. Section 3 gives the sufficient condition in brief
+                         and introduces the GCC refinement procedure. The results of the simulation and the field
+                         experiment are presented in Section 4. Conclusions are given in Section 5.
+
+                         2. SRP-Based Localization in Outdoor Acoustic Sensor Network
+                         2.1. System Models
+                              We discuss the acoustic source localization problem in an N-dimensional Euclidean
+                         space with M distributed microphones (M > N). Let x ∈ R N be a spatial coordinate
+                         vector. Specifically, define xs as the source location and zm as the position of the mth sensor
+                         (m = 1, 2, ..., M). Let s(t) be the source signal in the time domain, and the received signal
+                         of the microphone at zm can be modeled as
+
+                                                  ym [n] = [hm (t) ∗ s(t) + wm (t)]δ(t − n/Fs ),                      (1)
+
+                         where hm (t) is the impulse response function representing the propagation of sound from
+                         xs to zm , the operator “∗” represents the convolution operation, wm (t) stands for the
+                         additive noise signal, and δ(t − n/Fs ) denotes the sampling process at rate Fs . When the
+                         multi-path delay and non-linear distortion are neglected, the propagation function in the
+                         frequency domain can be simplified as
+
+                                                               Hm (ω ) = Am e− jωtm ,                                 (2)
+
+                         where Am ∈ R is the amplitude-attenuation factor and tm is the time delay factor. In the
+                         frequency domain Equation (1) can be denoted as
+
+                                                     Ym (Ω) = Am S(Ω)e− jΩFs tm + Wm (Ω),                             (3)
+
+                         where Ω = ω/Fs ∈ [−π, π ] is the normalized angular frequency, Ym (Ω) is the discrete-
+                         time Fourier transform (DTFT) of ym [n], S(Ω) and Wm (Ω) are the Fourier transforms of
+                         s(t) and wm (t), respectively.
+                               Let ηm (x) ∈ R be the steering time delay function describing the time delay associated
+                         with sound propagation from a given location x to zm . In practice, it is commonly modeled
+                         as the sound traveling time going through the line-of-sight (LOS) path with a constant
+                         sound speed vs ; i.e.,
+                                                             ηm (x) = ||x − zm ||/vs ,                              (4)
+                         where “k.k” denotes the Euclidean distance. Note that ηm (x) is not exactly the sound
+                         propagation in reality. Then the SRP function, which is defined as the output power of the
+                         filtered-and-sum beam-former, is given by:
+
+                                                         Z π   M                                  2
+                                                P(x) =         ∑ Gm (Ω)Ym (Ω)e
+                                                          − π m =1
+                                                                                  jΩm Fs ηm (x)
+                                                                                                      dΩ,             (5)
+
+
+                         where Gm (Ω)e jΩm Fs ηm (x) is the filter associated with the mth sensor. It can be equivalently
+                         expressed in term of GCCs [16]:
+
+                                                                   M   M
+                                                    P(x) = 2π ∑ ∑ Rl,m (ηm (x) − ηl (x)),                             (6)
+                                                                l =1 m =1
+Sensors 2021, 21, 1591                                                                                                   4 of 20
+
+
+
+
+                         where
+                                                             1
+                                                                  Z π
+                                                Rl,m (τ ) =                Ψl,m (Ω)Yl (Ω)Ym∗ (Ω)e jΩFs τ dΩ                 (7)
+                                                            2π        −π
+                         denotes the GCC of the sensor pair {l, m}, τ is the time lag, superscript “(.)∗ ” represents
+                         the conjugate operation, Ψl,m (Ω) = Gl (Ω) Gm∗ ( Ω ) and denotes the weight function of the
+
+                         associated GCC. Ideally, each Rl,m (τ ) achieves its peak at τ = tm − tl so that the SRP
+                         function is supposed to achieve its maximum value at the source position xs , as shown in
+                         Figure 1a,b. The Phase Transform (PHAT) weight function
+                                                             PH AT
+                                                            Ψl,m   (Ω) = 1/|Yl (Ω)Ym∗ (Ω)|                                  (8)
+
+                         is widely used in the TDOA- and SRP-based localization applications. The PHAT-weighted
+                         GCC is generally referred to as the GCC-PHAT, and the SRP using the GCC-PHAT is
+                         generally referred to as the SRP-PHAT.
+                              Removing those irrelevant and repetitive terms in Equation (6), the effective compo-
+                         nent for source localization can be simplified as
+
+                                                     M −1     M                                 C2M
+                                             PE (x) = ∑      ∑ Rl,m (ηm (x) − ηl (x)) = ∑ R p τp (x) ,
+                                                                                                               
+                                                                                                                            (9)
+                                                      l =1 m = l +1                             p =1
+
+                         where p is the sequence number of the valid sensor pair c p = {l, m}(l < m) and is deduced
+                         to be p = (2M − l )(l − 1)/2 + m − l, varying from one to a combinatorial number C2M ;
+                         τp (x) = ηm (x) − ηl (x) and can be referred to as the steering TDOA function.
+
+
+
+
+                                       (a)                                   (b)                              (c)
+
+
+
+
+                                       (d)                                   (e)                              (f)
+
+                         Figure 1. Comparison of the ideal steered response power (SRP)-based source localization in an ideal
+                         case and with the unexpected effects (the symbols “o” and “+” represent the source position and the
+                         estimated position, respectively): (a) SRP map (3D view); (b) Ideal SRP map (2D view); (c) defocus
+                         effect from steering time uncertainties; (d) undersampled effect from coarse grid; (e) rippling effect
+                         from band-pass generalized cross-correlations (GCCs); (f) combined effect.
+
+                         2.2. Problem Formulation
+                               The classical SRP-based localization method often lacks robustness in outdoor scenar-
+                         ios. The steering time delay function ηm (x) in the SRP function is different from the sound
+Sensors 2021, 21, 1591                                                                                               5 of 20
+
+
+
+
+                         propagation in reality denoted as ηm 0 ( x ), and ∆η ( x ) = η ( x ) − η 0 ( x ) is denoted as the
+                                                                             m         m         m
+                         steering time-uncertainty function. Similarly, the steering TDOA-uncertainty functions in a
+                         pair of sensors can be expressed as
+
+                                                 ∆τp (x) = ∆ηm (x) − ∆ηl (x) = τp (x) − τp0 (x),                      (10)
+
+                         where τp0 (x) = ηm  0 ( x ) − η 0 ( x ), representing the real steering TDOA function for a given
+                                                        l
+                         sensor pair c p . This term is usually negligible within a confined space, so it has been rarely
+                         discussed in classical SRP models. However, in outdoor applications, the sound propa-
+                         gation is much more unpredictable, resulting in enlarged uncertainty with the increase
+                         in distances. The steering time uncertainty can easily be influenced by the geography,
+                         temperature, wind, and self-localization error among sensors, and then yields a noticeable
+                         defocus effect on the SRP map, as shown in Figure 1c. The GCCs would intersect with each
+                         other dispersedly around xs .
+                              Since the spatial spectrum generated by the SRP function contains many local extrema
+                         and ridged areas, the maximal value of P(x) is usually found through a grid-searching
+                         process. Consider a uniform sampling grid (USG) case in R N . Define X g as the set of grid
+                         points in the candidate searching region (V ∈ R N ), and d g ∈ R, Ng ∈ R as the grid distance
+                         and the total number of the grids in X g , respectively, then the estimated on-grid location is
+                         formulated as
+                                                           x̂s = arg max P(x) = arg max PE (x).                        (11)
+                                                                x∈X g               x∈X g
+
+                               Note that the localization precision depends on the gird resolution. A more accurate
+                         estimation usually requires a smaller d g . This will leads to a larger Ng and significantly
+                         increased calculation burden because the number of grids is inversely proportional to
+                         the Nth power of d g (i.e., Ng ∝ (d g )− N ). Hence, the accuracy and feasibility can hardly
+                         be balanced in an outdoor WASN system confronting a large search region, for which
+                         the minimal grid resolution limited by computing power is much coarser than that in
+                         indoor applications. However, most SRP approaches usually work well at subtle grid
+                         resolutions, and coarser grid resolution has an undersampled effect, as shown in Figure 1d.
+                         The searching process probably would miss the source peak.
+                               It is known that the background noise always dominates at low frequencies in the
+                         field environment, and real sound sources often show band-pass characteristics. Thus a
+                         band-pass GCC is indeed required. However, the SRP-PHAT with a band-pass source
+                         would cause a rippling effect [21], as shown in Figure 1e. The rippling effect does not
+                         alter the location of the maximal value of the SRP function. However, it may lead to local
+                         extrema and even fake peaks such that the SRP spectrum is susceptible to the two other
+                         factors and shows a lack of robustness.
+                               Under the influence of the synthetic effect of the above inevitable factors, the real-
+                         world SRP output is illustrated in Figure 1f. It shows that classical SRP implementations
+                         hardly deal with all these factors outdoors and yield a divergent localization result.
+
+                         3. A Robust Outdoor SRP-Based Source Localization Method
+                         3.1. On-Grid SRP-Based Localization Error Bound Condition
+                              It is known that the SRP-based spatial spectra mainly depend on the phase information
+                         of the source components. It is always reasonable to assume that the additive noise of
+                         sensors is independent of each other and the source signal, and then it has no spatial prefer-
+                         ence (which means that they have zero mean in the phase domain). Their contributions to
+                         the SRP spectrum can be neglected and not related to the grid resolution and the steering
+                         time uncertainty. Therefore, only the contribution of the source signal is considered in
+                         analyzing the SRP function. With the terms of additive noise wm (τ ) neglected, the weight
+                         functions Ψ p (Ω) of the sensor pair c p usually can be expressed as
+
+                                                               Ψ p ( Ω ) = B p Ψ0 ( Ω ),                              (12)
+Sensors 2021, 21, 1591                                                                                                 6 of 20
+
+
+
+
+                         where B p ∈ R is an amplitude-scaling factor irrelevant to the frequency, and Ψ0 (Ω) =
+                         Ψ0 (−Ω) ∈ R is a real function irrelevant to sensors. Substituting Equation (12) into
+                         Equation (7), the GCC R p (τ ) can be rewritten as
+
+                                                 B p Al Am Z π                             0
+                                      R p (τ ) =               Ψ0 (Ω)S(Ω)S∗ (Ω)e jΩFs (τ −τp (xs )) dΩ
+                                                     2π     −π
+                                                                                                                        (13)
+                                                 B p Al Am C0               
+                                               =             R0 τ − τp0 (xs ) ,
+                                                      2π
+
+                         where C0 = max −π Ψ0 (Ω)S(Ω)S∗ (Ω) jΩFs τ dΩ , and
+                                        Rπ
+
+
+                                                                1
+                                                                        Z π
+                                                   R0 ( τ ) =                 Ψ0 (Ω)S(Ω)S∗ (Ω)e jΩFs τ dΩ,              (14)
+                                                                C0       −π
+
+                         is the amplitude-normalized version of the weighted self-correlation function of the source
+                         signal s(t). Hence, each GCC contains the same waveform function R0 (τ ) with different
+                         time-shifting factors τp0 (xs ) and amplitude factors B p Al Am /C0 . In practice, the range
+                         information in amplitude is usually less stable or accurate than in time delay. Thus, a
+                         normalized mapping function representing the contribution of the source component in
+                         the SRP function can be constructed as
+                                                                                   C2
+                                                                    1 M
+                                                      FE (x, xs ) = 2 ∑ R0 (τp (x) − τp0 (xs )).                        (15)
+                                                                   C M p =1
+
+                              In the above equation, the amplitude factors B p Al Am /C0 between different sensor
+                         pairs are removed. Thus, each pair yields an equal contribution to the SRP function. Note
+                         that FE (x) ∈ [−1, 1] has a definite value range regardless of the sensor number M.
+                              For a given grid distance d g ∈ R>0 , an arbitrary uniform sampling grid set in R N can
+                         be expressed as
+                                                         n                                                            o
+                                         X (d g , xog ) = x + xog : x = [n1 d g , ..., n N d g ] T ; n1 , ..., n N ∈ Z , (16)
+
+                         where xog ∈ R N is the position of the origin of the set. Then the on-grid location estimation
+                         is given by
+                                             g
+                                           x̂s = arg      max           FE (x, xs )
+                                                       x∈X (d g ,xo )
+
+                                                                          C        2                                    (17)
+                                                                       1 M
+                                                 = arg max o 2 ∑ R0 τp (x) − τp (xs ) + ∆τp (x) .
+                                                                                               
+                                                      x∈X (d g ,x g ) C M p=1
+
+
+                              It is worth pointing out that the grid resolution, the steering time uncertainty, and
+                         band-pass issues are comprehensively considered in the above-simplified SRP function.
+                              The grid issue should be unrelated to the origin position xog . In the real world, the
+                         uncertainty functions ∆τp (x) are hard to closely describe due to many interference factors,
+                         and it is reasonable to assume that they have an upper bound ∆τmax (i.e., ∆τp (x) ≤ ∆τmax ).
+                         ∆τmax indicates the steering time delay uncertainty level and can be estimated from the
+                         environmental and devices’ conditions. Thus, the robustness of the on-grid localization
+                         problem can be described as: given a d g and a ∆τmax , there exists a ε ∈ (0, ∞) such that
+
+                                                                               g
+                                                                              x̂s − xs ≤ ε.                             (18)
+
+                              Define a level-passed area based on FE (x, xs ):
+
+                                                       M(α, xs ) , {x : FE (x, xs ) ≥ α} ⊆ R N ,                        (19)
+Sensors 2021, 21, 1591                                                                                                     7 of 20
+
+
+
+
+                         where α ∈ R is the level-pass threshold. Then a sufficient condition can be obtained in the
+                         following Proposition:
+
+                         Proposition 1. if M(α, xs ) ∩ X (d g , xog ) 6= ∅ and M(α, xs ) is a bounded set ( i.e., there exists
+                         a ε M ∈ (0, ∞) such that kx1 − x2 k ≤ ε M for all x1 , x2 ∈ M(α, xs )), then Inequality (18) is
+                         satisfied.
+
+                                The proof is given in Appendix A.1. Thus, the robustness of the on-grid source
+                         localization problem can be analyzed in terms of M(α, xs ).
+                                A practical example of M(α, xs ) is depicted in Figure 2, and its area shrinks inwards
+                         when α increases. The first sub-condition (M(α, xs ) ∩ X (d g , xog ) 6= ∅) can be satisfied
+                         when M(α, xs ) covers enough areas. The shape of M(α, xs ) relates to α, R0 (τ ), ∆τp (x),
+                         and
+                          sensor distribution, and        it is generally irregular. Consider a closed ball B N (x0 , r ) ,
+                           x : |x − x0 | ≤ r; x0 , x ∈ R N with center x0 and radius r. If
+                                                                            √
+                                                                     r ≥ d g N/2,                                            (20)
+
+                         then B N (x0 , r ) ∩ X (d g , xog ) 6= ∅ is satisfied. The proof can be seen in Appendix A.2.
+                                                           √
+                         Consequently, if B N (xs , d g N/2) ⊆ M(α, xs ), then the first sub-condition is satisfied.
+
+
+
+
+                         Figure 2. Illustration of the level-pass area M(α, xs ). (Orange: M(0.3, xs ); yellow green: M(0.2, xs );
+                         celeste: M(0.1, xs )).
+
+                             Figure 3 illustrates a typical waveform of R0 (τ ), the GCC-PHAT of the passband
+                         [ΩC − Ω B , ΩC + Ω B ] ⊂ (0, π ], which can be expressed by
+
+                                                                            Ω B Fs
+                                                                                   
+                                                 R0PH AT − BP (τ ) = sinc          τ cos(ΩC Fs τ ).       (21)
+                                                                             π
+
+                              A valid R0 (τ ) is an even and bounded function (i.e., R0 (τ ) = R0 (−τ ) and R0 (τ ) ∈
+                         [−1, 1]) and contains a main-lobe around τ = 0, where its maximum am lies. The
+                         maximum side-lobe height (or the maximum value outside the main-lobe area if R0 (τ ) has
+                         no side-lobes) can be denoted as as , where as < am .
+                              Let us define a function based on R0 (τ ) by
+
+                                                          TR ( a T ) , inf{|τ | : R0 (τ ) < a T },                           (22)
+
+                         where a T ∈ [ aS , a M ] is the level-pass threshold of GCC, “ inf{.}00 represents the infimum.
+                         TR ( a T ) represents the half-width of the level-passed section of R0 (τ ) within its main-lobe.
+                         It follows that R0 (τ ) ≥ a T if and only if τ ∈ (− TR ( a T ), TR ( a T )).
+Sensors 2021, 21, 1591                                                                                                  8 of 20
+
+
+
+
+                         Figure 3. An example of R0 (τ ).
+
+                              Based on a geometrical analysis in Appendix A.3, if R0 (τ ) possesses the following
+                         property:                                    √
+                                                          TR (α) ≥ d g N/vs + ∆τmax ,                               (23)
+                                                       √
+                         then M(α, xs ) ⊃ B N (xs , d g N/2). Therefore, the first sub-condition can be satisfied.
+                              For all α such that α > maxkxk→+∞ { FE (x, xs )}, the second sub-condition (M(α, xs ) is a
+                         bounded set) is satisfied . The area of M(α, xs ) is mainly the superposition of the projection
+                         area of the main-lobe sections of GCCs belonging to individual sensor pairs. Denote
+
+                                                        Λ p (τ c , T ) = {x : |τp (x) − τ c | ≤ T }
+
+                         to be the projectionharea of the TDOA
+                                                          i    section [τ c − T, τ c + T ] of sensor pair c p , where
+                         T ∈ [0, ∞) and τ c ∈ −τpmax , τpmax are the half-width and the central TDOA of the section,
+                         respectively, and τpmax = kzl − zm k/vs is the maximal TDOA value that this sensor pair
+                         can produce.
+                              For each sensor pair c p , the solution set of the half hyperbolic equation τp (x) = τ c can
+                         be denoted as Λ p (τ c , 0) and extends to infinity (i.e., there exists an x such thatkxk = ∞ and
+                         x ∈ Λ p (τ c , 0) ). For two different sensor pairs ci and c j , if there exist a τic ∈ −τimax , τimax
+                                        h             i                                                            
+                         and a τjc ∈ −τjmax , τjmax such that Λi τic , 0 ⊆ Λ j τjc , 0 or Λi τic , 0 + Λ j τjc , 0 , then
+                                                                                                         
+
+                         the half hyperbolic functions τi (x) = τic and τj (x) = τjc are not independent. The sense
+                         might occur when the sensors of these two pairs are co-linear or have the same axis of
+                         symmetry; in the meantime, both τic and τjc reach their extremum or become zero. In
+                         WASNs, this case rarely happens because the sensor distributions are often irregular.
+                         Despite this sense for all sensor pairs, the maximal value of FE (x, xs ) at infinity does not
+                         exceed a linear combination of am and as , which is given as
+
+                                                                    C2N am + C2M − C2N as
+                                                                                      
+                                                            αin f =                       .                               (24)
+                                                                             C2M
+
+                              The detailed derivation can be found in Appendix A.4. If α > αin f , then M(α, xs )
+                         is bounded.
+                              Combining Inequality (23) and Equation (24) together, a sufficient condition for
+                         robust on-grid source localization is given by
+                                                                    √
+                                                      TR αin f > d g N/vs + ∆τmax .                        (25)
+Sensors 2021, 21, 1591                                                                                                  9 of 20
+
+
+
+
+                         It means that for a given grid distance d g and steering TDOA uncertainties within ∆τmax , if
+                         the GCC waveform function R0 (τ ) has a wide main-lobe satisfying this condition, then the
+                         divergent on-grid location estimation can be avoided.
+                              The SRP-PHAT generates a sharp GCC to increase the TDOA resolution for cases
+                         with reverberation or multiple sources. However, as shown in Figure 3, the band-pass
+                         effect would bring a narrow main-lobe section and strong side-lobes to the GCC waveform
+                         function. It can hardly satisfy the requirement Inequality(25), which is also shown by the
+                         poor performance of SRP-PHAT in Figure 1f. Next, we will introduce a GCC waveform
+                         refinement procedure for the band-pass SRP.
+
+                         3.2. Robust SRP-Based Source Localization with Refined GCC Waveform
+                               The condition in Inequality (25) is too strict for band-pass GCC situations with coarse
+                         grid resolution and perceptible steering TDOA uncertainties. Some classical GCC methods
+                         utilized low-pass filtering to meet a broader main-lobe requirement, but they are not
+                         applicable for band-pass signals. In this section, the GCC is refined to obtain a suitable
+                         waveform to modify the SRP function.
+                               Consider a complex wavelet function ψe (τ, ΩC ) = ue (τ )e− jΩC Fs τ , where ue (τ ) ∈
+                         L (R) is an even symmetrical function. Applying ψe (τ, ΩC ) as the filtering function on the
+                          2
+
+                         GCC-PHAT, the filtered output of c p can be denoted as
+
+                                                      RCF              PH AT
+                                                       p ( τ, ΩC ) = R p     (τ ) ∗ ψe (τ, ΩC ),                         (26)
+
+                         where R PAHT
+                                 p    (τ ) is the GCC-PHAT of c p .
+                              When the real function ue (τ ) has an effective support [−Ω B , Ω B ] ⊂ [−π, π ] in the
+                         frequency domain, i.e.,
+                                         Z ∞                    Z ΩB                      Z ΩB
+                                               |Ue (Ω)|2 dΩ −           |Ue (Ω)|2 dΩ              |Ue (Ω)|2 dΩ,         (27)
+                                          −∞                     −Ω B                       −Ω B
+
+                         where Ue (Ω) is the Fourier Transform of ue (τ ), and if the source is dominant in the
+                         frequency band [ΩC − Ω B , ΩC + Ω B ] ⊆ (0, π ], then the approximation
+                                                           Z ∞ Y ( Ω )Y ∗ ( Ω )
+                                                       1        pl     pm
+                                     RCF
+                                      p ( τ, ΩC ) =                                    Ue (Ω − ΩC )e jΩFs τ dΩ
+                                                      2π   −∞ |Ypl ( Ω )Yp∗m ( Ω )|
+                                                         Z Ω + Ω B Y ( Ω )Y ∗ ( Ω )
+                                                      1      C          pl         pm
+                                                   ≈                                          Ue (Ω − ΩC )e jΩFs τ dΩ
+                                                     2π ΩC −ΩB |Ypl (Ω)Yp∗m (Ω)|
+                                                         Z Ω +Ω B                                                        (28)
+                                                      1      C                  0
+                                                   ≈                 e− jΩFs τp (xs ) Ue (Ω − ΩC )e jΩFs τ dΩ
+                                                     2π ΩC −ΩB
+                                                         Z ∞
+                                                      1                 0
+                                                   ≈           e− jΩFs τp (xs ) Ue (Ω − ΩC )e jΩFs τ dΩ
+                                                     2π −∞
+                                                                                      0
+                                                   = ue (τ − τp0 (xs ))e jΩC Fs (τ −τp (xs ))
+
+                         exists. It can be observed that the approximate function carries the same envelope as ue (τ )
+                         and extracts the TDOA information in [ΩC − Ω B , ΩC + Ω B ].
+                                               p ( τ, ΩC ) is equal to the time domain approach of the sub-band GCC
+                               Note that the RCF
+                         defined in [30]. Since the main goal is to obtain an equivalent GCC to match the sufficient
+                         condition in Inequality (25), a lightweight approach is to average the envelope of those
+                         filtered GCCs of multiple sub-bands in high SNR conditions. According to the power
+                         spectral density (PSD) of source signal or other prior knowledge, Nq valid sub-bands can
+                         be selected with individual central frequency Ωq . The final refined GCC is given by
+
+                                                           1
+                                                           Nq ∑
+                                               RWR
+                                                p (τ ) =        RCF                      0
+                                                                 p ( τ, Ωq ) ≈ ue ( τ − τp ( xs )) ,
+                                                              q
+Sensors 2021, 21, 1591                                                                                                                  10 of 20
+
+
+
+
+                         which has a specific waveform function R0 (τ ) ≈ |ue (τ )|. Furthermore, the improved
+                         spatial function is calculated as
+
+                                                               C2                        q          C2    N
+                                                     1 M                       1    M
+                                      P   WR
+                                               (x) = 2 ∑ RWR p ( τp ( x )) = 2     ∑   ∑   RCF
+                                                                                            p ( τp ( x ), Ωq ) .                           (29)
+                                                    C M p =1                C M Nq p=1 q=1
+
+                               The selection ue (τ ) has a significant influence on the refinement of GCC. Its envelope
+                         |ue (τ )| provides the waveform function of refined GCCs. The suitable envelope of a
+                         suitable ue (τ ) should have no  side-lobes, i.e., |ue (τ1 )| > |ue (τ2 )| ≥ 0 for all |τ1 | < |τ2 |.
+                         Meanwhile, each Ue Ω − Ωq in the frequency domain serves as a band-pass filter, thus the
+                         spectral distribution of Ue (Ω) should be concentrated to satisfy Inequality (27). Gaussian
+                         function given by
+                                                                 ue (τ ) = e−(Ωd Fs τ )
+                                                                                        2
+                                                                                                                         (30)
+                         which possesses the required properties both in the time domain and in the frequency
+                         domain. Then the corresponding complex filtering function ψe (τ, ΩC ) can be regarded as
+                         a complex Morlet wavelet. According to (25), for a given grid distance d g and steering
+                         TDOA uncertainty level ∆τmax , the parameter Ωd can be given by
+                                                         √            √              
+                                                Ωd = vs − ln α/ Fs d g N + vs ∆τmax ,                        (31)
+
+                         where N is the space dimension, α is the threshold value, which usually can be set as
+                         α = 0.5. Taking Equation (31) into Inequality (27) and dividing (27) by its right side term,
+                         it yields
+                                    "Z          4                   4   # Z              4   !
+                                          ∞                             ΩB                               ΩB
+                                                                                     
+                                                        Ω                               Ω                              Ω
+                                                         Z
+                                                   −                               −                              −
+                                               e       2Ωd
+                                                              dΩ −             e       2Ωd
+                                                                                             dΩ /             e       2Ωd
+                                                                                                                            dΩ    1.
+                                          −∞                            −Ω B                         −Ω B
+
+                              Thus, the relation of Ωd and Ω B can be obtained by the following equivalent equation:
+                                                       Z ∞                  Z ΩB             Z Ω         
+                                                                                                    B
+                                                              e−Ω dΩ −                 e−Ω dΩ /       e−Ω dΩ = c,
+                                                                    4                     4              4
+                                              2Ωd
+                                                         0                     0                     0
+
+                         where c is an extremely small number. Then, it can be obtained that
+
+                                                                                   Ω B = 2ce Ωd ,                                          (32)
+
+                         where ce is the positive solution of the following equation:
+                                                                                
+                                                                       4c     5
+                                                           xE 3 x4 =         Γ     ,
+                                                               4        1+c     4
+                                          R +∞ −xt                        R +∞
+                         where En ( x ) = 1 e tn dt, ( x > 0) and Γ( x ) = 0 t x−1 e−1 dt, ( x > 0). When c is set as
+                         0.001(−30 dB), ce in Equation (32) can be obtained as 2.89.
+                              A simulation is performed to illustrate the effect of the GCC waveform refinement
+                         procedure on on-grid SRP-based source localization. As shown in Figure 4, the dot-dashed
+                         box shows the range of TDOA within the volume of the nearest gird x g , the dashed line
+                         with “∆” shows the real TDOA, which should coincide with the peak of the GCC; the dotted
+                                                                                                                
+                         line with “∇” marks R p τp x g , corresponding to the nearest gird x g . The R p τp x g of
+                         the traditional GCC-PHAT is small, thus leading to poor performance in grid searching.
+                         In contrast, the proposed refining method generates a smooth waveform and high values
+                         throughout the TDOA region indicated by the box in the figure.
+Sensors 2021, 21, 1591                                                                                            11 of 20
+
+
+
+
+                                               (a)                                             (b)
+
+                         Figure 4. An example of refined GCC from field data: (a) GCC-Phase Transform (PHAT); (b) refined
+                         GCC.
+
+                             The modified algorithm with the GCC refinement procedure is shown in Algorithm 1,
+                         in which ue (τ ) = e−(Ωd Fs τ ) is taken as the target waveform function.
+                                                        2
+
+
+
+
+                           Algorithm 1: SRP with the waveform refinement procedure
+                             Parameter Setting
+                             (1) Set the maximum steering TDOA error ∆τmax = ∆τmax    C + ∆τ S , where the
+                                                                                              max
+                              sub-items ∆τmax and ∆τmax are determined by the wind and the synchronization
+                                             C          S
+
+                              error of sensors, respectively.
+                             (2) Set the grid distance d g and searching region V that meet the system
+                              requirement. Then the searching grid set X g is generated.
+                              (3) Set the waveform function ue (τ ) = e−(Ωd Fs τ ) and α =0.5.
+                                                                                 2
+
+
+                              (4) Set c =0.001 and compute the bandwidth Ω B using Equation (32).
+                              Band selecting
+                              (1) Set up the passband [Ω L , ΩU ]
+                              (2) Pick up Nq highest PSD bands of the source or divide the passband uniformly.
+                              Source Localization
+                              (1) Calculate the refinement waveform (WR)-SRP function PWR (x) by Equation
+                               (29) at all x ∈ X g .
+                              (2) Estimate the source location x̂s by Equation (11).
+
+
+
+                         4. Experiment Results and Discussion
+                         4.1. Numerical Simulations
+                              In this section, we use Monte Carlo simulations to analyze the efficiency of the pro-
+                         posed SRP-based localization method (the SRP functional with the refinement waveform,
+                         referred to as WR), compared with the traditional SRP functional with GCC-PHAT (PS), the
+                         SRP functional—the envelope of GCC-PHAT (PES) that is designed for acoustic band-pass
+                         signals [21], the modified-SRP (M-SRP) functional with GCC-PHAT (PM) [18] in which
+                         grid resolution is considered, and the M-SRP functional with the envelope of GCC-PHAT
+                         (PEM) in which both band-pass and grid resolution are considered.
+                              In this setup, M = 8 sensors and one source are randomly deployed in a monitored
+                         area of 200 m by 200 m . The propagation model is set to be the line-of-sight path with a
+                         constant sound speed of 345 m/s. The input GCCs are generated by the waveform function
+                         in Equation (21) with passband of [0.15π, 0.4π ]. The steering TDOA uncertainty ∆τp (x)
+                         uniformly distributes over [−∆τmax , ∆τmax ], where ∆τmax is the maximal time uncertainty
+                         dependent on the sound-propagation model error and the synchronization error.
+                              We consider four different conditions in WASNs to test the algorithms: (a) a small
+                         steering TDOA uncertainty and small grid distance (STSG) condition with ∆τmax = 0.1 ms,
+Sensors 2021, 21, 1591                                                                                                12 of 20
+
+
+
+
+                         d g = 0.1 m, (b) a large steering TDOA uncertainty and small grid distance (LTSG) condition
+                         with ∆τmax = 100 ms, d g = 0.1 m, (c) a small steering TDOA uncertainty and large grid
+                         distance (STLG) condition with ∆τmax = 0.1 ms, d g = 10 m, (d) a large steering TDOA
+                         uncertainty and large grid distance (LTLG) condition with ∆τmax = 100 ms or d g = 10 m.
+                              The mean absolute error (MAE) E{kx̂s − xs k} of distance and the cumulative distribu-
+                         tion function (CDF) of estimation errors of relative distance are calculated to evaluate the
+                         accuracy and robustness of these algorithms, where the relative distance in the cumulative
+                         distribution function (CDF) is normalized by the grid distance, i.e.,
+                                                                    
+                                                         F (eu ) = P kx̂s − xs k/d g ≤ eu ,                      (33)
+
+                         where eu is the relative positioning error that is determined as the system requirement.
+                         Specifically, the 95th percentile of the localization error in meters is computed as F −1 (0.95) ·
+                         dg .
+                              The MAE and 95th percentile results are listed in Table 1. All the localization algo-
+                         rithms can obtain the best estimation accuracy in the STSD condition in which the defocus
+                         effect and undersampled effect are slight. When the steering TDOA uncertainty or the grid
+                         distance increases, the MAE would increase. However, compared with the PS, PES, PM,
+                         and PEM methods, the MAE in the WR has almost the smallest estimate error because all
+                         these factors have been considered. The 95th percentile has similar results with the MAE,
+                         which indicates that the proposed WR method has a stable localization performance in
+                         outdoor conditions.
+
+                         Table 1. Mean absolute error (MAE) and 95th percentile under different conditions in the simulation.
+
+                                                                     MAE (m)
+                         Condition                PS               PES              PM               PEM                WR
+                           STSG                  0.81              0.07             1.01              0.07              0.06
+                           LTSG                 44.53             29.27            52.04             36.37             13.16
+                           STLG                 51.90             15.39            42.97              4.07              4.46
+                          LTLG                  77.64             50.74            70.37             22.88             13.65
+                                                                95th percentile (m)
+                         Condition               PS                PES              PM                PEM               WR
+                           STSG                 2.83              0.17              2.99              0.18              0.17
+                           LTSG                123.13            82.61             128.10            118.61            33.43
+                           STLG                147.04             58.81            124.39              7.11             9.24
+                          LTLG                 172.37            139.73            163.95             74.07            34.68
+
+
+                              Figures 5a–d depict the CDF of each algorithm in the range eu ∈ [0.5, 100 m/d g ] under
+                         the four conditions. Specifically, the CDF curves will increase rapidly with the location error
+                         in the fine condition, and then the estimate errors are the smallest for all the algorithms
+                         in the STSG. The CDF curve will move down as the grid distance d g and steering TDOA
+                         uncertainty ∆τmax increase, such as in the LTSG, STLG, and LTLG. Since the steering TDOA
+                         uncertainty is not considered in PES and PEM, their descent range of CDF in the SDLG is
+                         lower than that in the LDSG. Among these localization algorithms, the CDF of the WR is
+                         the highest or very close to the highest (STLG), and the PEM method is better than the PS,
+                         PES, and PM. The proposed WR method is very robust even though the condition becomes
+                         abominable.
+Sensors 2021, 21, 1591                                                                                                                                                                      13 of 20
+
+
+
+
+                         Cumulative distribution function
+
+
+
+
+                                                                                                             Cumulative distribution function
+                                                             1                                                                                   1
+
+                                                            0.8                      1                                                          0.8
+
+                                                            0.6                                                                                 0.6
+                                                                                    0.5
+                                                            0.4                                                                                 0.4
+
+                                                            0.2                                                                                 0.2
+                                                                                     0
+                                                                                           5       10
+                                                             0                                                                                   0
+                                                                  200     400        600   800      1000                                              200     400       600   800    1000
+                                                                  Location error/grid distance                                                        Location error/grid distance
+                                                                              (a)                                                                                 (b)
+                         Cumulative distribution function
+
+
+
+
+                                                                                                             Cumulative distribution function
+                                                             1                                                                                   1
+
+                                                            0.8                                                                                 0.8
+
+                                                            0.6                                                                                 0.6
+
+                                                            0.4                                                                                 0.4
+
+                                                            0.2                                                                                 0.2
+
+                                                             0                                                                                   0
+                                                                  2       4           6        8        10                                            2       4         6     8       10
+                                                                  Location error/grid distance                                                        Location error/grid distance
+                                                                              (c)                                                                                 (d)
+
+                         Figure 5. Simulation comparison in the cumulative distribution function (CDF) of relative distance
+                         error. (a) small steering time difference of arrival (TDOA) uncertainty and small grid distance
+                         (STSG); (b) large steering TDOA uncertainty and small grid distance (LTSG); (c) small steering TDOA
+                         uncertainty and large grid distance (STLG); (d) large steering TDOA uncertainty and large grid
+                         distance (LTLG).
+
+                              Furthermore, Figure 6 presents the MAE in four situations: (a) fixed small steering
+                         TDOA uncertainty (ST) with ∆τmax = 0.1 ms, d g ranges from 0.1 m to 50 m; (b) fixed
+                         large steering TDOA uncertainty level (LT) with ∆τmax = 100 ms, d g ranges from 0.1 m
+                         to 50 m; (c) fixed small grid distance (SG) with d g = 0.1 m, ∆τmax range from 0.1 ms to
+                         100 ms; (d) fixed large grid distance (LG) with d g = 10 m, ∆τmax range from 0.1 ms to
+                         100 ms. The MAE increases with d g or ∆τmax significantly, and this indicates that the
+                         steering TDOA uncertainty and grid distance have a severe influence on the performance
+                         of source localization. In each situation, the PS and PM produce larger MAE than the other
+                         algorithms when d g and ∆τmax are small because they are not applied to band-pass signals.
+                         Since the scalable grid sampling and steering TDOA uncertainty are not considered in
+                         the PES, it shows reliable performance only when d g ≤ 1 m and ∆τmax ≤ 1 ms. The PEM
+                         considered both grid size and band-pass effect; thus, it achieves the best performance in
+                         the small ∆τmax case. However, the MAE becomes worse when the influence caused by
+                         the steering TDOA uncertainties is more significant than by the grid size. The WR obtains
+                         the MAE close to the PEM when ∆τmax is small. Moreover, it is the smallest in all the other
+                         situations. These results abundantly demonstrate its excellent robust performance.
+Sensors 2021, 21, 1591                                                                                                                                                                        14 of 20
+
+
+
+
+                                                   100                                                                               100
+                                                    50
+
+
+
+
+                         Mean absolute error (m)
+
+
+
+
+                                                                                                           Mean absolute error (m)
+                                                   20                                                                                50
+                                                   10
+                                                    5
+
+                                                                                                                                     20
+                                                    1                                         PS
+                                                                                              PES
+                                                                                              PM                                     10
+                                                                                                                                                                             PS       PEM
+                                                                                              PEM                                                                            PES      WR
+                                                   0.1
+                                                                                              WR                                                                             PM
+                                                                                                                                      5
+                                                         0.1 0.2   0.5       1    2    5    10 20    50                                    0.1 0.2   0.5       1    2    5    10 20      50
+                                                                    Grid distance (m)                                                                 Grid distance (m)
+                                                                                 (a)                                                                               (b)
+
+
+                                                   100                                                                               100
+                                                    50
+                                                                                                                                     50
+                         Mean absolute error (m)
+
+
+
+
+                                                                                                           Mean absolute error (m)
+                                                   20
+                                                   10
+                                                                                                                                     20
+                                                    5
+                                                                                                                                     10
+                                                    1
+                                                                                                    PS                                5
+                                                                                                    PES
+                                                                                                    PM                                                                   PS        PEM
+                                                   0.1                                              PEM                                                                  PES       WR
+                                                                                                    WR                                                                   PM
+                                                                                                                                      1
+                                                         0.1             1             10            100                                   0.1             1             10            100
+
+
+                                                                                 (c)                                                                               (d)
+
+                         Figure 6. The mean absolute errors (MAEs) under different conditions. (a) small steering TDOA
+                         uncertainty (ST) ( ∆τmax = 0.1 ms, d g ∈ [0.1 m,50 m]); (b) large steering TDOA uncertainty level (LT) (
+                         ∆τmax = 100 ms, d g ∈ [0.1 m,50 m]); (c) small grid distance (SG) (d g = 0.1 m, ∆τmax ∈ [0.1 ms,100 ms]);
+                         (d) large grid distance (LG) (d g = 10 m, ∆τmax ∈(0.1 ms,100 ms)).
+
+                         4.2. Field Experiment
+                              In this experiment, seven nodes are distributed in a park, as shown in Figure 7a,b.
+                         Each node consists of a microphone sensor, a Wi-Fi module, and a GPS module for self-
+                         localization and time calibration. The monitoring area has the same 200 m × 200 m in
+                         addition with a hillock. A portable speaker generates the sound signals at 12 positions
+                         inside the area, such as the Gaussian signal (S-G), the whistle of vehicles (S-V) representing
+                         an urban source, and birdsong (S-B) representing a field source. The temperature was
+                         approximately 30 °C, and the wind speed is slower than 3 m/s. Therefore, in the proposed
+                         method ∆τmax can be set to be 10 ms fully considering the self-localization error of the
+                         sensors and the effect of wind.
+                              The sampling frequency is 10,000 Hz and Figure 7c shows the PSDs of both the
+                         background noise and received source signals, which are obtained with the Burg method
+                         of 50 order number and 2048 FFT length. The PSDs of the source signals are collected at
+                         about 30 m away from the speaker. Because the environmental noise is mainly distributed
+                         in the frequency bands below 1500 Hz, the passband is set to be (1500 Hz, 3500 Hz) for all
+                         sources. The estimated SNRs are shown in Figure 7d, and the SNRs of the full band (0,5000
+                         Hz) and of the passband (1500 Hz, 3500 Hz) are plotted in solid lines and dashed lines,
+                         respectively. For the three source types, the SNR is improved by 20 dB∼30 dB.
+Sensors 2021, 21, 1591                                                                                                           15 of 20
+
+
+
+
+                                                                                      Microphone Node
+                                                                                      Source Position
+
+
+
+
+                                                  (a)                                                (b)
+
+                                   PSD comparison (Distance = 30m)                         Estimated SNR
+
+
+
+
+                                                                        SNR (dB)
+                         PSD(dB)
+
+
+
+
+                                               Frequency (Hz)                                 Distance (m)
+                                                                                   S-G (Full band)         S-G ([1.5,3.5] kHz)
+                                         Background Noise       S-V
+                                                                                   S-V (Full band)         S-V ([1.5,3.5] kHz)
+                                         S-G                    S-B
+                                                                                   S-B (Full band)         S-B ([1.5,3.5] kHz)
+
+                                                  (c)                                                (d)
+
+                         Figure 7. Setup of the field experiment (a) Device. (b) Distribution. (c) Estimated power spectrum
+                         density of sensor signal 30m away from source. (d) Estimated signal to noise ratio.
+
+                              The recorded data are divided into 1242 two-second audio frames. SRP algorithms
+                         with full-band and band-pass cross-correlation (referred to as CSF and CSB) are added to
+                         analyze the necessity of band-pass signals. The PS and PM are not included since they have
+                         been proven unreliable in the simulation. Then the candidate SRP-based locators compared
+                         in this sub-section include: (1) SRP with full-band GCC (CSF), (2) SRP with band-pass
+                         GCC (CSB), (3) SRP with the envelope of band-pass GCC-PHAT (PES), (4) MSRP with the
+                         envelope of band-pass GCC-PHAT (PEM) and (5) WR-SRP with band-pass GCC (WR). A
+                         well known TDOA-based localization method [13] (referred to as TC) is also compared as a
+                         reference in which the TDOAs are obtained by band-pass GCC-PHATs.
+                              The MAE and the 95th percentile of the localization errors of the TC method and the
+                         SRP-based methods with different grid distances (d g ∈ {0.1, 1, 10} m) are listed in Table
+                         2. Moreover the MAEs with grid distance d g ranging from 0.1 m to 50 m are presented in
+                         Figure 8a. Figures 8b–d give the CDF curves at the three grid distances (d g ∈ {0.1, 1, 10}
+                         m).
+                              Like the simulation, the MAEs increase and the CDF curves move down as the grid
+                         distance increases. The MAE of the TC method is the highest because some sensor pairs
+                         might produce very severe TDOA measurements in noisy acoustic environments. Its CDF
+                         curve also shows that the solution is not stable. By comparing the result of CSF and CSB,
+                         the band-pass GCC can significantly enhance the SNR and the localization performance.
+                         The PES and PEM obtain more significant localization errors and lack robustness, which
+                         indicates the influence of the steering TDOA uncertainty is very remarkable. The proposed
+Sensors 2021, 21, 1591                                                                                                                                                                                  16 of 20
+
+
+
+
+                         WR method achieves the best estimation for all the grid distances, which thoroughly
+                         verifies its effectiveness.
+
+                         Table 2. Mean absolute error (MAE) and 95th percentile under different conditions in the field
+                         experiment
+
+                                                                                                                                               MAE (m)
+                         Condition                                                       TC                 CSF                                        CSB                    PES               PEM       WR
+                         no grid                                                     102.2                   -                                          -                       -                -          -
+                         d g = 0.1 m                                                   -                    79.2                                       23.5                    7.1              18.7       1.4
+                         dg = 1 m                                                      -                    83.0                                       33.0                   12.6              27.4       2.0
+                         d g = 10 m                                                    -                    93.3                                       66.0                   42.6              46.1       7.2
+                                                                                                              95th percentile (m)
+                         Condition                                                       TC                 CSF                                        CSB                    PES               PEM       WR
+                         no grid                                                     322.8                   -                                           -                      -                 -         -
+                         d g = 0.1 m                                                   -                   146.5                                       100.8                   53.7             105.0      5.4
+                         dg = 1 m                                                      -                   150.4                                       113.1                   91.6             105.1      6.0
+                         d g = 10 m                                                    -                   171.8                                       149.0                  138.5             104.6     21.0
+
+
+
+                                                                       MAE comparison
+                                                   100                                                                                    1
+                         Mean absolute error (m)
+
+
+
+
+                                                                                                               Cumulative distribution
+
+
+
+
+                                                      50
+                                                                                                                                         0.8
+                                                      20
+                                                                                                                                         0.6
+                                                      10
+                                                                                                                                                                                     CSF
+                                                       5                                                                                 0.4
+                                                                                                 CSF                                                                                 CSB
+                                                                                                 CSB                                                                                 PES
+                                                                                                 PES                                     0.2                                         PEM
+                                                       1                                         PEM                                                                                 WR
+                                                                                                 WR                                                                                  TC
+                                                                                                                                          0
+                                                            0.1 0.2    0.5    1     2     5   10 20    50                                           200       400       600     800    1000
+                                                                             Grid distance                                                       Localization error / grid distance
+                                                                                   (a)                                                                            (b)
+
+
+                                                       1                                                                                  1
+                            Cumulative distribution
+
+
+
+
+                                                                                                               Cumulative distribution
+
+
+
+
+                                                      0.8                                                                                0.8
+
+
+                                                      0.6                                                                                0.6
+
+                                                                                                     CSF
+                                                                                                                                                                                      CSF
+                                                      0.4                                            CSB                                 0.4
+                                                                                                                                                                                      CSB
+                                                                                                     PES                                                                              PES
+                                                      0.2                                            PEM                                 0.2                                          PEM
+                                                                                                     WR                                                                               WR
+                                                                                                     TC                                                                               TC
+                                                       0                                                                                  0
+                                                                  20          40         60     80     100                                         2          4         6        8         10
+                                                               Localization error / grid distance                                                Localization error / grid distance
+                                                                                   (c)                                                                            (d)
+
+                         Figure 8. Experiment results: (a) MAE comparison; (b) CDF of relative error at d g = 0.1 m; (c) CDF
+                         of relative error at d g = 1 m; (d) CDF of relative error at d g = 10 m.
+
+                         5. Conclusions
+                              In this work, a novel and robust Steered Response Power (SRP)-based source local-
+                         ization approach is proposed to localize the band-pass source in outdoor WASNs with
+                         steering time delay uncertainty and coarser spatial grids. The robustness of on-grid source
+                         localization is analyzed by a sufficient condition, in which the relation between GCC signal
+Sensors 2021, 21, 1591                                                                                                   17 of 20
+
+
+
+
+                         waveform and on-grid localization error is demonstrated. A band-pass GCC refinement
+                         procedure is designed to meet the sufficient condition for enhancing the on-grid source
+                         localization performance. The Monte Carlo simulation and field experiment show that the
+                         proposed method has a robust performance in outdoor WASNs scenarios, compared with
+                         some state-of-the-art SRP-based methods.
+
+                         Author Contributions: Conceptualization, methodology, programming, writing—original draft
+                         preparation, Y.H.; conceptualization, writing—review and editing, data curation, J.T.; writing—
+                         review and editing, X.H.; supervision, M.B. All authors have read and agreed to the published
+                         version of the manuscript.
+                         Funding: This work was supported by the National Natural Science Foundation of China under
+                         Grant (11774379,61501448), and Youth Innovation Promotion Association.
+                         Institutional Review Board Statement: Not applicable.
+                         Informed Consent Statement: Not applicable.
+                         Data Availability Statement: Publicly available datasets were analyzed in this study. This data can
+                         be found here: https://1drv.ms/u/s!AskSoQGpB3VUgfIqsxtYhosVrGyzOg?e=pnfutC.
+                         Conflicts of Interest: The authors declare no conflict of interest.
+
+                         Abbreviations
+                         The following abbreviations are used in this manuscript:
+
+                         SRP       steered response power
+                         TDOA      time difference of arrival
+                         DOA       direction of arrival
+                         GCC       generalized cross-correlation
+                         PHAT      phase transform
+                         CDF       cumulative distribution function
+                         GPS       Global Position System
+                         FFT       Fast Fourier Transform
+
+                         Appendix A
+                         Appendix A.1
+                         Proposition A1. if M(α, xs ) ∩ X (d g , xog ) 6= ∅ and M(α, xs ) is a bounded set (i.e., there exists
+                         a ε M ∈ (0, ∞) such that kx1 − x2 k ≤ ε M for all x1 , x2 ∈ M(α, xs )), then Inequality (18) will
+                         be satisfied.
+
+                         Proof of Proposition A1. For an arbitrary xog , if M(α, xs ) ∩ X (d g , xog ) 6= ∅, there exists an
+                                                                               g
+                         x a such that x a ∈ M(α, xs ) ∩ X (d g , xog ). Let x̂s be the estimated result from Equation (17).
+                                      g                                                                        g
+                         Then FE (x̂s , xs ) ≥ FE (x a , xs ) ≥ α. According to the definition of M(α, xs ), x̂s ∈ M(α, xs )
+                         holds. Since M(α, xs ) is a bounded set, kx a k < ∞. Then kxs − x a k is finite. Denote
+                                                                                                                  g
+                         ε M ∈ (0, ∞) be a bound of M(α, xs ) and let ε = ε M + kxs − x a k ∈ (0, ∞). Then kx̂s − xs k ≤
+                             g
+                         kx̂s − x a k + kx a − xs k ≤ ε.
+
+                         Appendix A.2
+                                                                                               √
+                         Proposition A2. If a closed ball B N (xo , r ) such that r ≥ d g          N/2, then for all xog ∈ R N ,
+                         B N (xo , r ) X (d g , xog ) 6= ∅ holds.
+                                      T
+
+
+                         Proof of Proposition A2. Let B N (xo , r ) be a closed ball with center xo and radius r. For an
+                                                                                                                         T
+                         arbitrary xog ∈ R N , the vector from xo to xog is denoted as ∆xo = xo − xog = ∆x1o , ..., ∆x oN .
+                                                                                                        
+                                                                ∆x o
+                         Given d g ∈ R+ , it deduces nok = h d gk i(k = 1,...,N), where ”h.i” means the nearest integer.
+Sensors 2021, 21, 1591                                                                                                     18 of 20
+
+
+
+                                                                                                  T
+                         Therefore, we can find the grid point xng = xog + n1o d g , ..., noN d g    ∈ X (d g , xog ), so that
+                                                                                     
+                                                                           T
+                         xo − xng = ∆x1o − n1o d g , ..., ∆x oN − noN d g . The distance yields
+                                                                        
+
+                                                                      v
+                                                                      u N  2    √
+                                                                             dg     Nd g
+                                                         kx g − xo k ≤ ∑
+                                                                      u
+                                                            n         t         =        .
+                                                                        i =1
+                                                                             2      2
+                                               √
+                             Thus, if r ≥          Nd g /2, then xng ∈ B N (xo , r ). Hence, X (d g , xog ) ∩ B N (xo , r ) 6= ∅
+                         holds.
+
+                         Appendix A.3
+                         Proposition A3. If the waveform function R0 (τ ) such that TR (α) ≥ 2r/vs + ∆τmax , then
+                         B N (xs , r ) ⊂ M(α, xs ).
+
+                         Proof of Proposition A3. Based on Equation (4), it derives that
+
+                                      |τp (x) − τp (xs )| = |ηm (x) − ηl (x) − ηm (xs ) + ηl (xs )|
+                                                          ≤ |ηm (x) − ηm (xs )| + |ηl (xs ) − ηl (x)|
+                                                            |kx − zm k − kxs − zm k| + |kx − zl k − kxs − zl k|
+                                                          =
+                                                                                       vs
+                                                          ≤ 2kx − xs k/vs
+
+                            Given the steering TDOA uncertainty level ∆τmax , for each x ∈ B N (xs , r ), the steering
+                         TDOA function τp (x) derives that
+
+                                                   |τp (x) − τp0 (xs )| = |τp (x) − τp (xs ) + ∆τp (xs )|
+                                                                      ≤ |τp (x) − τp (xs )| + |∆τp (xs )|
+                                                                      ≤ 2kx − xs k/vs + ∆τmax
+                                                                      ≤ 2r/vs + ∆τmax .
+
+                              Since TR (α) ≥ 2r/vs + ∆τmax , according Equation (22), it derives that
+
+                                                         R p (τp (x)) = R0 (τp (x) − τp0 (xs )) ≥ α
+
+                         holds for all c p . According to Equation (15), then for every x ∈ B N (xs , r ), the inequality
+
+                                                                       FE (x, xs ) ≥ α
+
+                         holds. According to Equation (19), B N (xs , r ) ⊆ M(α, xs ) holds.
+
+                         Appendix A.4
+                         Proposition A4. If for all two different pairs of sensors ci = {il , im } , c j = { jl , jm } in the WASNs
+                         satisfy that ∀τic ∈ [−kzil − zim k, kzil − zim k]/vs and ∀τjc ∈ [−kz jl − z jm k, kz jl − z jm k]/vs ,
+                                                                           
+                         Λi τic , 0 * Λ j τjc , 0 and Λi τic , 0 + Λ j τjc , 0 , then
+                                                               
+
+
+                                                                                      C2N am + (C2M − C2N ) as
+                                                      max          { FE (x, xs )} ≤
+                                              {kxk=+∞,kxs k<+∞}                                 C2M
+
+                         holds.
+Sensors 2021, 21, 1591                                                                                                                   19 of 20
+
+
+
+
+                                                                               x such that kxk = ∞, let K ∈ N be the total
+                                    Proof of Proposition A4. For a spatial point
+                                    number of sensor pairs c p such that x ∈ Λ p τp0 (xs ), TR ( as ) . According to Equation (15)
+                                    and Inequality (22), it follows that
+
+                                                                                         Kam + (C M − K ) as
+                                                                         FE (x, xs ) ≤                       .                             (A1)
+                                                                                                C2M
+
+                                         If K≥ C2N + 1, there exists a collection of N linear independent sensor pairs from those
+                                     C2N + 1 sensor pairs. Without the loss of generality,
+                                                                                              denote this collection as {c1 , ..., c N }.
+                                                           TN
+                                    Then for each xd ∈        p =1 Λ p   τp0 (xs ), TR ( as ) , there exists an equation set such that:
+
+                                                                                    τ1 (xd ) = τ1c ,
+                                                                                 
+                                                                                 
+                                                                                    τ2 (xd ) = τ2c ,
+                                                                                 
+                                                                                 
+                                                                                 
+                                                                                          ...
+                                                                                 
+                                                                                   τN (xd ) = τN c,
+
+                                                    h                                      i
+                                    where τN   c ∈ τ 0 ( x ) − T ( a ), τ 0 ( x ) + T ( a ) . According to the condition of the Proposi-
+                                                      p s       R s      p s         R s
+                                    tion A.4 and since the sensor pairs are all linear independent, these N equations are linear
+                                    independent. Then it holds that kxd k 6= ∞ which is in contradiction with kxk = ∞. Thus
+                                    K ≤ C2N . According to Inequality (A1), it is easily obtain that FE (x, xs ) ≤ (C2N am + (C2M −
+                                    C2N ) as )/C2M .
+
+
+References
+1.    Ajdler, T.; Kozintsev, I.; Lienhart, R.; Vetterli, M. Acoustic Source Localization in Distributed Sensor Networks. In Proceedings of
+      the Conference Record of the Thirty-Eighth Asilomar Conference on Signals, Systems and Computers, 2004, Pacific Grove, CA,
+      USA, 7–10 November 2004; Volume 2, pp. 1328–1332, doi:10.1109/ACSSC.2004.1399368.
+2.    Liu, Y.; Hu, Y.H.; Pan, Q. Robust Maximum Likelihood Acoustic Source Localization in Wireless Sensor Networks. In Proceedings
+      of the GLOBECOM 2009-2009 IEEE Global Telecommunications Conference, Honolulu, HI, USA, 30 November–4 December 2009,
+      pp. 1–6, doi:10.1109/GLOCOM.2009.5426166.
+3.    Saric, Z.; Kukolj, D.; Teslic, N. Acoustic Source Localization in Wireless Sensor Network. Circuits Syst. Signal Process. 2010,
+      29, 837–856, doi:10.1007/s00034-010-9187-3.
+4.    Kim, Y.; Ahn, J.; Cha, H. Locating acoustic events based on large-scale sensor networks. Sensors 2009, 9, 9925–9944.
+5.    Cobos, M.; Antonacci, F.; Alexandridis, A.; Mouchtaris, A.; Lee, B. A survey of sound source localization methods in wireless
+      acoustic sensor networks. Wirel. Commun. Mob. Comput. 2017, 2017, doi:10.1155/2017/3956282.
+6.    Sheng, X.; Hu, Y.H. Sequential acoustic energy based source localization using particle filter in a distributed sensor network. In
+      Proceedings of the 2004 IEEE International Conference on Acoustics, Speech and Signal Processing, Montreal, QC, Canada, 17-21
+      May 2004; Volume 3, pp. 972–975, doi:10.1109/ICASSP.2004.1326709.
+7.    Sheng, X.; Hu, Y.H. Maximum likelihood multiple-source localization using acoustic energy measurements with wireless sensor
+      networks. Signal Process. IEEE Trans. 2005, 53, 44–53, doi:10.1109/TSP.2004.838930.
+8.    Meng, W.; Xiao, W. Energy-based acoustic source localization methods: A survey. Sensors 2017, 17, 376.
+9.    Chang, S.; Li, Y.; He, Y.; Wu, Y. RSS-based target localization in underwater acoustic sensor networks via convex relaxation.
+      Sensors 2019, 19, 2323.
+10.   Berman, Z. A reliable maximum likelihood algorithm for bearing-only target motion analysis. In Proceedings of the 36th IEEE
+      Conference on Decision and Control, San Diego, CA, USA, 12 December 1997; Volume 5, pp. 5012–5017.
+11.   Doğançay, K. Bearings-only target localization using total least squares. Signal Process. 2005, 85, 1695–1710.
+12.   Navidi, W.; Murphy, W.; Hereman, W. Statistical Methods in Surveying by Trilateration. Comput. Stat. Data Anal. 1998,
+      27, 209–227, doi:10.1016/S0167-9473(97)00053-4.
+13.   Chan, Y.; Ho, K. A Simple and Efficient Estimator for Hyperbolic Location. Signal Process. IEEE Trans. 1994, 42, 1905–1915,
+      doi:10.1109/78.301830.
+14.   Gillette, M.; Silverman, H. A Linear Closed-Form Algorithm for Source Localization From Time-Differences of Arrival. Signal Pro-
+      cess. Lett. IEEE 2008, 15, 1– 4, doi:10.1109/LSP.2007.910324.
+15.   Bordoy, J.; Schott, D.J.; Xie, J.; Bannoura, A.; Klein, P.; Striet, L.; Hoeflinger, F.; Haering, I.; Reindl, L.; Schindelhauer, C. Acoustic
+      Indoor Localization Augmentation by Self-Calibration and Machine Learning. Sensors 2020, 20, 1177.
+16.   DiBiase, J.H.; Silverman, H.F.; Brandstein, M.S. Robust localization in reverberant rooms. In Microphone Arrays; Springer:
+      Berlin/Heidelberg, Germany, 2001; pp. 157–180.
+Sensors 2021, 21, 1591                                                                                                             20 of 20
+
+
+
+
+17.   Do, H.; Silverman, H.; Yu, Y. A Real-Time SRP-PHAT Source Location Implementation using Stochastic Region Contraction(SRC)
+      on a Large-Aperture Microphone Array. In Proceedings of the 2007 IEEE International Conference on Acoustics, Speech and
+      Signal Processing—ICASSP ’07, Honolulu, HI, USA , 15–20 April 2007; Volume 1, pp. 121–124 doi:10.1109/ICASSP.2007.366631.
+18.   Cobos, M.; Marti, A.; Lopez, J.J. A Modified SRP-PHAT Functional for Robust Real-Time Sound Source Localization With Scalable
+      Spatial Sampling. IEEE Signal Process. Lett. 2011, 18, 71–74, doi:10.1109/LSP.2010.2091502.
+19.   Marti, A.; Cobos, M.; Lopez, J.; Escolano, J. A steered response power iterative method for high-accuracy acoustic source
+      localization. J. Acoust. Soc. Am. 2013, 134, 2627–2630, doi:10.1121/1.4820885.
+20.   Traa, J.; Wingate, D.; Stein, N.; Smaragdis, P. Robust Source Localization and Enhancement With a Probabilistic Steered Response
+      Power Model. IEEE/ACM Trans. Audio, Speech, Lang. Process. 2015, 24, 1, doi:10.1109/TASLP.2015.2512499.
+21.   Cobos, M.; Garcia-Pineda, M.; Arevalillo-Herráez, M. Steered Response Power Localization of Acoustic Pass-Band Signals.
+      IEEE Signal Process. Lett. 2017, 24, 717–721, doi:10.1109/LSP.2017.2690306.
+22.   Ritu, and Dhull, S. Iterative Volumetric Reduction (IVR) Steered Response Power Method for Acoustic Source Localization. Int. J.
+      Sens. Wirel. Commun. Control 2020, 10, doi:10.2174/2210327910999200614001049.
+23.   Knapp, C.; Carter, G. The Generalized Correlation Method for Estimation of Time Delay. Acoust. Speech Signal Process. IEEE Trans.
+      1976, 24, 320–327, doi:10.1109/TASSP.1976.1162830.
+24.   Brutti, A.; Omologo, M.; Svaizer, P. Speaker localization based on oriented global coherence field. In Proceedings of the Ninth
+      International Conference on Spoken Language Processing, Pittsburgh, PA, USA, 17–21 September 2006.
+25.   Brutti, A.; Omologo, M.; Svaizer, P. Localization of multiple speakers based on a two step acoustic map analysis. In Proceedings
+      of the 2008 IEEE International Conference on Acoustics, Speech and Signal Processing, Las Vegas, NV, USA, 30 March–4 April
+      2008; pp. 4349–4352.
+26.   Salvati, D.; Drioli, C.; Foresti, G. Exploiting a geometrically sampled grid in the steered response power algorithm for localization
+      improvement. J. Acoust. Soc. Am. 2017, 141, 586–601, doi:10.1121/1.4974289.
+27.   Zotkin, D.N.; Duraiswami, R. Accelerated speech source localization via a hierarchical search of steered response power. IEEE
+      Trans. Speech Audio Process. 2004, 12, 499–508, doi:10.1109/TSA.2004.832990.
+28.   Khanal, S.; Silverman, H.F. Multi-stage rejection sampling (MSRS): A robust SRP-PHAT peak detection algorithm for localization
+      of cocktail-party talkers. In Proceedings of 2015 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics
+      (WASPAA), New Paltz, NY, USA, 18–21 October 2015; pp. 1–5, doi:10.1109/WASPAA.2015.7336887.
+29.   Nunes, L.O.; Martins, W.A.; Lima, M.V.; Biscainho, L.W.; Gonçalves, F.M.; Said, A.; Lee, B.; others. A steered-response power
+      algorithm employing hierarchical search for acoustic source localization using microphone arrays. IEEE Trans. Signal Process.
+      2014, 62, 5171–5183, doi:10.1109/TSP.2014.2336636.
+30.   Cobos, M.; Antonacci, F.; Comanducci, L.; Sarti, A. Frequency-Sliding Generalized Cross-Correlation: A Sub-Band Time Delay
+      Estimation Approach. IEEE/ACM Trans. Audio Speech Lang. Process. 2020, 28, 1270–1281, doi:10.1109/TASLP.2020.2983589.
+31.   Tian, Z.; Liu, W.; Ru, X. Multi-Target Localization and Tracking Using TDOA and AOA Measurements Based on Gibbs-GLMB
+      Filtering. Sensors 2019, 19, 5437.
+32.   Kaplan, L.; Le, Q.; Molnár, N. Maximum likelihood methods for bearings-only target localization. In Proceedings of the 2001
+      IEEE International Conference on Acoustics, Speech, and Signal Processing, Salt Lake City, UT, USA, 7–11 May 2001; Volume 5,
+      pp. 3001–3004, doi:10.1109/ICASSP.2001.940281.
+33.   Griffin, A.; Alexandridis, A.; Pavlidi, D.; Mastorakis, Y.; Mouchtaris, A. Localizing multiple audio sources in a wireless acoustic
+      sensor network. Signal Process. 2015, 107, 54–67.
+

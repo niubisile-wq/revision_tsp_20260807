@@ -1,0 +1,308 @@
+﻿Direction of arrival (DoA) estimation is a long-standing area of research extensively
+                                         studied in various disciplines and fruitfully applied in many fields of engineering, including in
+Academic Editor: Jose F. Monserrat
+                                         radar systems [1], sonar, navigation, geophysical and seismic sensing, next-generation wireless
+Received: 12 February 2025
+                                         communications and sensing [2,3], the internet of things (IoTs), vehicular technology [4], and
+Revised: 2 April 2025
+                                         unmanned aerial vehicles (UAVs) [5], to name a few. As a matter of fact, a significant
+Accepted: 4 April 2025
+Published: 8 April 2025
+                                         number of publications exist on the state-of-the-art (SoA) literature on DoA estimation. To
+                                         provide some insights on the number of publications on this topic, the keyword 鈥渄irection
+Citation: Hannan, M.A.; Crisafulli,
+O.; Giammello, G.; Sorbello, G. On the
+                                         of arrival estimation鈥?was anonymously searched for in Scopus (https://www.scopus.com/
+Error Metrics Used for Direction of      (accessed on 17 June 2024)) and IEEE Explore (https://ieeexplore.ieee.org/Xplore/home.jsp
+Arrival Estimation. Sensors 2025, 25,    (accessed on 17 June 2024)) at 14:00 (GMT+2). It is worth reporting that there are a total
+2358. https://doi.org/10.3390/           of 8845 and 4375 journals, 8153 and 10,633 conferences, 257 and 237 other publications (i.e.,
+s25082358
+                                         manuscripts outside of journals and conferences) that have been published in Scopus and
+Copyright: 漏 2025 by the authors.        IEEE Explore, respectively.
+Licensee MDPI, Basel, Switzerland.            Although it is a mature topic, it has become a research area of great interest
+This article is an open access article
+                                         at present due to the recent advancements in (i) signal processing [4] and machine
+distributed under the terms and
+                                         learning techniques [6鈥?]; (ii) electronics and sensing devices [9,10]; and (iii) wireless
+conditions of the Creative Commons
+Attribution (CC BY) license
+                                         technologies [2,3] and services [5,11]. The number of manuscripts published on 鈥渄irection
+(https://creativecommons.org/            of arrival estimation鈥?(Figure 1a) and 鈥?D direction of arrival estimation鈥?(Figure 1b) in
+licenses/by/4.0/).                       the last six years in IEEE Explore is shown in Figure 1. Evidently, an average of about
+
+
+Sensors 2025, 25, 2358                                                                                                https://doi.org/10.3390/s25082358
+Sensors 2025, 25, 2358                                                                                                              2 of 15
+
+
+
+                         400 journals per year have published articles on DoA estimation, while 25 of them have
+                         focused on 2D DoA cases.
+                              Therefore, more works on 2D DoA estimation are expected in near future, not only
+                         because the number of publications on 2D DoA estimation has increased each year since
+                         2021, but also because of the great demand coming from the recent advances in wireless
+                         and communication technologies, including 5G/6G [12].
+
+                                                            IEEE Explore: Keyword - Direction of Arrival Estimation
+                                                   900
+                                                                  Journals
+                                                   800         Conferences
+                          Number of Publications
+
+
+                                                                    Others
+                                                   700
+                                                   600
+                                                   500
+                                                   400
+                                                   300
+                                                   200
+                                                   100
+                                                        0
+                                                                  20
+
+
+                                                                           20
+
+
+                                                                                      20
+
+
+                                                                                                   20
+
+
+                                                                                                           20
+
+
+                                                                                                                   20
+                                                                      24
+
+
+                                                                              23
+
+
+                                                                                        22
+
+
+                                                                                                    21
+
+
+                                                                                                            20
+
+
+                                                                                                                    19
+                                                                              Year of Publications
+                                                                                      (a)
+
+
+                                                        IEEE Explore: Keyword - 2D Direction of Arrival Estimation
+                                                   60
+                                                               Journals
+                                                            Conferences
+                                                   50
+                         Number of Publications
+
+
+
+
+                                                                 Others
+
+                                                   40
+
+                                                   30
+
+                                                   20
+
+                                                   10
+
+                                                    0
+                                                               20
+
+
+                                                                       20
+
+
+                                                                                20
+
+
+                                                                                            20
+
+
+                                                                                                    20
+
+
+                                                                                                            20
+                                                                 24
+
+
+                                                                         23
+
+
+                                                                                  22
+
+
+                                                                                              21
+
+
+                                                                                                      20
+
+
+                                                                                                              19
+
+
+
+
+                                                                           Year of Publications
+                                                                                (b)
+
+                         Figure 1. The number of publications in the last five years in IEEE Explore containing the keywords
+                         (a) 鈥淒irection of Arrival Estimation鈥?and (b) 鈥?D Direction of Arrival Estimation鈥?
+
+                              Throughout the SoA literature on DoA estimation, it is very common to evaluate the
+                         performance of these estimations with the Cram茅r鈥揜ao Bound (CRB) and/or with an error
+                         metric. Although they are both related to the performance of the estimators, they serve
+                         different purposes in the context of statistical estimation and signal processing. The key
+                         differences between them are summarized below:
+                         鈥?                        The CRB serves as a theoretical benchmark for the variance of unbiased estimators,
+                                                   whereas error metrics are practical tools used to assess the accuracy of any estimator,
+                                                   regardless of whether it is biased or unbiased;
+                         鈥?                        The CRB focuses on the minimum achievable variance, offering insight into the
+                                                   optimal performance of an estimator. In contrast, error metrics concentrate on the
+Sensors 2025, 25, 2358                                                                                                               3 of 15
+
+
+
+                                                   actual performance of the estimator, providing a measure of how well it performs
+                                                   with real data.
+                                It is worth mentioning that the optimal achievable performance of different DoA
+                         estimators is well defined by means of the CRB in the literature. However, the actual
+                         performance of DoA estimators is evaluated using different error metrics, namely the mean
+                         absolute error (MAE) or mean square error (MSE) or root mean square error (RMSE).
+                                By checking the error metrics used for 2D DoA estimation in the analyzed literature
+                         (i.e., journals) from 2019 to 2024 (Figure 1b), the RMSE is the most widely used error metric
+                         (i.e., in 91 out of 139 papers), as shown in Figure 2. To provide more detail, we have
+                         highlighted the following facts:
+                         鈥?                        The definition of the error metric used was included in about 22.5% papers. Otherwise,
+                                                   only the names of the error metrics used have been mentioned (e.g., MSE in [13] and
+                                                   RMSE in [14鈥?6]).
+                         鈥?                        Rather than defining a joint error metric, the azimuth and elevation error metrics have
+                                                   been separately defined in about 26% papers, following a pattern akin to that of 1D
+                                                   DoA estimation (e.g., [17鈥?0]), thus resulting in a 鈥渃onditional definition鈥?
+                         鈥?                        The error metric that combines the azimuth and elevation error has been defined in
+                                                   about 28% papers (e.g., [8鈥?0,21鈥?7]) which is mathematically correct but incorrect in
+                                                   some real scenarios.
+                         鈥?                        Only two (i.e., 1.5%) papers reported an error metric that combined both the 胃 and 蠒
+                                                   angular directions by evaluating the angle between the actual direction of arrival u
+                                                   and the estimated one u虃. As a matter of fact, this error metric is meaningful from both
+                                                   a mathematical and physical point of view.
+                         鈥?                        In the roughly 22% papers remaining, the error metrics classified as 鈥淥THERS鈥?in
+                                                   Figure 2 were introduced. This category encompasses various definitions, including
+                                                   the cumulative distributed function (CDF) of the localization error [11] and other
+                                                   less-known/less widespread definitions (e.g., [28]), which are very problem-specific
+                                                   and can not be easily used as a figure of merit for performance comparisons.
+
+                                                    30
+                                                          MAE
+                                                          MSE
+                                                    25   RMSE
+                          Number of Publications
+
+
+
+
+                                                       OTHERS
+                                                           AE
+                                                    20
+
+                                                    15
+
+                                                    10
+
+                                                     5
+
+                                                     0
+                                                                20
+
+
+                                                                        20
+
+
+                                                                                 20
+
+
+                                                                                         20
+
+
+                                                                                                  20
+
+
+                                                                                                          20
+                                                                   2
+
+
+                                                                           2
+
+
+                                                                                    2
+
+
+                                                                                            2
+
+
+                                                                                                     2
+
+
+                                                                                                             1
+                                                                   4
+
+
+                                                                           3
+
+
+                                                                                    2
+
+
+                                                                                            1
+
+
+                                                                                                     0
+
+
+                                                                                                             9
+
+
+
+
+                                                                           Year of Publications
+                         Figure 2. Error metrics used to assess 2D DoA estimation in last six years.
+
+                              As can be inferred, there is no unique or largely adopted error metric for 2D DoA
+                         estimation, hence it seems useful to base a study on the identification of the most effective
+                         one. To this end, this article aims to analyze in depth popularly used error metrics to
+Sensors 2025, 25, 2358                                                                                             4 of 15
+
+
+
+                         recommend a meaningful and versatile error metric for 2D DoA estimation. In summary,
+                         the key contributions of this paper are as follows:
+                         鈥?   A comprehensive literature review on error metrics used for 1D and 2D DoA estimation.
+                         鈥?   A statistical analysis of the research trends in DoA estimation over the past six years,
+                              highlighting its growing significance.
+                         鈥?   A statistical review of error metric choices in recent studies, revealing the lack of
+                              consensus among researchers.
+                         鈥?   A mathematical derivation of commonly used error metrics, progressing from simple
+                              error estimation to DoA estimation, considering the number of signals, Monte Carlo
+                              simulations (trials), and both 1D and 2D cases.
+                         鈥?   A numerical analysis of various error metrics applied to test cases, demonstrating
+                              inconsistencies between the estimated and observable errors.
+                         鈥?   The proposal of a new error metric for 2D DoA estimation that accounts for the problem鈥檚
+                              inherent 3D nature, ensuring consistency between the estimated and physical errors.
+                         鈥?   A validation of the proposed error metric using both numerical and experimental data,
+                              and a comparison of the new metric with existing metrics.
+                         鈥?   A discussion on current and potential use cases, emphasizing the importance of
+                              properly defining error metrics in DoA estimation.
+                              The rest of the paper is organized as follows: In Section 2, the most commonly-used
+                         error metrics for 1D DoA are listed and defined. In Section 3, an in-depth analysis of each
+                         metric used for 2D DoA estimation is provided. In Section 4, the sensitivity of the error
+                         metrics used for 2D DoA estimation is analyzed using experimental data. Section 5 includes
+                         some use cases of the error metrics. Finally, some conclusions are drawn in Section 6.

@@ -1,0 +1,2060 @@
+             sensors
+Article
+Research on a Sound Source Localization Method for UAV
+Detection Based on Improved Empirical Mode Decomposition
+Tao Chen          , Jiyan Yu * and Zhengpeng Yang
+
+
+                                         School of Mechanical Engineering, Nanjing University of Science and Technology, Nanjing 210094, China;
+                                         aolunsiqiu352229@163.com (T.C.); yzp_njust@njust.edu.cn (Z.Y.)
+                                         * Correspondence: yujiyan@139.com
+
+
+                                         Abstract: To address the challenge of accurately locating unmanned aerial vehicles (UAVs) in
+                                         situations where radar tracking is not feasible and visual observation is difficult, this paper proposes
+                                         an innovative acoustic source localization method based on improved Empirical Mode Decomposition
+                                         (EMD) within an adaptive frequency window. In this study, the collected flight signals of UAVs
+                                         undergo smoothing filtering. Additionally, Robust Empirical Mode Decomposition (REMD) is applied
+                                         to decompose the signals into Intrinsic Mode Function (IMF) components for spectrum analysis. We
+                                         introduce a sliding frequency window with adjustable bandwidth, which is automatically determined
+                                         using a Grey Wolf Optimizer (GWO) with a sliding index. This window is used to lock and extract
+                                         specific frequencies from the IMFs. Based on predefined criteria, the extracted IMF components are
+                                         reconstructed, and trigger signal times are analyzed and recorded from these reconstructed IMFs. The
+                                         time differences between sensor receptions are then calculated. Furthermore, this study introduces
+                                         the Chan–Taylor localization algorithm based on weighted least squares. This advanced algorithm
+                                         takes sensor time delay parameters as input and solves a set of nonlinear equations to determine
+                                         the target’s location. Simulations and real-world signal tests are used to validate the robustness and
+                                         performance of the proposed method. The results indicate that the localization error remains below
+                                         5% within a 15 m × 15 m measurement area. This provides an efficient and real-time method for
+                                         detecting the location of small UAVs.
+
+                                         Keywords: sound source localization; EMD dynamic modal decomposition method; signal processing;
+Citation: Chen, T.; Yu, J.; Yang, Z.
+                                         feature extraction; Chan–Taylor algorithm
+Research on a Sound Source
+Localization Method for UAV
+Detection Based on Improved
+Empirical Mode Decomposition.
+Sensors 2024, 24, 2701. https://
+                                         1. Introduction
+doi.org/10.3390/s24092701                     In military, civilian, and anti-terrorism sectors, precise detection of micro-UAV lo-
+                                         cations is crucial, yet traditional detection methods are costly and complex to operate.
+Academic Editor: Jingjing Wang
+                                         Passive acoustic detection systems, especially those employing the Time Difference of
+Received: 22 March 2024                  Arrival (TDOA) algorithm, offer a low-cost and efficient solution to this challenge [1].
+Revised: 14 April 2024                   However, there are three major obstacles in practical applications: accuracy issues in low
+Accepted: 20 April 2024                  signal-to-noise ratio (SNR) environments, difficulties in solving nonlinear equation systems,
+Published: 24 April 2024                 and limitations in long-range detection.
+                                              To address the low SNR problem, this paper introduces the Robust Empirical Mode
+                                         Decomposition (REMD) algorithm. It incorporates robustness criteria or regularization
+                                         terms, such as the Self-Adaptive Sifting Stopping Criterion (SSSC). By improving the
+Copyright: © 2024 by the authors.
+                                         endpoint effects of traditional EMD [2], REMD significantly enhances the stability and
+Licensee MDPI, Basel, Switzerland.
+                                         accuracy of signal processing, especially in complex and noise-mixed signal environments.
+This article is an open access article
+                                         The REMD method can adapt to various complex signal characteristics and effectively
+distributed under the terms and
+conditions of the Creative Commons
+                                         avoid noise interference and outlier influences, resulting in more accurate and reliable
+Attribution (CC BY) license (https://
+                                         reconstructed signals. This solves the defect of EMD, which performs well in processing
+creativecommons.org/licenses/by/         nonlinear and non-stationary signals but may be affected when facing complex signals or
+4.0/).                                   noise.
+
+
+
+
+Sensors 2024, 24, 2701. https://doi.org/10.3390/s24092701                                                   https://www.mdpi.com/journal/sensors
+Sensors 2024, 24, x FOR PEER REVIEW                                                                                                    2 of 27
+
+
+
+ Sensors 2024, 24, 2701                                                                                                                    2 of 25
+                                 nonlinear and non-stationary signals but may be aﬀected when facing complex signals or
+                                 noise.
+                                        To address the diﬃculty in solving nonlinear equation systems, we combine the ad-
+                                          To address the difficulty in solving nonlinear equation systems, we combine the
+                                 vantages of the Chan algorithm and the Taylor algorithm, proposing a novel Chan–Taylor
+                                   advantages of the Chan algorithm and the Taylor algorithm, proposing a novel Chan–
+                                 fusion algorithm [3]. This approach not only reduces the diﬃculty of localization but also
+                                   Taylor fusion algorithm [3]. This approach not only reduces the difficulty of localization
+                                 significantly improves localization accuracy, especially in noisy environments. To expand
+                                   but also significantly improves localization accuracy, especially in noisy environments.
+                                 the detection range and increase the significance of time delay diﬀerences, we adopt a
+                                   To expand the detection range and increase the significance of time delay differences, we
+                                 three-element discrete distributed array. By pre-measuring the specific coordinates of the
+                                   adopt a three-element discrete distributed array. By pre-measuring the specific coordinates
+                                 sensors and combining them with the time delay estimation values obtained through
+                                   of the sensors and combining them with the time delay estimation values obtained through
+                                 REMD processing, we can accurately determine the target location using the Chan–Taylor
+                                   REMD processing, we can accurately determine the target location using the Chan–Taylor
+                                 fusion
+                                   fusion algorithm.
+                                            algorithm.
+                                        The
+                                          Thestructure
+                                               structure       thispaper
+                                                        ofofthis     paperisisarranged
+                                                                                arranged asasfollows:
+                                                                                               follows: Firstly,
+                                                                                                          Firstly,we     introducethe
+                                                                                                                    weintroduce      thedivision
+                                                                                                                                          division
+                                    farfar
+                                 ofof    and  near  sound    fields  and   the sound   source    localization   model     of
+                                           and near sound fields and the sound source localization model of the three-elementthe three-element
+                                 discrete
+                                   discrete array.   Secondly,we
+                                              array.Secondly,      weelaborate
+                                                                       elaborateononthetheREMD
+                                                                                            REMDtime        delayanalysis
+                                                                                                     timedelay      analysismethod
+                                                                                                                               method  and
+                                                                                                                                         andthen
+                                                                                                                                              then
+                                 we   delve   into the  specific    mathematical      methods     of the  Chan–Taylor
+                                   we delve into the specific mathematical methods of the Chan–Taylor fusion algorithm.      fusion  algorithm.
+                                 Afterward,
+                                   Afterward,   wewepresent
+                                                      present  the
+                                                                 thesimulation
+                                                                      simulation  results
+                                                                                    resultsofofthe REMD
+                                                                                                 the REMD    and
+                                                                                                               andChan–Taylor
+                                                                                                                      Chan–Taylor   algorithms.
+                                                                                                                                      algorithms.
+                                 Finally,  we   summarize      the  full text. Through    this  structured
+                                   Finally, we summarize the full text. Through this structured arrangement,  arrangement,      we  aim     pro-to
+                                                                                                                                       wetoaim
+                                 vide   readers   with a  comprehensive         and  in-depth    understanding       of
+                                   provide readers with a comprehensive and in-depth understanding of the applications   the  applications   and
+                                                                                                                                               and
+                                   advantages of passive acoustic detection systems in micro-UAV localization. Figure is
+                                 advantages     of passive    acoustic   detection   systems    in micro-UAV       localization.   Figure  1    aa
+                                                                                                                                             1 is
+                                 general   flowchart   of our    approach     to the methodology       explained
+                                   general flowchart of our approach to the methodology explained in this paper.     in this  paper.
+
+
+
+
+                                   Figure 1. Positioning flowchart.
+                                 Figure 1. Positioning flowchart.
+                                   2. Sound Source Localization Model
+                                   Sound
+                                 2.2.1.             Localization
+                                            Source of
+                                        Delineation               Model
+                                                      Near-Field and Far-Field Models
+                                 2.1. Delineation  of Near-Field
+                                         Assume that                     spacing,Models
+                                                                   and Far-Field
+                                                         d is the array            λm is the minimum wavelength, L is the distance
+                                   fromAssume that d is the array spacing, 
+                                         the  sound   source   to the microphone,
+                                                                                      m
+                                                                                             = nd
+                                                                                     andisDthe     is the size
+                                                                                                minimum                      L isarray.
+                                                                                                               of the receiver
+                                                                                                             wavelength,                The
+                                                                                                                                  the dis-
+                                   waveform of the sound source arriving at the microphone array at this point is considered
+                                 tance from the sound source to the microphone, and D  nd is the size of the receiver
+                                   to be a spherical waveform, which is consistent with the near-field model, and vice versa,
+                                 array. The waveform of the sound source arriving at the microphone array             2D2
+                                                                                                                          at this point is
+                                   for a plane  wave,  which    is consistent  with the far-field model,  when
+                                 considered to be a spherical waveform, which is consistent with the near-field  L <   λ m
+                                                                                                                           . The  near-field
+                                                                                                                              model,  and
+                                   model is suitable for close sound sources, but considering the amplitude difference and
+                                                                                                                                    2 D2 .
+                                 vice  versa,
+                                   phase      for a plane
+                                           difference                waves,isitconsistent
+                                                            wave, which
+                                                        in sound                can morewith     the far-field
+                                                                                           accurately          model,
+                                                                                                                   the when
+                                                                                                        describe                 L
+                                                                                                                        characteristics   of
+                                   sound wave propagation, thus improving the positioning accuracy, while the far-field              m
+                                 The  near-field
+                                   model          model is[4,5].
+                                           is the opposite     suitable          thesound
+                                                                         for close
+                                                                     Therefore,             sources,
+                                                                                     near-field  modelbutisconsidering
+                                                                                                            chosen in thisthepaper,
+                                                                                                                              amplitude
+                                                                                                                                    and its
+                                   applicable area is improved by increasing the array aperture.
+                         far-field model is the opposite [4,5]. Therefore, the near-field model is chosen in this paper,
+                         and its applicable area is improved by increasing the array aperture.
+                               The near-field model requires three or more microphones for localization, using a
+                         three-microphone uniform linear microphone array as an example shown in the Figure 2.
+Sensors 2024, 24, 2701
+                         The first microphone m1 is chosen as the reference microphone, and  12 and 13 de-
+                                                                                                                              3 of 25
+
+
+                         note the time delay between the acoustic signal arriving at the first microphone m1 and
+                                 The near-field model requires three or more microphones for localization, using a
+                         the second microphone m 2 and the third microphone m 3 , respectively. Then, the time
+                           three-microphone uniform linear microphone array as an example shown in the Figure 2.
+                                   12microphone
+                           The first
+                         delay          and  13 can
+                                                   m1 isbechosen  as the
+                                                            expressed   as:reference microphone, and τ12 and τ13 denote the
+                           time delay between the acoustic signal arriving at the first microphone m1 and the second
+                                                                                    r1
+                           microphone m2 and the third microphone m3r,2 respectively.             Then, the time delay τ12 and
+                                                                         12                                                (1)
+                           τ13 can be expressed as:                               c
+                                                                               r2 − r1
+                                                                       τ12 =                                                  (1)
+                                                                                r c r
+                                                                          13  3 1                                          (2)
+                                                                               r3 −c r1
+                                                                       τ13 =                                                  (2)
+                                                                                  c
+                                Note: ri (i 1,2,3) is the distance from the point source to the i microphone, and c
+                                 Note: ri (i = 1, 2, 3) is the distance from the point source to the i microphone, and
+                         isc the velocity
+                             is the         of the
+                                     velocity      propagation
+                                               of the            of the
+                                                       propagation       acoustic
+                                                                      of the          signal
+                                                                               acoustic      in air
+                                                                                          signal in(generally takentaken
+                                                                                                                     as anasap-
+                                                                                                    air (generally            an
+                         proximation     of  340 m/s).
+                           approximation of 340 m/s).
+
+
+
+
+                                               modelingofofuniform
+                                     Near-fieldmodeling
+                          Figure2.2.Near-field
+                         Figure                                     linearrays.
+                                                            uniformline  arrays.
+
+                          2.2. Discrete Distributed Microphone Arrays
+                         2.2. Discrete Distributed Microphone Arrays
+                                 The acoustic signals received by microphone arrays based on the near-field model are
+                                The acoustic
+                          spherical             signals
+                                       waves with            received
+                                                        a high          by microphone
+                                                                 correlation              arraysBy
+                                                                                among signals.    based  on thethe
+                                                                                                    increasing    near-field
+                                                                                                                     aperturemodel
+                                                                                                                               of the
+                         are   spherical   waves    with    a high  correlation    among   signals. By increasing   the aperture
+                          array, the reception range of a spherical wave can be enlarged, i.e., the practical application         of
+                         the  array,  the  reception     range   of a  spherical  wave  can  be enlarged, i.e., the practical
+                          area of the microphone array can be increased. Therefore, a discrete distributed microphone         appli-
+                         cation
+                          array isarea   of theas
+                                     selected,   microphone        array 3.
+                                                     shown in Figure        can be increased. Therefore, a discrete distributed
+                         microphone       array  is  selected,   as
+                                 In the coordinate system Oxy, the  shown        Figure 3.of the N microphones are m1 ( X1 , Y1 ),
+                                                                              in position
+                          m2 ( X2 , Y2 ), m3 ( X3 , Y3 )· · ·mn ( Xn , Yn ). The array of N microphones can be flexibly arranged.
+                          T ( X, Y ) is the true position of the point source, the distance from T to the origin of the
+                          Oxy coordinate system is the drop-off distance R, the distance to each microphone mi is
+                          ri (i = 1, 2, 3), and the time at which the signal arrives at the reference microphone m1 is t.
+                          According to the geometrical relationship, the following can be obtained [6]:
+                                                  2
+                                                  X + Y 2 = R2
+                                                   ( X − X1 )2 + (Y − Y1 )2 = r1 2 = (t ∗ c)2
+                                                 
+                                                 
+                                                 
+                                                 
+                                                 
+                                                   ( X − X2 )2 + (Y − Y2 )2 = r2 2 = ( R + τ12 ∗ c)2
+                                                 
+                                                 
+                                                                                                                                 (3)
+                                                 
+                                                 
+                                                  ( X − X3 )2 + (Y − Y3 )2 = r3 2 = ( R + τ13 ∗ c)2
+                                                 
+                                                 
+                                                  ···
+                                                   ( X − Xn )2 + (Y − Yn )2 = rn 2 = ( R + τ1n ∗ c)2
+                                                 
+                                                 
+
+                               From Formula (3), we can obtain the hyperbolic intersection equations for the discrete
+                          distributed microphone array. By solving this system of hyperbolic equations, we can
+Sensors 2024, 24, 2701                                                                                                                                                  4 of 25
+
+
+
+                                    obtain the location information of the target. This system of equations is nonlinear because
+                                    it contains square roots and squared terms. To solve this system of equations, we usually
+                                    need to use nonlinear optimization algorithms, such as Newton’s method, the gradient
+                                    descent method, or the least squares method. Specifically, we can define an objective
+                                    function, which is the sum of the squared differences between the left and right sides of all
+                                    equations, as shown in Formula (4) [7].
+                                                  q                                         q
+                                         N
+                     F ( Xs , Ys ) = ∑   n =2
+                                              (                  2
+                                                      ( Xs − Xn ) + (Ys − Yn ) −      2
+                                                                                                ( Xs − X1 )2 + (Ys − Y1 )2 − c ∗ τ1n )2                                     (4)
+
+Sensors 2024, 24, x FOR PEER REVIEW      Our goal is to find the value of ( Xs , Ys ) that minimizes F ( Xs , Ys ). Additionally,
+                                                                                                                             4 of the
+                                                                                                                                   27
+                                    selection of the reference microphone is not fixed and can be randomly chosen as the ith
+                                    microphone, which can then be combined with the other N − 1 microphones.
+
+
+
+
+                                    Figure 3. Discrete distributed microphone array model.
+                                   Figure 3. Discrete distributed microphone array model.
+                                     3. Time Delay Analysis of Sound Source Signals
+                                     3.1. In
+                                           Frequency     Windowsystem
+                                               the coordinate            Robust Empirical
+                                                                                       Oxy , the Mode positionDecomposition           Method
+                                                                                                                    of the N microphones               are m1  X 1 , Y1  , m2
+                                   3.1.1.    , m3  X 3 , Y 3     mn  X n , Y n  . The array of N microphones can be flexibly arranged.
+                                     X 2 ,Y2 Empirical      Mode Decomposition (EMD)
+                                            The   Empirical         Mode Decomposition method (EMD) is a method of signal decomposi-
+                                   T  X , Y  is the true position of the point source, the distance from T to the origin of the
+                                     tion based on the time scale characteristics of the data itself without any predefined basis
+                                   Oxy      coordinate
+                                     functions.             system is itthe
+                                                    Theoretically,                can     achievedistance
+                                                                                       drop-oﬀ                      R , the distance
+                                                                                                       time resolution          and frequency   to eachresolution
+                                                                                                                                                         microphone     in anymi
+                                                     ) , and the time at which the signal arrives at the reference microphone m1
+                                        ri (i  1,2,3providing
+                                   isdimension,                          a new method for analyzing and guiding smooth and nonlinear sig-
+                                     nals [8]. Based on its own characteristics, EMD makes the method theoretically applicable
+                                   is t . According to the geometrical relationship, the following can be obtained [6]:
+                                     to the decomposition of any type of signal, and it has very obvious advantages and high
+                                     signal-to-noise ratios in dealing           X 2 with
+                                                                                          Y2  R     2
+                                                                                                    non-smooth         and nonlinear data [9].
+                                            The traditional EMD decomposition                           steps     can2 be categorized            as follows:
+                                                                                ( X  X 1 )  (Y  Y1 )  r1  (t  c )
+                                                                                                2              2                  2
+
+                                     (1) Find all extreme points                 of the original           signal.
+                                                                                ( X  X 2 )  (Y  Y2 )  r2  ( R   12  c )
+                                                                                                 2              2      2                     2
+                                     (2) Fit the upper and lower                     envelopes        e max ( n ) and     e min ( n  ) by     using cubic spline curves.    (3)
+                                                                                 ( X     X   ) 2
+                                                                                                    (Y  Y   ) 2
+                                                                                                                   r
+                                                                                                                       2
+                                                                                                                         
+                                     (3) Find the mean of the upper and lower envelopes and draw the mean envelope mi (n).
+                                                                                             3              3        3     ( R    13  c ) 2
+
+                                                                                  
+                                                                                
+                                                                                ( X  X m                emax  2 ( n )2 + emin ( n )
+                                                                                                                                 1n  c ) 2
+                                                                                                   n)(Y= Yn )  rn  ( R
+                                                                                             n )i (
+                                                                                                 2
+                                                                                                                                                                             (5)
+                                                                                                                         2
+                                           From Formula (3), we can obtain the hyperbolic intersection equations for the discrete
+                                     (4) Obtain the middle signal h (n) as the original signal minus the mean envelope.
+                                   distributed microphone array. Byi solving this system of hyperbolic equations, we can ob-
+                                   tain the location information of the target. This system of equations is nonlinear because
+                                   it contains square roots and squared                            n) = xTo
+                                                                                             hi (terms.            − mithis
+                                                                                                           i ( n )solve    (n) system of equations, we usually                (6)
+                                   need to      use nonlinear
+                                            During     the generation    optimization            algorithms,
+                                                                                   of intermediate                  such aasconditional
+                                                                                                              signals,          Newton’s method,   judgementtheon gradient
+                                                                                                                                                                      hi (n) is
+                                   descent      method,
+                                     required as follows:   or    the    least    squares       method.       Specifically,      we     can    define  an objective      func-
+                                   tion, which is the sum of the squared diﬀerences between the left and right sides of all
+                                   equations, as shown in Formula (4) [7].
+
+                         F ( X s , Ys )  n2 ( ( X s  X n )2  (Ys  Yn )2  ( X s  X1 )2  (Ys  Y1 )2  c 1n )2
+                                              N
+                                                                                                                                                                          (4)
+Sensors 2024, 24, 2701                                                                                                5 of 25
+
+
+
+                         1.   In the interval, the number of extreme points and the number of points past zero must
+                              be equal or differ by at most one.
+                         2.   At any time, the average value of the upper envelope formed by the local maxima
+                              and the lower envelope formed by the local minima is zero.
+                              When the above conditions are met, an IMF component can be generated, and the
+                         algorithm updates the original signal and repeats the process.
+
+                                                            c1 (n) = I MF1 (n) = hi (n)                                  (7)
+
+                                                               r1 ( n ) = x ( n ) − c1 ( n )                             (8)
+                              Note: c1 (n) is the first-order IMF component and r1 (n) denotes the updated signal.
+
+                         3.1.2. Robust Empirical Mode Decomposition with Adaptive Frequency Windows
+                              This paper proposes the use of adaptive frequency windows for locking and extrac-
+                         tion in the signal spectrum to solve the problem of missing spectrum boundaries when
+                         segmenting the original signal. The schematic process is shown in Figure 4. The frequency
+                         window shown in the figure is [ f a , f b ], where f a , f b are the center frequencies of the front
+                         and back stopbands of the window. The shaded area is the segmented fragment transition
+                         region with a width of 2π [10]. After initially setting a sliding window width, the sliding
+                         window is used to traverse the decomposition frequencies in sequence. The bandwidth
+                         range of the frequency window is variable. While traversing, the frequency amplitude
+                         within the sliding window [ f a , f b ] is solved in parallel. When the calculated amplitude
+                         exceeds the set threshold, the sliding window locates the conforming frequency band and
+                         outputs the traversal result data.
+                              As the traditional EMD algorithm adopts cubic spline interpolation in the decomposi-
+                         tion, the algorithm has endpoint effects when decomposing the IMF. This leads to signal
+                         distortion, and there is a large error in the decomposition of the obtained IMF time axis.
+                         The principle of the algorithm leads to modal aliasing phenomenon in the decomposed
+                         IMF. When the signal-to-noise ratio of the original signal is low, the signal-to-noise ratio of
+                         the decomposed IMF is also low, and the effect becomes larger in further decomposition.
+                         Since the UAV flight sound is still mixed with noise in different frequency intervals during
+                         the process of being received by the sensors, it is necessary to improve the traditional EMD
+                         algorithm to adapt to the scenarios applied in this paper.
+                              Aiming at the phenomena existing in the traditional EMD, combined with the applica-
+                         tion requirements of sound source localization, this paper adopts the improved Empirical
+                         Mode Decomposition algorithm, i.e., Robust Empirical Mode Decomposition (REMD).The
+                         main idea of REMD is to reduce the influence of noise in the process of signal decomposition
+                         and to improve the stability and reliability of the decomposition through the introduction
+                         of some robustness criteria or regularization terms [11]. By adjusting the regularization pa-
+                         rameter or robustness criteria in the algorithm, the influence of noise can be reduced while
+                         retaining the signal characteristics. When the adaptive frequency window locks and splits
+                         the original signal, the high and low frequency signals in the split signal are decomposed
+                         by weights, and the decomposed IMF components are reconstructed, so as to obtain the
+                         reconstructed signal with a high signal-to-noise ratio. The specific implementation process
+                         is shown in Figure 5.
+                              An REMD decomposition of the segmented signal x (n) is performed, and the decom-
+                         position yields n IMF components.
+                                                                         N
+                                                           x ( n ) = ∑ i =1 c i ( n ) + r N ( n )                        (9)
+
+                             Note: ci (n) is the improved robust intrinsic modal function and r N (n) is the residual
+                         term.
+Sensors 2024, 24, x FOR PEER REVIEW                                                                                                      6 of 27
+   Sensors 2024, 24, 2701                                                                                                                     6 of 25
+
+
+
+
+                                    Figure 4. Adaptive frequency window.
+                                 Figure 4. Adaptive frequency window.
+                                      1.   Filter the components with higher signal-to-noise ratio according to the following
+                                           reconstruction
+                                      As the                  criterion:
+                                                traditional EMD      algorithm adopts cubic spline interpolation in the decompo-
+                                           (1)algorithm
+                                 sition, the              has endpoint
+                                                   Correlation              eﬀects when decomposing the IMF. This leads to signal
+                                                                   coefficient
+                                 distortion, and The       is a large error
+                                                    therecorrelation           in the is
+                                                                         coefficient     decomposition        of the obtained
+                                                                                            a statistical indicator              closetime
+                                                                                                                         of the IMF          axis.
+                                                                                                                                         connection
+                                 The principle ofamong        responseleads
+                                                      the algorithm              to modal
+                                                                           variables.         aliasing
+                                                                                          In this  paper, phenomenon        in the decomposed
+                                                                                                              Pearson’s correlation      coefficient,
+                                 IMF. When thewhich signal-to-noise
+                                                            is commonly ratioused
+                                                                               of theinoriginal    signal
+                                                                                          statistics,        is low,
+                                                                                                       is used   [12].the
+                                                                                                                       The signal-to-noise  ratio
+                                                                                                                             degree of correlation
+                                 of the decomposed       IMF    is also  low,  and   the    eﬀect  becomes      larger  in  further
+                                                   between X and Y is described by a value in the interval [−1, 1]; the larger      decomposi-
+                                 tion. Since the UAV      flightofsound
+                                                   the value               is still mixed
+                                                                    the coefficient,     the with
+                                                                                              higher    the in
+                                                                                                    noise       diﬀerent frequency
+                                                                                                             correlation,               intervals
+                                                                                                                             and vice versa.   After
+                                 during the process     of beingREMD
+                                                   performing        receivedecomposition,
+                                                                                 by the sensors,the   it isalgorithm     to improve thecalculates
+                                                                                                            necessaryautomatically         tradi-
+                                 tional EMD algorithm                    to the scenarios
+                                                             to adaptcoefficients
+                                                   the correlation                     betweenapplied
+                                                                                                   the IMFin this paper.
+                                                                                                               components      and the segmented
+                                                    the phenomena
+                                      Aiming at signals      as a wayexisting       in the traditional
+                                                                          to differentiate    the usefulEMD,        combined
+                                                                                                             components       andwith thethem.
+                                                                                                                                  retain   appli-Let
+                                                   two   samples      be  X  and    Y.   The   following      equation
+                                 cation requirements of sound source localization, this paper adopts the improved Empir-  represents   the  Pearson
+                                                   correlation coefficient
+                                 ical Mode Decomposition              algorithm,        ) of two
+                                                                                (ρx, yi.e.,       continuous
+                                                                                             Robust      Empirical     Mode( x,Decomposition
+                                                                                                                  variables      y), which is equal
+                                                   to the product of the covariance cov( X, Y ) between them divided by their
+   Sensors 2024, 24, 2701                                                                                                                   7 of 25
+
+
+
+                                                   respective standard deviations (σx , σy ). Variables close to 0 are considered
+                                                   uncorrelated and those close to 1 or −1 are said to be strongly correlated.
+
+                                                                    cov( X,Y )   E(( X −µ x )(Y −µy )
+                                                          ρ X,Y =              =                      = √ 2E(XY2)−E√    ( X ) E (Y )
+                                                                      σX σY             σX σY            E( X )− E ( X ) E(Y 2 )− E2 (Y )
+                                                                                      ∑ X∑ Y
+                                                                              N ∑ XY −√
+                                                          ρ X,Y = √
+                                                                      N ∑ X 2 −(∑ X )2 N ∑ Y 2 −(∑ Y )2                                       (10)
+                                                                             ∑ XY − ∑ N
+                                                                                        X∑ Y
+                                                          ρ X,Y =   r
+                                                                                     2               2
+                                                                      (∑ X 2 − (∑NX ) )(∑ Y2 − (∑NY ) )
+
+
+                                           (2)     Amplitude ratio
+                                                   The mathematical expression for the energy ratio coefficient is
+
+Sensors 2024, 24, x FOR PEER REVIEW
+                                                                                                     E I MF (i )                        7 of 27(11)
+                                                                                               ε=
+                                                                                                         Ex
+
+                                                   where Ex is the total energy of the IMF component; EIMF (i ) is the energy of
+                                 (REMD).The main        idea ofIMFs;
+                                                   different    REMD  and    ε isreduce
+                                                                          is to    the energy   ratio coefficient.
+                                                                                          the influence  of noise in the process of signal
+                                 decomposition
+                                     2.            and    to improve   the   stability   and  reliability
+                                           According to the proportional weighting method, take           of the
+                                                                                                              thedecomposition     throughcoef-
+                                                                                                                   maximum correlation
+                                 the introduction    of  some  robustness     criteria   or regularization   terms  [11]. By  adjusting
+                                           ficient as I MFmax (n) and the minimum correlation coefficient as I MFmin (n), subtract      the
+                                 regularization   parameter     or robustness      criteria in the algorithm,   the influence
+                                           the two components and compute the average value, add the value to the segmented    of noise can
+                                 be reduced        x (nretaining
+                                               while
+                                           signal                  the signalitcharacteristics.
+                                                        ), and reconstruct        to obtain a signalWhen
+                                                                                                       withthe  adaptive
+                                                                                                             high          frequency
+                                                                                                                   signal-to-noise    win-
+                                                                                                                                    ratio.
+                                 dow locks and splits the original signal, the high and low frequency signals in the split
+                                 signal are decomposed by weights,                         I MFmax (n) − I          (n)
+                                                                     x ′ (n) =and       + decomposed IMFmin
+                                                                                  x (n)the                        components    are recon-(12)
+                                 structed, so as to obtain the reconstructed signal with a 2high signal-to-noise ratio. The
+                                 specific implementation process is shown in Figure 5.
+                                     3.    Analyze the trigger time values in the reconstructed signal.
+
+
+
+
+                                    Figure
+                                 Figure     5. Schematic
+                                        5. Schematic     diagram
+                                                     diagram  of the the time
+                                                                  of time      delay
+                                                                           delay     estimation
+                                                                                 estimation     method
+                                                                                            method     based
+                                                                                                   based     on amplitude
+                                                                                                         on amplitude meanmean value
+                                                                                                                           value
+                                 comparison.
+                                    comparison.
+
+                                    3.1.3. Time Delay             Method
+                                                      Estimation of           Based on the       Comparison     of AmplitudeandMean  Values
+                                     An REMD     decomposition      the segmented            signal    x(n) is performed,       the de-
+                                    of Reconstructed Signals
+                                 composition yields n IMF components.
+                                          The time delay estimation method based on the comparison of amplitude mean values
+                                                                              i 1 c i ( nthe
+                                                                                  N
+                                    of reconstructed signals involves
+                                                                    x ( n )calculating      )  ramplitude
+                                                                                                 N (n)                               (9) of
+                                                                                                              α at each sampling point
+                                    a pure signal and then determining its average value α. By comparing the amplitude
+                                             𝑐 𝑛 is
+                                     Note:values
+                                    mean          ofthe
+                                                     theimproved  robustsignal
+                                                         reconstructed       intrinsic
+                                                                                    andmodal       function signal,
+                                                                                            the reference             n time
+                                                                                                              and 𝑟 the        residual
+                                                                                                                         is thedelay of the
+                                 term.
+                                 1.   Filter the components with higher signal-to-noise ratio according to the following
+                                      reconstruction criterion:
+                                      (1). Correlation coeﬃcient
+                                      The correlation coeﬃcient is a statistical indicator of the close connection among re-
+Sensors 2024, 24, 2701                                                                                            8 of 25
+
+
+
+                         signal can be inferred. If there is a shift in the amplitude mean of the reconstructed signal
+                         relative to the reference signal, this offset can serve as an estimate τij for the time delay.
+                         The effectiveness of this approach relies on the characteristics of the signal and the noise
+                         level. However, the use of improved REMD (Robust Empirical Mode Decomposition) can
+                         circumvent this issue.
+                              To simplify the calculation, Figure 5 illustrates that this study only focuses on the
+                         amplitude within the first peak of the reconstructed signal to calculate the mean amplitude
+                         value. One of the reconstructed REMD signals from a microphone is selected as the
+                         reference signal, and its mean amplitude is compared with that of other microphone signals.
+                         The offset of the same amplitude value is chosen as the time delay estimation. When
+                         the ratio of the mean amplitude value αi , αi−1 at time Ti to that at time Ti−1 reaches its
+                         maximum, we consider that τi,i−1 = Ti − Ti−1 .
+
+                         3.2. GWO-Based Adaptive Optimization
+                              The Grey Wolf Optimization (GWO) algorithm is inspired by grey wolf packs in nature,
+                         and the GWO algorithm simulates the hierarchy and hunting mechanism of grey wolf
+                         packs in nature [13]. The Grey Wolf Optimization algorithm does not require complex
+                         parameter tuning, and, at the same time, it has a strong global search ability, which can
+                         quickly find the optimal solution. This article seeks the optimal fitness function of the
+                         adaptive frequency window with the help of the advantages of this algorithm. GWO
+                         classifies the entire wolf population into Alpha, Beta, Delta, and Omega wolves according
+                         to the fitness curve, with wolves decreasing in rank in the following update process:
+                         (1)   Calculate the distance between an individual grey wolf and its prey and update the
+                               grey wolf’s position at all times:
+
+                                                          D (t) = C ∗ X p (t) − X (t)                               (13)
+                                                         X ( t + 1) = X p ( t ) − A ∗ D ( t )                       (14)
+                         where t is the number of moment iterations; D (t) is the distance between the individual
+                         grey wolf and the prey; X p is the position vector of the prey; X is the position vector of the
+                         individual grey wolf; and A, C is the coefficient vector, which is calculated as:
+
+                                                                 A = 2α ∗ r1 − α                                    (15)
+
+                                                                      C = 2r2                                       (16)
+                                                               α = 2(1 − t/tmax )                                   (17)
+                         where r1 , r2 is the random vector in the interval [0, 1], tmax is the maximum number of
+                         iterations, and a is the convergence factor.
+                              Grey wolves are able to identify the location of their prey and surround them [14].
+                         When a grey wolf identifies the location of a target, β and δ guide the pack to encircle
+                         the prey under the leadership of α. Constantly update their positions using their tracking
+                         mathematical model expressions as follows:
+
+                                                           Dα = |C1 ∗ Xα (t) − X (t)|                               (18)
+
+                                                           Dβ = C2 ∗ X β (t) − X (t)                                (19)
+                                                           Dδ = |C2 ∗ Xδ (t) − X (t)|                               (20)
+                                                             X1 = X α − A 1 ∗ ( D α )                               (21)
+                                                             X2 = X β − A 2 ∗ ( D β )                               (22)
+                                                             X3 = X δ − A 3 ∗ ( D δ )                               (23)
+  Sensors 2024, 24, 2701                                                                                                                       9 of 25
+
+
+
+                                                                                       X1 + X2 + X3
+                                                                             X ( t + 1) =                                                  (24)
+                                                                                              3
+                                    where Dα , Dβ and Dδ denote the distance between α, β and δ and other individuals, respec-
+                                    tively; Xα , X β and Xδ represent the current positions of α, β and δ, respectively; C1 , C2 and
+                                    C3 are random vectors; and X is the current position of the grey wolf. Equations (21)–(23)
+Sensors 2024, 24, x FOR PEER REVIEW                                                                                                  10 of 27
+                                    denote the step length and direction of individual w in the wolf pack towards e, f, and g,
+                                    respectively, and Equation (24) denotes the final position of W.
+                                         The coefficient vector A in Equation (15) represents a random value in the interval
+                                  while
+                                    [−α, the  range
+                                         α], and   during   the attack in
+                                                      of fluctuation       A isofalso
+                                                                       process     the reduced
+                                                                                       wolf pack, . When
+                                                                                                    the value   1a, isthe
+                                                                                                             A of           wolf pack
+                                                                                                                         gradually        ap-
+                                                                                                                                      reduced,
+                                    while the range of fluctuation in A is also reduced. When | A| < 1, the wolf pack approaches
+                                  proaches and captures the prey, i.e., the optimal solution is obtained, and when A  1 ,
+                                    and captures the prey, i.e., the optimal solution is obtained, and when | A| > 1, the grey
+                                  the grey
+                                    wolf              from thefrom
+                                            wolf separates
+                                         separates               preythe
+                                                                      andprey  and searches
+                                                                           searches  for a moreforsuitable
+                                                                                                   a more suitable     target
+                                                                                                            target [15].       [15].paper,
+                                                                                                                                      In this
+                                                                                                                           In this          the
+                                    noise the
+                                  paper,   rationoise
+                                                 in theratio in the frequency
+                                                         frequency              domain
+                                                                    domain is used           fitnessasfunction
+                                                                                          is used
+                                                                                      as the           the fitness  function
+                                                                                                               of the           of the
+                                                                                                                        frequency        fre-
+                                                                                                                                      window,
+                                  quency
+                                    and the window,     and the GWO
+                                              GWO algorithm       is usedalgorithm   is used
+                                                                           to adaptively      to adaptively
+                                                                                           determine           determine
+                                                                                                        the window            the window
+                                                                                                                         position.    Figure 6
+                                  position.  Figure   6 shows   the schematic   of the
+                                    shows the schematic of the GWO adaptive approach.  GWO     adaptive  approach.
+
+
+
+
+                                    Figure
+                                  Figure 6. 6. Schematic
+                                            Schematic    diagram
+                                                      diagram  of of
+                                                                  thethe GWO
+                                                                       GWO   adaptive
+                                                                           adaptive   algorithm.
+                                                                                    algorithm.
+                                    4. Improved Sound Source Localization Algorithms
+                                  4. Improved Sound Source Localization Algorithms
+                                    4.1. TDOA Algorithm
+                                          The Algorithm
+                                  4.1. TDOA   TDOA algorithm works by measuring the time differences between signals re-
+                                       The by
+                                    ceived    TDOA     algorithm
+                                                 different           works
+                                                             receivers     andbyuses
+                                                                                  measuring
+                                                                                       these time the differences
+                                                                                                       time diﬀerences      between
+                                                                                                                     to calculate    thesignals
+                                                                                                                                          positionre-of
+                                  ceived   by  diﬀerent    receivers    and   uses   these   time   diﬀerences    to   calculate
+                                    the transmitting source. Specifically, it is assumed that there are three or more receivers    the position    of
+                                  the transmitting
+                                    with                          Specifically,
+                                                       source.positions
+                                          known relative                          it isother
+                                                                            to each     assumed      that when
+                                                                                               and that    there the    three ortransmits
+                                                                                                                  are source       more receivers
+                                                                                                                                             a signal,
+                                  with
+                                    eachknown
+                                           receiverrelative
+                                                      recordspositions
+                                                                 the time to at
+                                                                             each   otherthe
+                                                                                which       and   that when
+                                                                                                signal          the source
+                                                                                                        is received.     Sincetransmits    a signal,
+                                                                                                                                the velocity    of sig-
+                                    nal receiver
+                                  each   propagationrecords   the timethis
+                                                          is known,      at which     the signal and
+                                                                              time difference       is received.
+                                                                                                         velocitySince     the velocity
+                                                                                                                    information           of signal
+                                                                                                                                     can be   used to
+                                    construct aissystem
+                                  propagation         known,ofthis    time diﬀerence
+                                                                  localization             and velocity
+                                                                                  hyperbolic      equations information
+                                                                                                               to calculate canthebeposition
+                                                                                                                                      used to con-
+                                                                                                                                                of the
+                                  struct     source.ofHowever,
+                                    signal system        localizationthishyperbolic
+                                                                           hyperbolicequations
+                                                                                          system oftoequations
+                                                                                                          calculate the
+                                                                                                                      tendsposition   of the signal
+                                                                                                                             to be nonlinear,      and
+                                  source.   However,
+                                    the obtained         this hyperbolic
+                                                     solution                 system oforequations
+                                                                is often imaginary,          there is notends            nonlinear,
+                                                                                                                 to bewhich
+                                                                                                            solution,           needsand    thesolved
+                                                                                                                                        to be    ob-
+                                    by transforming
+                                  tained                  the nonlinear
+                                           solution is often     imaginary, system    of quations
+                                                                                 or there               into a linear
+                                                                                            is no solution,     whichsystem
+                                                                                                                          needs toof equations.
+                                                                                                                                     be solved by  The
+                                    mainstream methods
+                                  transforming                 are thesystem
+                                                    the nonlinear        Fang algorithm,
+                                                                                 of equations      into aalgorithm,
+                                                                                               the Chan     linear systemand the   Taylor algorithm.
+                                                                                                                               of equations.    The
+                                                    paper, the
+                                          In thismethods
+                                  mainstream                  areChan      algorithm
+                                                                    the Fang             and the Taylor
+                                                                                algorithm,                    algorithm and
+                                                                                                     Chan algorithm,        are selected,
+                                                                                                                                 the Taylorand     five
+                                                                                                                                               algo-
+                                    different
+                                  rithm.        sizes  of Gaussian     white    noise  are  selected    for simulation.     Figure   7 represent    the
+                                    Chan    algorithm    measurement       noise  standard     deviation,    the Taylor   algorithm
+                                       In this paper, the Chan algorithm and the Taylor algorithm are selected, and five dif-          measurement
+                                            standard
+                                    noisesizes
+                                  ferent               deviation,
+                                                 of Gaussian         and the
+                                                                   white   noise   are and
+                                                                                Chan         Taylorfor
+                                                                                        selected      algorithm    measurement
+                                                                                                         simulation.                 noise standard
+                                                                                                                         Figure 7 represent      the
+                                    deviation,
+                                  Chan   algorithmrespectively.
+                                                       measurement noise standard deviation, the Taylor algorithm measure-
+                                  ment noise standard deviation, and the Chan and Taylor algorithm measurement noise
+                                  standard deviation, respectively.
+        2024, 24,
+Sensors 2024,
+Sensors           x FOR PEER REVIEW
+              24, 2701                                                                                                              11 of 27
+                                                                                                                                     10 of 25
+
+
+
+
+                                           Different algorithms used to measure standard deviation.
+                                 Figure 7. Diﬀerent
+
+                                       The simulation results in Figure 7 show that the RMSE (Root Mean Square Error) of
+                                 the Chan
+                                 the        algorithmand
+                                      Chan algorithm    andthe Taylor
+                                                             the Tayloralgorithm
+                                                                          algorithm   basically
+                                                                                  areare        the same
+                                                                                          basically       whenwhen
+                                                                                                    the same    the noise is small.
+                                                                                                                      the noise is
+                                 As  the As
+                                 small.  noise    the measurements
+                                            theofnoise                becomes bigger
+                                                        of the measurements      becomes            the Taylor
+                                                                                            bigger,and
+                                                                                        andbigger       bigger,algorithm’s
+                                                                                                                 the TaylorRMSE
+                                                                                                                             algo-
+                                 is obviously
+                                 rithm’s  RMSE better than thatbetter
+                                                 is obviously   of thethan
+                                                                       Chan   algorithm.
+                                                                            that of the Chan algorithm.
+                                      Improving the
+                                 4.2. Improving
+                                 4.2.                 Chan–Taylor Localization
+                                                  the Chan–Taylor                  Algorithm
+                                                                     Localization Algorithm
+                                       As the Chan algorithm can make full use of the information of the TDOA measure-
+                                       As the Chan algorithm can make full use of the information of the TDOA measure-
+                                 ment value of each base station, it can effectively reduce the negative impact of the large
+                                 ment value of each base station, it can eﬀectively reduce the negative impact of the large
+                                 measurement error of individual base stations on the positioning, and the Taylor algorithm
+                                 measurement error of individual base stations on the positioning, and the Taylor algo-
+                                 obtains higher positioning accuracy when the initial position selection accuracy is higher.
+                                 rithm obtains higher positioning accuracy when the initial position selection accuracy is
+                                 Therefore, in this paper, the Chan algorithm and the Taylor algorithm are fused to locate
+                                 higher. Therefore, in this paper, the Chan algorithm and the Taylor algorithm are fused to
+                                 the position of experimental micro-UAV, and five different sizes of Gaussian white noise
+                                 locate the position of experimental micro-UAV, and five diﬀerent sizes of Gaussian white
+                                 are selected for simulation.
+                                 noise are selected for simulation.
+                                       The principle of the Chan–Taylor joint positioning algorithm is to use the Chan algo-
+                                       The principle of the Chan–Taylor joint positioning algorithm is to use the Chan algo-
+                                 rithm to estimate the initial coordinates of the target ( x0 , y0 ). After the Chan algorithm,
+                                 Taylor iterative calculations are carried out to constantlyupdate
+                                 rithm to estimate the initial coordinates of the target x0 , y0  .After the Chan algorithm,
+                                                                                                           the position label obtained
+                                 by the iterative
+                                 Taylor   method thatcalculations  are carried
+                                                          more closely            out to
+                                                                          resembles     theconstantly  update
+                                                                                             true position  ( x, ythe
+                                                                                                                   ). position    label ob-
+                                                                                                                      In this paper,    the
+                                 tained  by the algorithm
+                                 Chan–Taylor      method that    more closely
+                                                             is selected         resembleswith
+                                                                          and combined            trueweighted
+                                                                                              the the               x, ysquares
+                                                                                                       position least     . In thismethod
+                                                                                                                                     paper,
+                                 for solving.
+                                 the           The detailed
+                                      Chan–Taylor             derivation
+                                                       algorithm           process
+                                                                   is selected  andis combined      with the B;
+                                                                                       shown in Appendix           here, weleast
+                                                                                                               weighted       simply  show
+                                                                                                                                    squares
+                                 the algorithm
+                                 method                   The steps.
+                                                  processing
+                                           for solving.        detailed derivation process is shown in Appendix B; here, we
+                                 simply
+                                 (1)   In show        algorithm
+                                                 thestep,
+                                          the first               processing
+                                                          apply WLS            steps.
+                                                                       estimation   to the nonlinear equations, to obtain a quadratic
+                                 (1) In the firstinstep,
+                                      equation      terms  of r1WLS estimation to the nonlinear equations, to obtain a quad-
+                                                         apply
+
+                                      ratic equation in terms of
+                                                                       r1.
+                                                                             a ∗ r1 2 + b ∗ r1 + c = 0                                   (25)
+                                                                           2
+                                                                                a r  br  c  0                        (25)
+                                      Then, solve the equation for the two1 roots 1available, omit the invalid solutions, and
+                                 substitute the valid solutions back into Equation (12) to obtain the estimated coordinates
+                                         Then, solve the equation for the two roots available, omit the invalid solutions, and
+                                 ( x0 , y0 ) of the location point T.
+                                 substitute the valid solutions back into Equation (12) to obtain the estimated coordinates
+                                 x0, y0 Use
+                                 (2)          of the
+                                                   the location
+                                                        estimated     coordinates
+                                                                  point     T.       ( x0 , y0 ) obtained by the Chan algorithm as the ini-
+                                          tial values of Taylor’s series expansion method. Performing a Taylor expansion of
+                                 (2) Use  f i ( x,the
+                                                   y, xestimated
+                                                       i , yi ) ( x0coordinates     x0, y0 into
+                                                                     , y0 ) and translate          matrix by
+                                                                                                obtained     the Chan algorithm as the initial
+                                                                                                          form:
+                                         values of Taylor’s series expansion method. Performing a Taylor expansion of
+                                          fi (x, y, xi , yi ) at x 0 , y 0  and translate
+                                                                                       ψ = hintoi − Gmatrix
+                                                                                                     iδ     form:                         (26)
+
+                                                                                     hi Gi                                          (26)
+ Sensors 2024, 24, x FOR PEER REVIEW                                                                                                      12 of 27
+Sensors 2024, 24, 2701                                                                                                                    11 of 25
+
+
+
+                                        Finally, solve the weighted least squares solution of the above equation to obtain the
+                                       Finally, solve the weighted least squares solution of the above equation to obtain the
+                                  final target coordinates:
+                                 final target coordinates:
+                                                                             x 
+                                                                                           Q1 Gi  −G1i QT hi−1
+                                                                       ε x     TGi −
+                                                                                        T 1 1 T 1
+                                                                                                                                  (27)
+                                                               δ=
+                                                                       εy     
+                                                                              = y  Gi  Q    Gi        Gi Q hi                   (27)
+
+                                  where T  x , y  is the final positioning coordinate of the target that is infinitely close to the
+                                 where T ( x, y) is the final positioning coordinate of the target that is infinitely close to the
+                                  true value after iterative calculation.
+                                 true value after iterative calculation.
+                                     Verificationand
+                                 5.5.Verification       Analysis
+                                                    andAnalysis
+                                        Inthis
+                                       In  thissection,  wetest
+                                                section,we         theperformance
+                                                              testthe  performanceand       robustnessof
+                                                                                      androbustness          theproposed
+                                                                                                          ofthe               localization
+                                                                                                                 proposedlocalization
+                                  algorithm.   In Section  5.1, we  compare   the EMD     with the   improved   algorithm
+                                 algorithm. In Section 5.1, we compare the EMD with the improved algorithm proposed in        proposed   in
+                                  thispaper
+                                 this  paperby     loadingsimulated
+                                               byloading                signalsunder
+                                                            simulatedsignals     underideal    conditions. We
+                                                                                         idealconditions.          drawconclusions
+                                                                                                              Wedraw      conclusionsby by
+                                  comparing     the  IMF  curves   of the two  algorithms.    Section   5.2  verifies  the
+                                 comparing the IMF curves of the two algorithms. Section 5.2 verifies the actual performanceactual  perfor-
+                                  mance
+                                 of        of the strategy
+                                     the strategy           and algorithm
+                                                     and algorithm    proposed    in this in
+                                                                              proposed       this paper
+                                                                                           paper    using using
+                                                                                                           signalssignals   collected
+                                                                                                                     collected         in a
+                                                                                                                                 in a real
+                                  real  environment,    thus   demonstrating    the  accuracy    and   feasibility  of
+                                 environment, thus demonstrating the accuracy and feasibility of the entire sound sourcethe  entire  sound
+                                  source localization
+                                 localization           algorithm
+                                                algorithm  proposed  proposed   in thisfor
+                                                                       in this paper     paper
+                                                                                           droneforlocalization
+                                                                                                     drone localization
+                                                                                                                 scenarios.scenarios.
+
+                                  5.1.Algorithm
+                                 5.1.           StabilityValidation
+                                      Algorithm Stability Validation
+                                        Basedon
+                                       Based       theanalysis
+                                                onthe   analysisof  ofthe
+                                                                       theflight
+                                                                            flightcharacteristics
+                                                                                     characteristicsof     drones,the
+                                                                                                        ofdrones,         signalgenerated
+                                                                                                                    thesignal     generatedby   by
+                                  the rotating
+                                 the             blades during
+                                       rotating blades    during drone
+                                                                    drone acceleration
+                                                                             acceleration can can be    regarded as
+                                                                                                    be regarded           short-termimpulse
+                                                                                                                   asaashort-term       impulse
+                                 signal.         signalisischaracterized
+                                           Thissignal
+                                  signal. This               characterized   byby     a peak
+                                                                                  a peak       value
+                                                                                           value       appearing
+                                                                                                  appearing    afterafter   a period
+                                                                                                                      a period          of which
+                                                                                                                                 of time,   time,
+                                 which   gradually
+                                  gradually          weakens
+                                               weakens           over time.
+                                                          over time.     Because Because      the complex
+                                                                                     of theofcomplex          surrounding
+                                                                                                         surrounding           environment
+                                                                                                                          environment           of
+                                                                                                                                           of the
+                                 the experiment,
+                                  experiment,    thethe   drone
+                                                      drone       flight
+                                                              flight      signal
+                                                                      signal    may maybe be interfered
+                                                                                          interfered   with  by by
+                                                                                                           with      certain
+                                                                                                                 certain       high-frequency
+                                                                                                                           high-frequency       vi-
+                                 vibration  signalsin
+                                  bration signals    inthe   airand
+                                                        theair        soil.As
+                                                                 andsoil.   Asaaresult,
+                                                                                    result,the  received signal may contain high-energy
+                                                                                            the received                           high-energy
+                                 high-frequency    vibration    signals  and    low-amplitude
+                                  high-frequency vibration signals and low-amplitude               random
+                                                                                                      random white  noise
+                                                                                                                white       signals.
+                                                                                                                         noise        Therefore,
+                                                                                                                                signals.  There-
+                                 we  created  a similar  environment      in  the  laboratory,   where   the hardware
+                                  fore, we created similar environment in the laboratory, where the hardware equipment    equipment     consists
+                                 of a DAQ122
+                                  consists       acquisition
+                                            of a DAQ122         card andcard
+                                                            acquisition            and a microphone
+                                                                            a discrete                    array composed
+                                                                                          discrete microphone                  of three of
+                                                                                                                                         MEMS
+                                                                                                                    array composed           three
+                                  MEMSmicrophones.
+                                 digital                   The signal
+                                           digital microphones.       Thecollected     by the host
+                                                                            signal collected      bycomputer
+                                                                                                      the host is  shown inisthe
+                                                                                                                 computer            figure.
+                                                                                                                                           in We
+                                                                                                                                  shown        the
+                                 compared     the EMD     algorithm    with    the  proposed     algorithm   using
+                                  figure. We compared the EMD algorithm with the proposed algorithm using this analogthis  analog   signal.   The
+                                  signal. Thewas
+                                 simulation        performed
+                                                simulation    was using  Matlab (Version:
+                                                                     performed                 R2022b,
+                                                                                     using Matlab         createdR2022b,
+                                                                                                      (Version:    by MathWorks
+                                                                                                                             created inbyNatick,
+                                                                                                                                           Math-
+                                 MA,   USA),   and  the  simulation     results   are  shown   in  Figures  8–11.
+                                  Works in Natick, MA, USA), and the simulation results are shown in Figures 8–11.
+
+
+
+
+                                             Sitelayout.
+                                  Figure8.8.Site
+                                 Figure           layout.
+ Sensors2024,
+ Sensors
+Sensors  2024,24,
+         2024, 24,    FOR PEER
+               24,2701
+                   xx FOR      REVIEW
+                          PEER REVIEW                                                                                       of 27
+                                                                                                                        13 of
+                                                                                                                        13      27
+                                                                                                                         12 of 25
+
+
+
+
+                                  Figure    Simulated acoustic
+                                         9. Simulated
+                                  Figure9.                      signal time
+                                                      acoustic signal       domaindiagram.
+                                                                        timedomain diagram.
+
+
+
+
+                                  Figure      IMF decomposition
+                                         10. IMF
+                                  Figure10.       decomposition of  theEMD
+                                                                of the EMDalgorithm  forsimulating
+                                                                           algorithmfor  simulatingacoustic
+                                                                                                    acousticsignals.
+                                                                                                             signals.
+
+                                       The IMF diagrams decomposed by the two algorithms are both listed in Appendix A.
+                                  By comparing the results in the appendix, it is concluded that the orthogonality between
+                                  each IMF obtained after REMD of the collected signals is higher than that of the IMF
+                                  decomposed by EMD, which makes the decomposed IMF more independent. At the same
+                                  time, after improving robustness, the IMF decomposed by REMD fluctuates significantly,
+                                  and the IMF decomposed at low frequencies has more convergent stability. There is no
+                                  signal aliasing in each IMF, which can more accurately capture the local characteristics
+                                  of the signal, thus greatly improving the performance of later signal reconstruction and
+                                  adaptive sliding window positioning.
+         2024,24,
+ Sensors2024,
+Sensors            x FOR PEER REVIEW
+               24,2701                                                                                                                           14 of 27
+                                                                                                                                                  13 of 25
+
+
+
+
+                                 Figure 11. IMF decomposition of the REMD algorithm for simulating acoustic signals.
+                                  Figure 11. IMF decomposition of the REMD algorithm for simulating acoustic signals.
+                                 5.2. Real Signal Simulation Experiment
+                                        The IMF diagrams decomposed by the two algorithms are both listed in Appendix
+                                       Within
+                                  A. By comparingthe testthe area, to eliminate
+                                                                results             the influence
+                                                                           in the appendix,        it isofconcluded
+                                                                                                           human manipulation            on the drone’s
+                                                                                                                         that the orthogonality         be-
+                                  tween each IMF obtained after REMD of the collected signals is higher than audio
+                                 flight  position,    a  system     verification     test   was   conducted       using    pre-recorded       that ofofthea
+                                 drone’s    accelerating      ascent   sound    signal     to simulate     drone
+                                  IMF decomposed by EMD, which makes the decomposed IMF more independent. At the    flight.  In   the  experiment,     the
+                                 actual   positions
+                                  same time,     afterof   the sensors
+                                                        improving          were preset
+                                                                        robustness,     theandIMF further   corrected
+                                                                                                    decomposed         byusing
+                                                                                                                           REMD    differential
+                                                                                                                                      fluctuatesGPS     for
+                                                                                                                                                   signifi-
+                                 positional    coordinates.       The   recorded      drone    flight   sound    signal
+                                  cantly, and the IMF decomposed at low frequencies has more convergent stability. There   was    then   amplified    and
+                                 played    at a designated
+                                  is no signal   aliasing in point.
+                                                                 each IMF,The microphone
+                                                                               which can more            in the testcapture
+                                                                                                 arrayaccurately       site collected    andcharacteris-
+                                                                                                                                 the local     processed
+                                 these   signals.    After    obtaining     the  time    delay    values,   the  TDOA
+                                  tics of the signal, thus greatly improving the performance of later signal reconstruction algorithm      was   utilized
+                                 for  positioning.    The     system    recorded
+                                  and adaptive sliding window positioning.           each    solution     result  and   compared        the positioning
+                                 outcomes with the preset real target points to evaluate positioning accuracy and system
+                                 robustness.     Figure
+                                  5.2. Real Signal         12 shows
+                                                     Simulation          the microphone placement at the test site.
+                                                                     Experiment
+                                       A total of 10 valid tests were conducted in the experiment. Figure 13 shows a schematic
+                                        Within the test area, to eliminate the influence of human manipulation on the drone’s
+                                 diagram of the target positions and sensor positions corresponding to the ten tests. The
+                                  flight         flighta sound
+                                          position,
+                                 same drone                         verification
+                                                          systemsignal      was used  testatwas    conducted
+                                                                                             all playback         using
+                                                                                                              points,      pre-recorded
+                                                                                                                         and                  audio was
+                                                                                                                              the signal decibel      of a
+                                  drone’s accelerating
+                                 unified.    Figure 14 shows   ascent
+                                                                    thesound     signal todrone
+                                                                           pre-collected       simulate     drone
+                                                                                                       flight  sound flight.  In the
+                                                                                                                         signals        experiment,
+                                                                                                                                     collected          the
+                                                                                                                                                 by three
+                                  actual  positions    of   the sensors     were  preset    and   further   corrected     using
+                                 microphone sensors in the first experiment. According to pre-experiment tests, the signals         diﬀerential   GPS   for
+                                  positional    coordinates.      The    recorded      drone    flight   sound    signal
+                                 collected by the sensors in the experiment were basically consistent with the pre-collectedwas    then   amplified   and
+                                  playedflight
+                                 drone     at a designated       point. Thethey
+                                                  signals. Therefore,                could bearray
+                                                                               microphone          usedinasthe   test site collected
+                                                                                                              experimental                and processed
+                                                                                                                                    simulation    signals.
+                                  these  signals.   After    obtaining     the time    delay   values,    the  TDOA
+                                 Meanwhile, there were slight environmental noises such as wind, people walking,         algorithm      was  utilizedandfor
+                                  positioning.
+                                 vehicles         Thearound
+                                            driving                recorded
+                                                         systemduring        theeach    solution Table
+                                                                                  experiment.       result1andis acompared
+                                                                                                                   record of the   thetrigger
+                                                                                                                                        positioning
+                                                                                                                                                timesout-
+                                                                                                                                                       for
+                                  comes    with   the  preset    real  target   points    to  evaluate     positioning     accuracy
+                                 the signals collected by the system analysis, and Table 2 is a record of the ten tests for the          and  system    ro-
+                                  bustness.    Figure    12  shows    the   microphone        placement     at  the  test  site.
+                                 real landing point ( x, y) and the system positioning estimate landing point ( x , y ), which             ∗   ∗
+
+                                 are used to calculate the positioning error δ.
+Sensors  2024,24,
+ Sensors2024,  24,2701
+                   x FOR PEER REVIEW                                                                                              15     27
+                                                                                                                                     of 25
+                                                                                                                                  14 of
+
+
+
+
+                             Figure 12. Map of sensor positions during the test.
+
+                                  A total of 10 valid tests were conducted in the experiment. Figure 13 shows a sche-
+                             matic diagram of the target positions and sensor positions corresponding to the ten tests.
+                             The same drone flight sound signal was used at all playback points, and the signal decibel
+                             was unified. Figure 14 shows the pre-collected drone flight sound signals collected by
+                             three microphone sensors in the first experiment. According to pre-experiment tests, the
+                             signals collected by the sensors in the experiment were basically consistent with the pre-
+                             collected drone flight signals. Therefore, they could be used as experimental simulation
+                             signals. Meanwhile, there were slight environmental noises such as wind, people walking,
+                             and vehicles driving around during the experiment. Table 1 is a record of the trigger times
+                             for the signals collected by the system analysis, and Table 2 is a record of the ten tests for
+                             the real landing point ( x , y ) and the system positioning estimate landing point ( x* , y* ) ,
+                             which are used to calculate the positioning error  .
+                                  Figure12.
+                                 Figure  12.Map ofsensor
+                                            Mapof         positionsduring
+                                                   sensorpositions         thetest.
+                                                                    duringthe  test.
+
+                                       A total of 10 valid tests were conducted in the experiment. Figure 13 shows a sche-
+                                  matic diagram of the target positions and sensor positions corresponding to the ten tests.
+                                  The same drone flight sound signal was used at all playback points, and the signal decibel
+                                  was unified. Figure 14 shows the pre-collected drone flight sound signals collected by
+                                  three microphone sensors in the first experiment. According to pre-experiment tests, the
+                                  signals collected by the sensors in the experiment were basically consistent with the pre-
+                                  collected drone flight signals. Therefore, they could be used as experimental simulation
+                                  signals. Meanwhile, there were slight environmental noises such as wind, people walking,
+                                  and vehicles driving around during the experiment. Table 1 is a record of the trigger times
+                                  for the signals collected by the system analysis, and Table 2 is a record of the ten tests for
+                                  the real landing point ( x , y ) and the system positioning estimate landing point ( x* , y* ) ,
+                                  which are used to calculate the positioning error  .
+
+
+
+
+                                 Figure
+                             Figure      13. Schematic
+                                    13. Schematic      diagram
+                                                  diagram        of corresponding
+                                                            of the  the corresponding target
+                                                                                  target     points
+                                                                                         points andand sensor
+                                                                                                    sensor    positions
+                                                                                                           positions     in test.
+                                                                                                                     in the the test.
+
+                                 Table 1. Time estimation results after REMD decomposition.
+
+                                                                                                        Mic2, Mic3, and Mic1 Time
+                                        Serial                Mic(i) Trigger Moment/s
+                                                                                                               Difference/s
+                                       Number
+                                                          1                2                3               α1               α2
+                                        1             1.7123           1.7217          1.7282         0.00941          0.01592
+                                        2             1.6272          1.63073         1.64121         0.00353          0.01401
+                                        3             1.7233          1.73083         1.73851         0.00753          0.01521
+                                        4             1.2341          1.24808         1.24808         0.01398          0.01398
+                                        5             1.1752          0.18972        1.181631         0.01452         0.006431
+                                        6             2.3812          2.39351         2.38131         0.01231          0.00011
+                                        7             1.4251          1.43207         1.41696         0.00697         −0.00814
+                                        8             2.3127           2.3128         2.29879          0.0001         −0.01391
+                                        9             1.4527          1.44636         1.33037        −0.00634         −0.01498
+                                  Figure 13. Schematic diagram of the corresponding target points and sensor positions in the test.
+                                        10            1.8162          1.80387         1.80387        −0.01233         −0.01233
+Sensors 2024, 24, 2701                                                                                                                             15 of 25
+
+
+
+                                   Table 2. Test drop monitoring results.
+
+                                        Serial                True Point of Impact                  The Estimated Position
+                                                                                                                                               δ/%
+                                       Number                 x/m                 y/m                 x* /m               y* /m
+                                           1                   3                   0                2.9935               0.0098                4.48
+                                           2                 2.598                1.5              2.61636              1.51643                2.41
+                                           3                  1.5                2.598             1.49853              2.61034                1.00
+                                           4                   0                   3                   0                3.02133                2.13
+                                           5                  −1.5               2.598             −1.48913             2.62274                1.61
+                                           6                 −2.598               1.5              −2.59035             1.49564                0.88
+                                           7                  −3                   0               −3.02718           0.00168632               2.72
+                                           8                 −2.598               −1.5             −2.59451            −1.49775                0.41
+Sensors 2024, 24, x FOR PEER REVIEW        9                  −1.5               −2.598            −1.46837            −2.75018                   16 of 27
+                                                                                                                                               9.77
+                                           10                  0                  −3              −0.0001569           −3.06854                4.85
+
+
+
+
+                         (a) Microphone 1 signal waveform                               (b) Microphone 2 signal waveform
+
+
+
+
+                                                      (c) Microphone 1 signal waveform
+                                   Figure 14.
+                                   Figure 14. Waveforms of the
+                                              Waveforms of     signals collected
+                                                           the signals           by the
+                                                                                     the three
+                                                                       collected by             array microphones.
+                                                                                          three array microphones.
+
+                                         As can
+                                         As   can be   seen in
+                                                    be seen       Figure 14,
+                                                              in Figure        because of
+                                                                           14, because         the limited
+                                                                                                    limited distance
+                                                                                           of the              distance of     the microphones,
+                                                                                                                           of the    microphones, the   the
+                                   time received by each
+                                   time                    each microphone
+                                                                 microphoneisisvery         close.For
+                                                                                     veryclose.       Forthethepositioning
+                                                                                                                 positioning   algorithm
+                                                                                                                                  algorithm   adopted
+                                                                                                                                                 adopted  in
+                                         paper,
+                                   thisthis
+                                   in       paper,    signals
+                                                  the the        processed
+                                                            signals           without
+                                                                      processed          any treatment
+                                                                                     without     any treatmentor usingor traditional      signal decom-
+                                                                                                                           using traditional       signal
+                                   position algorithms
+                                   decomposition              cannotcannot
+                                                       algorithms      guarantee      the positioning
+                                                                                guarantee                   accuracy
+                                                                                               the positioning          of the drone.
+                                                                                                                     accuracy     of the Next,
+                                                                                                                                           drone.we     de-
+                                                                                                                                                    Next,
+                                   compose
+                                   we           the signals
+                                        decompose              collected
+                                                       the signals         by theby
+                                                                      collected     three   microphones.
+                                                                                       the three    microphones.
+                                         As shown
+                                         As   shown in      Figure 15,
+                                                        in Figure        the amplitudes
+                                                                    15, the  amplitudes of    of the    IMFs decomposed
+                                                                                                               decomposed by
+                                                                                                  the IMFs                             the algorithm
+                                                                                                                                  by the    algorithm in  in
+                                   this paper
+                                   this  paper for    the three
+                                                 for the           microphones are
+                                                            three microphones        are the    same, indicating
+                                                                                                          indicating that
+                                                                                          the same,                           the filtering
+                                                                                                                       that the                 approach
+                                                                                                                                    filtering approach
+                                   adopted in
+                                   adopted         this paper
+                                               in this            completely separates
+                                                         paper completely       separates the the mixed
+                                                                                                    mixed noise
+                                                                                                              noise in    the acoustic
+                                                                                                                      in the                wave. It
+                                                                                                                                acoustic wave.      It can
+                                                                                                                                                       can
+                                   also be
+                                   also  be seen
+                                             seen that
+                                                    that the
+                                                          the filtering   used does
+                                                              filtering used    does notnot clip
+                                                                                             clip the
+                                                                                                   the useful    signal at
+                                                                                                         useful signal        the top
+                                                                                                                          at the   top or   bottom. The
+                                                                                                                                         or bottom.    The
+                                   signal spectrum
+                                   signal                  obtainedbyby
+                                            spectrumobtained            FFT  transformation
+                                                                           FFT   transformation    is shown     in Figure
+                                                                                                         is shown                    sliding
+                                                                                                                             16. A 16.
+                                                                                                                     in Figure                 frequency
+                                                                                                                                          A sliding    fre-
+                                   window      with variable
+                                   quency window                   bandwidth
+                                                          with variable           is usedisfor
+                                                                            bandwidth          usedcorresponding
+                                                                                                       for correspondingfrequency        matching
+                                                                                                                                 frequency            and
+                                                                                                                                                matching
+                                   extraction.   The reconstructed
+                                   and extraction.      The reconstructed signalsignal
+                                                                                  filtered   by thebyscreening
+                                                                                         filtered                   criteria
+                                                                                                          the screening        is shown
+                                                                                                                            criteria        in Figure
+                                                                                                                                       is shown          17.
+                                                                                                                                                   in Fig-
+                                   By   analyzing    the   data   and  using   the   algorithm      to  calculate   the   time
+                                   ure 17. By analyzing the data and using the algorithm to calculate the time diﬀerence be-      difference     between
+                                   tween diﬀerent sensor receptions, the trigger signal moments in the extracted IMF com-
+                                   ponents are determined and recorded.
+Sensors 2024, 24, 2701                                                                                             16 of 25
+
+
+
+Sensors 2024, 24, x FOR PEER REVIEWdifferent sensor receptions, the trigger signal moments in the extracted IMF 17 of 27
+                                                                                                                components
+                              are determined and recorded.
+
+
+
+
+                                             (a) Microphone 1 REMD breakdown
+
+
+
+
+                                            (b) Microphone 2 REMD breakdown
+
+                              Figure 15. Cont.
+        2024,24,
+Sensors 2024,
+Sensors            FOR PEER REVIEW
+              24,x2701                                                                                                  18 of 2717 of 25
+
+
+
+
+Sensors 2024, 24, x FOR PEER REVIEW             (c) Microphone 3 REMD breakdown                                                19 of 27
+
+                                Figure 15.15.
+                                  Figure   REMD  decomposition
+                                              REMD             of the
+                                                   decomposition   of signals collected
+                                                                      the signals       by the
+                                                                                   collected bythree
+                                                                                                the three microphones.
+                                                                                                     arrayarray microphones.
+
+                                     Following this process, the time delay results obtained from the remaining nine ex-
+                                periments are recorded in Table 1. Meanwhile, the estimated position coordinates are
+                                compared with the actual measured coordinates using the positioning algorithm pre-
+                                sented in this paper, and the calculated error values are recorded in Table 2.
+
+
+
+
+                                 Figure16.
+                                 Figure     Spectrogram.
+                                        16.Spectrogram.
+Sensors 2024, 24, 2701                                                                                                                  18 of 25
+                          Figure 16. Spectrogram.
+
+
+
+
+                                                                 (a)
+
+
+
+
+Sensors 2024, 24, x FOR PEER REVIEW                                                                                                   20 of 27
+
+
+                                                                 (b)
+
+
+
+
+                                                                           (c)
+
+                                     Figure17.
+                                    Figure      Reconstruction of
+                                            17. Reconstruction     the IMF
+                                                                of the IMFtrigger     signalmoment
+                                                                            triggersignal              chart:a,b,c
+                                                                                              momentchart:         denotethe
+                                                                                                            (a–c) denote        IMFdecomposition
+                                                                                                                            theIMF  decomposi-
+                                    tion process
+                                     process     of signal,
+                                             of the the signal, respectively,
+                                                            respectively, and and    c isfinal
+                                                                               c is the        IMF IMF
+                                                                                          the final     decomposition
+                                                                                                    decomposition       result
+                                                                                                                    result.
+
+                                          1. Time estimation
+                                    Table Following                   the REMD
+                                                             results after
+                                                      this process,             decomposition.
+                                                                           time delay results obtained from the remaining nine
+                                    experiments
+                                  Mic(i)            are recorded in Table 1. Meanwhile,
+                                         Trigger Moment/s                           Mic2, Mic3,    estimated
+                                                                                               theand          position
+                                                                                                       Mic1 Time           coordinates are
+                                                                                                                   Difference/s
+ Serial Number                      compared     with the actual   measured   coordinates   using  the positioning   algorithm    presented
+                            1                2                  3                        α1                                α2
+       1                 1.7123     in this  paper,
+                                          1.7217    and  the  calculated
+                                                            1.7282        error values   are
+                                                                                      0.00941recorded   in Table 2.     0.01592
+       2                 1.6272                              2, it can be seen that 0.00353
+                                           In Tables 1 and1.64121
+                                         1.63073                                      in the same experimental environment,
+                                                                                                                        0.01401        after
+       3                 1.7233     analysis                1.73851 Empirical Mode
+                                               using the improved
+                                         1.73083                                           Decomposition sound source
+                                                                                      0.00753                           0.01521localization
+       4                 1.2341          1.24808 with an adaptive
+                                    algorithm               1.24808 frequency window, 0.01398the positioning estimation      error is below
+                                                                                                                        0.01398
+       5                 1.1752     5% within
+                                         0.18972 the range where
+                                                           1.181631 signals can be collected.
+                                                                                      0.01452   This indicates  that  using   the algorithm
+                                                                                                                       0.006431
+       6                 2.3812     presented
+                                         2.39351 in this paper,   the
+                                                            2.38131   time delay  estimation
+                                                                                      0.01231   value  resolved   from    the
+                                                                                                                        0.00011decomposed
+       7                 1.4251     signal   greatly
+                                         1.43207     improves     the
+                                                            1.41696   success rate of position
+                                                                                      0.00697    estimation.  This   algorithm
+                                                                                                                       −0.00814 performs
+       8                 2.3127           in both near and2.29879
+                                    well 2.3128              far fields and even in the   presence
+                                                                                       0.0001       of random    noise.   However, during
+                                                                                                                       −0.01391
+       9                 1.4527          experiment, it was
+                                    the 1.44636                                      −0.00634 accuracy was still not
+                                                                found that the positioning
+                                                            1.33037                                                        high enough in
+                                                                                                                       −0.01498
+       10                1.8162     some                    1.80387 reason is that because
+                                            locations. The specific
+                                         1.80387                                     −0.01233of product packaging−0.01233and other factors,
+
+                                    Table 2. Test drop monitoring results.
+
+                                                         True Point of Impact                The Estimated Position
+                                    Serial Number                                                                                   /%
+                                                          x/m             y/m               x* / m               y* / m
+                                           1                3               0               2.9935               0.0098              4.48
+Sensors 2024, 24, 2701                                                                                                                    19 of 25
+                     Sensors 2024, 24, x FOR PEER REVIEW
+
+
+
+                                   the omnidirectional microphone does not have exactly the same sensitivity in all 360-degree
+                                                   degree
+                                   directions, which       directions,
+                                                     interferes        which
+                                                                with the      interferes
+                                                                         selection       with the
+                                                                                   of relevant     selection
+                                                                                               points        of relevant
+                                                                                                       for time          points for time d
+                                                                                                                delay estimation.
+                                                   timation. Thus,  subsequent   algorithms
+                                   Thus, subsequent algorithms still need to make corresponding compensations for special compen
+                                                                                             still need  to make   corresponding
+                                   values.         for special values.
+
+                                   6. Conclusions 6. Conclusions
+                                                            In thissound
+                                         In this paper, a drone     paper,source
+                                                                             a drone localization
+                                                                                         sound source  system    based onsystem
+                                                                                                            localization     the Empirical
+                                                                                                                                    based on Mode
+                                                                                                                                                the Empirica
+                                                       (EMD) algorithm
+                                   Decomposition Decomposition                      algorithm isIn
+                                                                             is constructed.
+                                                                         (EMD)                           the presence
+                                                                                                      constructed.        of noise
+                                                                                                                      In the          aliasing,
+                                                                                                                               presence          thealiasing,
+                                                                                                                                          of noise
+                                   system can separatetem cansignals  of different
+                                                                 separate   signals frequency
+                                                                                        of diﬀerentbands        and recombine
+                                                                                                         frequency     bands andthem.        Usingthem. Us
+                                                                                                                                       recombine
+                                   frequency domain       analysis
+                                                      quency         of drone
+                                                                domain   analysis flight   signals
+                                                                                      of drone        before
+                                                                                                  flight       the before
+                                                                                                          signals   experiment,      the complete
+                                                                                                                             the experiment,     the complet
+                                   signal of the drone     flight  can  be  effectively     decomposed,         thus  improving
+                                                      of the drone flight can be eﬀectively decomposed, thus improving the accuracy   the accuracy
+                                   of time delay estimation.       This also
+                                                      delay estimation.    Thisimproves       the rapid
+                                                                                  also improves             performance
+                                                                                                       the rapid   performance degradation   of theof the Cha
+                                                                                                                                    degradation
+                                   Chan–Taylor algorithm         when   the  time    delay    estimation      accuracy    is
+                                                      lor algorithm when the time delay estimation accuracy is insuﬃcient. At insufficient.  At  thethe same
+                                                      distributedsensor
+                                   same time, a distributed                   arrayis isadopted,
+                                                                    sensorarray           adopted,which whichcan           freelyarranged,
+                                                                                                                 canbebefreely     arranged,andanda a mathe
+                                   mathematical geometric
+                                                      geometric  positioning
+                                                                   positioning  model
+                                                                                   model       random
+                                                                                          forfor  random   arrangement
+                                                                                                              arrangement    of N
+                                                                                                                                of microphones
+                                                                                                                                   N microphones   is is deriv
+                                   derived, expanding      the  positioning    area   and   flexibility.
+                                                      panding the positioning area and flexibility.
+                                         However, this paper            thisconduct
+                                                                  did not
+                                                            However,          paper did  experiments
+                                                                                             not conduct       real drone flights
+                                                                                                           on experiments                actual flights
+                                                                                                                                      in drone
+                                                                                                                                on real          test in act
+                                                        test conditions
+                                   sites. Instead, thesites.              were   carried    out  in  a semi-open    field   environment
+                                                             Instead, the test conditions were carried out in a semi-open field environmen without
+                                   multipath interference.     Our next
+                                                      out multipath       research goal
+                                                                       interference.      Ouris to
+                                                                                                nextfurther   improve
+                                                                                                        research   goal the
+                                                                                                                         is toperformance     of thethe perfo
+                                                                                                                                further improve
+                                   EMD algorithm of    when   drone  flight  signals    are  reflected    and   aliased  multiple    times.
+                                                         the EMD algorithm when drone flight signals are reflected and aliased multiple
+                                   Author Contributions:
+                                                      Author  Conceptualization,  T.C. and Z.Y.; Methodology,
+                                                                Contributions: Conceptualization,              Z.Y.;and
+                                                                                                      T.C. and T.C.     Z.Y.; Software,
+                                                                                                                     Methodology,     T.C.T.C.;
+                                                                                                                                            and Z.Y.; S
+                                   Validation, T.C.; Formal    analysis, T.C.; Investigation, T.C. and Z.Y.; Resources, T.C.  and  Z.Y.; Data
+                                                      T.C.; Validation, T.C.; Formal analysis, T.C.; Investigation, T.C. and Z.Y.; Resources, T.C. a
+                                                        Z.Y.;curation,
+                                   curation, T.C. andData     Writing—original          T.C.; Writing—review
+                                                                                 draft,Writing—original
+                                                                       T.C. and Z.Y.;                    draft,& editing,
+                                                                                                               T.C.;      J.Y.; Visualization,
+                                                                                                                     Writing—review      & editing, J.Y.;
+                                   J.Y.; Supervision, J.Y.; Project administration, J.Y. All authors have read and  agreed         published
+                                                                                                                            to thehave
+                                                      zation, J.Y.; Supervision, J.Y.; Project administration, J.Y. All authors         read and agree
+                                   version of the manuscript.
+                                                      published version of the manuscript.
+                                   Funding: This work was sponsored
+                                                   Funding:         bywas
+                                                            This work  Nanjing University
+                                                                          sponsored       of Science
+                                                                                    by Nanjing       and Technology.
+                                                                                                 University of Science and Technology.
+                                   Data AvailabilityData
+                                                     Statement:  Data on
+                                                          Availability    supporting
+                                                                       Statement:    conclusions
+                                                                                  Data           have conclusions
+                                                                                       on supporting               andbeen
+                                                                                                      been chartedhave presented  in and pres
+                                                                                                                            charted
+                                   the article.     the article.
+                                   Conflicts of Interest: The authors
+                                                     Conflicts              Thenoauthors
+                                                                      declare
+                                                               of Interest:                of interest.
+                                                                                  conflictdeclare no conflict of interest.
+
+                                   Appendix A. Diagram Representation
+                                                Appendix                             ofSignal
+                                                                      of the Simulated
+                                                         A. Diagram Representation            Simulation
+                                                                                        the Simulated Signal Simulation
+                                   1.    Traditional1.EMD           EMD of
+                                                          decomposition
+                                                        Traditional        the simulatedofsignals.
+                                                                        decomposition       the simulated signals.
+
+
+
+
+                                                           IMF1                                                        IMF2
+                     Sensors 2024, 24, x FOR PEER REVIEW
+Sensors 2024, 24, 2701                                                    20 of 25
+
+
+
+
+                                                           IMF3   IMF4
+
+
+
+
+                                                           IMF5   IMF6
+
+
+
+
+                                                           IMF7   IMF8
+
+
+
+
+                                                           IMF9   IMF10
+Sensors 2024, 24, 2701
+                     Sensors 2024, 24, x FOR PEER REVIEW                                                            21 of 25
+
+
+
+                                   2.    A modified2.REMD         REMD of
+                                                          decomposition
+                                                       A modified         the simulatedofsignals.
+                                                                        decomposition      the simulated signals.
+
+
+
+
+                                                           IMF1                                      IMF2
+
+
+
+
+                                                           IMF3                                      IMF4
+
+
+
+
+                                                           IMF5                                      IMF6
+
+
+
+
+                                                           IMF7                                      IMF8
+                    Sensors 2024, 24, x FOR PEER REVIEW
+Sensors 2024, 24, 2701                                                                                                                      22 of 25
+
+
+
+
+                                                          IMF9                                                           IMF10
+
+
+
+
+                                                          IMF11
+
+
+                                  Appendix B. The    Specific B.
+                                                  Appendix        The Specific
+                                                              Derivation            Derivation
+                                                                               Process                Process of the
+                                                                                         of the Chan–Taylor            Chan–Taylor Algorithm
+                                                                                                                      Algorithm
+                                                       The specific
+                                      The specific algorithmic         algorithmic
+                                                                  process              process is as follows:
+                                                                              is as follows:
+                                                  (1) Initial estimation of the target’s true position using the Chan algorithm [16]. T
+                                  (1) Initial estimation of the target’s true position using the Chan algorithm [16]. The
+                                                       sition of mmicrophone         m i (isx ,known       to be (x , yi ) i  1, 2that
+                                                                                                                                    , 3  . Assuming
+                                                                                                                                            the true that t
+                                      position of microphone        i is known to be          i yi ) (i = 1, 2, 3). iAssuming
+                                                              is Tof( x,
+                                                       position
+                                      position of the target          they)target  is T ( x , y )can
+                                                                           , the following        , thebefollowing   can be determined:
+                                                                                                           determined:
+
+                                                                                                  ri  ( xi  x ) 2  ( yi  y ) 2
+                                                                                 q
+                                                                             ( x i − x )2 + ( y i − y )2
+                                                                          ri =                                                                (A1)
+
+
+                                                                                i,1 rii r1   xi x 
+                                                                                    (y − y)2 − (2x1 −                       xy )(y1  y)2 (A2)
+                                                                                                          yi x)y + (yx11 −
+                                                                  q                                 q
+                                                                                                                 22              22
+                                                  ri,1 = ri − r1 = ( xi − x )2 r+
+
+                                        Let Ki = xi 2 + yi 2 , according
+                                                                       2 to Equation
+                                                                            2        (A1), we have:
+                                                         Let K i  xi  yi , according to Equation (A1), we have:
+                                                              r i 2 = x i 2 + y i 2 = Ki −     2 − 2y
+                                                                                         2 2xi x
+                                                                                                           2
+                                                                                                    2iy + x + y
+                                                                                                                2
+                                                                                                                                              (A3)
+                                                                                        ri  xi  yi  Ki  2xi x  2 yi y  x2  y 2
+                                        According to Equation (A2), we have:
+                                                      According to Equation (A2), we have:
+                                                                                 ri 2 = (ri,1 + ri )2 r 2  ( r  r ) 2                       (A4)
+                                                                                                       i       i ,1 i
+
+                                        Substitute Equation (A3) into
+                                                       Substitute     Equation
+                                                                  Equation (A3)(A4)
+                                                                                intoand let xi,1 (A4)
+                                                                                     Equation          − x1let
+                                                                                                  = xi and  : x  x x :
+                                                                                                               i ,1 i 1
+                                                                   2
+                                                                  ri,1 + 2ri,1 r1 = (Ki − K2 1 ) − 2xi,1 x − 2yi,1 y                          (A5)
+                                                                                          ri,1  2ri,1r1  (Ki  K1 )  2xi,1x  2 yi,1 y
+                                        This step eliminates the squared terms of the unknowns and preserves a series of
+                                                       This step eliminates the squared terms of the unknowns and preserves a se
+                                   linear equations which, when i = 1, 2, 3, gives the following expression:
+                                                  linear equations which, when i  1,2,3 , gives the following expression:
+                                                       
+                                                          2x2,1 x + 2y2,1 y = (K2 − K1 ) − (r2,1       2 + 2r r )
+                                                                                                                 2,1 1
+                                                                                 2
+                                                          2x3,1 x + 2y3,1 y = (K3 −x 2 ,1 K ) − 2(,1r 2 +
+                                                                                           x  2 y    y    ( K2r2  K    )  ( r22,1  2 r2 ,1r1 ) (A6)
+                                                                                                                 3,1 r11)
+                                                                                            1         3,1
+                                                                                2 x3,1 x  2 y3,1 y  ( K 3  K 1 )  ( r3,1  2 r3,1r1 )
+                                                                                                                                2
+
+
+
+                                                           The following solution can be obtained:
+Sensors 2024, 24, 2701                                                                                                                                   23 of 25
+
+
+
+                                 The following solution can be obtained:
+                                                     2          2
+                                           x = y2,1 r3,1 −y3,1 r2,1 +y3,1 (K2 −K1 )−y2,1 (K3 −K1 )+2(y2,1 r3,1 −y3,1 r2,1 )r1
+                                          
+                                                                             2( x y − x y )   2,1 3,1      3,1 2,1
+                                                      x r2 − x r2 + x (K −K )− x (K −K )+2( x2,1 r3,1 − x3,1 r2,1 )r1
+                                                 y = 2,1 3,1 3,1 2,1 3,1 2 1 2,1 3 1
+                                                
+                                                                                          2( x3,1 y2,1 − x2,1 y3,1 )
+
+                                 Let
+                                                                                 p1 = x, p2 = y                                                            (A7)
+                                                                         
+                                                                          q1 ∗ r1 = 2(y2,1 r3,1 −y3,1 r2,1 )r1
+                                                                                              2( x2,1 y3,1 − x3,1 y2,1 )
+                                                                                                                                                           (A8)
+                                                                          q2 ∗ r1 = 2( x2,1 r3,1 − x3,1 r2,1 )r1
+                                                                                              2( x3,1 y2,1 − x2,1 y3,1 )
+
+                                 Then, Equations (A7) and (A8) can be simplified to the following calculation equation:
+                                                                                   
+                                                                                         x = p1 + q1 r1
+                                                                                                                                                           (A9)
+                                                                                         y = p2 + q2 r1
+
+                                 Substituting Equation (A9) into Equation (A5), such that
+                                                                             2     2
+                                                                     a = ( q1 + q2 − 1)
+                                                                    
+                                                                      b = 2[q1 ( x1 − p1 ) + q2 (y1 − p2 )]
+                                                                      c = [( x1 − p1 )2 + (y1 − p2 )2 ]
+                                                                    
+
+                                 A quadratic equation about r1 can be obtained:
+
+                                                                                a ∗ r1 2 + b ∗ r1 + c = 0                                                 (A10)
+
+                              Solve the equation for the two roots available, omit the invalid solutions, and substitute
+                         the valid solutions back into Equation (12) to obtain the estimated coordinates ( x0 , y0 ) of
+                         the location point T ( x, y).
+                         (2)      Substitute the estimated coordinates ( x0 , y0 ) obtained by the Chan algorithm as the
+                                  initial values of the Taylor series expansion method. Let the true coordinate value of
+                                  the target be ( x, y):
+                                                                                     
+                                                                                          x = x0 + ε x
+                                                                                                                                                          (A11)
+                                                                                          y = y0 + ε y
+                                 Then, the Taylor series expansion of the function f i ( x, y, xi , yi ) at ( x0 , y0 ) is as follows:
+                                                                                         ∂        ∂
+                               f i ( x, y, xi , yi ) = f i ( x0 , y0 , xi , yi ) + (ε x ∂x + ε y ∂y ) f i ( x0 , y0 , x i , y i )
+                                                                                                                                                          (A12)
+                               + 2!1 (ε x ∂x
+                                           ∂
+                                                      ) f i ( x0 , y0 , xi , yi ) + · · · + n!1 (ε x ∂x
+                                                    ∂ 2
+                                             + ε y ∂y                                                 ∂        ∂ 2
+                                                                                                        + ε y ∂y ) f i ( x0 , y0 , x i , y i ) + · · ·
+
+                                 Substituting Equations (A1) and (A2) into Equation (A12) gives:
+                                                                          q                                            q
+                                   f i ( x, y, xi , yi ) = ri − r j =         ( x i − x )2 + ( y i − y )2 −                ( x j − x )2 + ( y j − y )2    (A13)
+
+                             By performing a Taylor expansion of f i ( x, y, xi , yi ) at ( x0 , y0 ) and neglecting compo-
+                         nents above second order, we have:
+
+                                                                                                            ∂       ∂
+                                                f i ( x, y, xi , yi ) = f i ( x0 , y0 , xi , yi ) + (ε x      + ε y ) f i ( x0 , y0 , x i , y i )
+                                                                                                           ∂x      ∂y
+
+                                 Translated into matrix form, we obtain:
+
+                                                                                       ψ = hi − Gi δ                                                      (A14)
+Sensors 2024, 24, 2701                                                                                                            24 of 25
+
+
+
+                                        Notes: ψ is the error vector.
+                                        Then,
+                                                                                r2,1 − (r2 − r1 )
+                                                                                                     
+                                                                            r3,1 − (r3 − r1 ) 
+                                                                     hi =  ···
+                                                                                                      
+                                                                                                                                  (A15)
+                                                                                r L,1 − (r L − r1 )
+                                                                       x1 − x       x2 − x y1 − y   y2 − y 
+                                                                           r1 − r2            r1 − r2
+                                                                       x1 − x
+                                                                                 − x3r−3 x y1r−1 y − y3r−3 y 
+                                                                 Gi =  r1                                                         (A16)
+                                                                                                            
+                                                                       ···
+                                                                                                             
+                                                                                                             
+                                                                         x1 − x      x L − x y1 − y  y L −y
+                                                                           r     − rL r − rL
+                                                                                  1            1
+
+                                  (3)   Solve the weighted least squares solution of the above equation:
+                                                                                             −1
+                                                                         εx
+                                                                δ=                = GiT Q−1 Gi      GiT Q−1 hi                     (A17)
+                                                                         εy
+                                  where Q is the covariance matrix of the noise measurements, and in the next iteration of
+                                                          ′             ′
+                                  the computation, let x = x0 + ε x , y = y0 + ε y . The above computation process is repeated
+                                  until the error stops when it meets the set threshold, i.e., |ε x | + ε y < η.
+                                       The ( x, y) obtained at this point is the final positioning coordinate of the target that is
+                                  infinitely close to the true value after iterative calculation.
+
+References
+1.    Chen, P.; Chen, Y.; Wang, W. A review of acoustic localization techniques for unmanned aircraft. J. South China Univ. Technol. (Nat.
+      Sci. Ed.) 2022, 50, 109–123.
+2.    Zou, Y.; Jia, Y.; Liu, S. An algorithm for human-vehicle ground vibration signal recognition based on improved EMD decomposi-
+      tion. China Test. 2022, 48, 85–94.
+3.    Li, S.C.; Wu, J.-F. 5G indoor positioning algorithm based on Chan-Taylor and optimized BP neural network. Chin. J. Inert. Technol.
+      2023, 31, 806–813, 822. [CrossRef]
+4.    Wang, F. Research on Three-Dimensional Spatial Sound Source Localization System Based on Microphone Array. Master’s Thesis,
+      Hebei University of Engineering, Handan, China, 2010. [CrossRef]
+5.    Lu, G.Q. Research on Sound Source Target Search Based on Swarm Robot Collaboration. Master’s Thesis, Hebei University of
+      Technology, Handan, China, 2021.
+6.    Cho, K.; Nishiura, T.; Yamashita, Y. A Study on Multiple Sound Source Localization with a Distributed Microphone System. In
+      Proceedings of the 10th INTERSPEECH 2009 Conference, Brighton, UK, 6–10 September 2009.
+7.    Zheng, J.; Zhang, B.; Xiong, C. Acoustic localization method for projectile drop observation based on composite dual-base array. J.
+      Ballist. 2016, 28, 68–74. [CrossRef]
+8.    Chen, Z.; Luo, W.; Chang, J.; Zhong, H.; Wu, Z.; Zheng, Y. EMD-based neural network air-coupled ultrasonic oil storage tank
+      level detection. China Test. 2021, 47, 9–14. [CrossRef]
+9.    Langston Technology (Beijing) Co. A Transmission System Fault Diagnosis Method Based on Multi-Information Fusion. Chinese
+      Patent CN202010199373.1, 12 November 2021.
+10.   Deng, F.; Qiang, Y.; Yang, S.; Hao, R.; Liu, Y. An adaptive frequency window empirical wavelet transform for rolling bearing fault
+      diagnosis. J. Xi’an Jiaotong Univ. 2018, 52, 22–29. [CrossRef]
+11.   Zhao, Z.; Liu, H.; Zhang, H. Adaptive regularization term to remove multiplicative noise. Electron. Sci. Technol. 2011, 24, 1–3, 8.
+      [CrossRef]
+12.   Yang, L.; Fan, D.; Zhou, R. Gearbox fault diagnosis based on EEMD combined with quadratic wavelet packet noise reduction. J.
+      N. Cent. Univ. (Nat. Sci. Ed.) 2016, 37, 262–267. [CrossRef]
+13.   Xia, Y.; Wang, C.; Feng, X.; Cai, M. Prediction of lubricant friction and wear performance based on GRNN optimized by Gray
+      Wolf algorithm. J. Tribol. 2023, 43, 947–955. [CrossRef]
+14.   Hangzhou Xinhe Shengshi Technology Co. A BP Neural Network Optimization Method Based on Improved Gray Wolf Algorithm.
+      Chinese Patent CN202010496667.0, 29 September 2020.
+Sensors 2024, 24, 2701                                                                                                         25 of 25
+
+
+
+15.   Song, J. Research on Underdetermined Blind Source Separation Algorithm of Hydroacoustic Signal Based on Sparse Component
+      Analysis. Master’s Thesis, Qingdao University of Science and Technology, Qingdao, China, 2023.
+16.   Zhu, Y. Analysis and Processing of Seismic Wave Signals in Explosion Point Localization. Master’s Thesis, North Central
+      University, Taiyuan, China, 2021.
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+

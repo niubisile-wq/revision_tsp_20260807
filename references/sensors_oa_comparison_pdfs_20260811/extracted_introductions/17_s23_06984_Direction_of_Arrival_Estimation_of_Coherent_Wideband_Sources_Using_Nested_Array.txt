@@ -1,0 +1,962 @@
+             sensors
+Communication
+Direction of Arrival Estimation of Coherent Wideband Sources
+Using Nested Array
+Yawei Tang, Weiming Deng, Jianfeng Li * and Xiaofei Zhang
+
+
+                                         College of Electronic and Information Engineering, Nanjing University of Aeronautics and Astronautics,
+                                         Nanjing 211106, China; ywtang@nuaa.edu.cn (Y.T.); dengweiming0202@126.com (W.D.);
+                                         zhangxiaofei@nuaa.edu.cn (X.Z.)
+                                         * Correspondence: lijianfeng@nuaa.edu.cn
+
+
+                                         Abstract: Due to their ability to achieve higher DOA estimation accuracy and larger degrees of
+                                         freedom (DOF) using a fixed number of antennas, sparse arrays, etc., nested and coprime arrays
+                                         have attracted a lot of attention in relation to research into direction of arrival (DOA) estimation.
+                                         However, the usage of the sparse array is based on the assumption that the signals are independent
+                                         of each other, which is hard to guarantee in practice due to the complex propagation environment. To
+                                         address the challenge of sparse arrays struggling to handle coherent wideband signals, we propose
+                                         the following method. Firstly, we exploit the coherent signal subspace method (CSSM) to focus the
+                                         wideband signals on the reference frequency and assist in the decorrelation process, which can be
+                                         implemented without any pre-estimations. Then, we virtualize the covariance matrix of sparse array
+                                         due to the decorrelation operation. Next, an enhanced spatial smoothing algorithm is applied to
+                                         make full use of the information available in the data covariance matrix, as well as to improve the
+                                         decorrelation effect, after which stage the multiple signal classification (MUSIC) algorithm is used
+                                         to obtain DOA estimations. In the simulation, with reference to the root mean square error (RMSE)
+                                         that varies in tandem with the signal-to-noise ratio (SNR), the algorithm achieves satisfactory results
+                                         compared to other state-of-the-art algorithms, including sparse arrays using the traditional incoherent
+                                         signal subspace method (ISSM), the coherent signal subspace method (CSSM), spatial smoothing
+                                         algorithms, etc. Furthermore, the proposed method is also validated via real data tests, and the error
+                                         value is only 0.2 degrees in real data tests, which is lower than those of the other methods in real
+Citation: Tang, Y.; Deng, W.; Li, J.;    data tests.
+Zhang, X. Direction of Arrival
+Estimation of Coherent Wideband          Keywords: direction-of-arrival (DOA); sparse array; initial-estimation-free CSSM; enhanced spatial
+Sources Using Nested Array. Sensors
+                                         smoothing
+2023, 23, 6984. https://doi.org/
+10.3390/s23156984
+
+Academic Editor: Ram
+M. Narayanan                             1. Introduction
+Received: 10 July 2023                        In recent years, DOA estimations [1–3] have been widely applied in many fields,
+Revised: 3 August 2023                   such as radar, sonar, wireless communication [4–7], etc. Therefore, research into DOA
+Accepted: 4 August 2023                  estimation has attracted more attention from researchers [8–12]. In general, the spectral
+Published: 6 August 2023                 estimation accuracy is positively correlated with the number of antennas, while the sparse
+                                         arrays can obtain a large number of continuous elements in the virtual array via the
+                                         virtualization method, thereby obtaining a higher accuracy of DOA estimation. To improve
+                                         the accuracy of DOA estimation and increase the DOF with a fixed number of antennas,
+Copyright: © 2023 by the authors.        sparse arrays have gradually replaced uniform line arrays as the most prevalent array
+Licensee MDPI, Basel, Switzerland.       geometry. Examples of these arrays include the minimum redundancy array (MRA) [13],
+This article is an open access article
+                                         the coprime array and the nested array. Compared with MRA, coprime array [14–16] and
+distributed under the terms and
+                                         nested array [17,18] are more feasible in terms of engineering and they can obtain a large
+conditions of the Creative Commons
+                                         number of continuous elements in the virtual array via the virtualization method, thereby
+Attribution (CC BY) license (https://
+                                         obtaining a higher accuracy of DOA estimation and a larger DOF. However, nowadays,
+creativecommons.org/licenses/by/
+                                         research based on sparse arrays is mainly used for incoherent signals, as the performance
+4.0/).
+
+
+
+
+Sensors 2023, 23, 6984. https://doi.org/10.3390/s23156984                                                    https://www.mdpi.com/journal/sensors
+Sensors 2023, 23, 6984                                                                                         2 of 12
+
+
+
+
+                         is poor at handling coherent wideband signals. In reality, it can be challenging to evade
+                         coherent signals. As a result, the resolution of coherent wideband signals in sparse arrays
+                         is the primary focus of this paper.
+                               Currently, incoherent narrowband signal DOA estimation techniques have been ex-
+                         tensively used. However, due to the complex propagation environment [19,20], coherent
+                         wideband signals have become an important signal type in real life, and the coherent
+                         signal becomes an important factor affecting the performance of the algorithm. Traditional
+                         incoherent narrowband DOA estimation methods are inadequate for handling coherent
+                         wideband signals. Therefore, research into DOA estimation methods for coherent wide-
+                         band signals holds significant practical importance. Many algorithms have been developed
+                         to counteract the effect of coherence [21–26], such as the widely used algorithm known as
+                         spatial smoothing pre-processing (SSP) [27], which divides the entire array into a series
+                         of overlapping subarrays to obtain a new data covariance matrix with recovered rank. In
+                         this paper, in order to take full advantage of the covariance matrix of individual subarrays
+                         and the mutual covariance matrix of different subarrays, an enhanced spatial smoothing
+                         algorithm is used to more effectively counteract the effects of coherence.
+                               For wideband signals, many types of studies have been conducted regarding wideband
+                         DOA estimation algorithms. Usually, the wideband signal is first decomposed into several
+                         narrowband signals with multiple frequencies via time-to-frequency conversion. Then, two
+                         widely used classes of wideband DOA estimation algorithms are used. One is the incoherent
+                         signal subspace method (ISSM) [28–30], which applies a high-precision narrowband DOA
+                         estimation algorithm (such as the MUSIC [31] algorithm) to the narrowband signals at
+                         multiple frequencies after the time–frequency conversion and averages the results to obtain
+                         the estimated values. This method can achieve high accuracy in a high SNR, but in a
+                         low SNR, the accuracy of the algorithm may be greatly affected, and this method cannot
+                         effectively deal with the problem of coherent sources [32]. Moreover, another algorithm,
+                         known as the coherent signal subspace method (CSSM) [33–37], is often proposed, which
+                         focuses the signal subspace at multiple frequencies to the signal subspace at the reference
+                         frequency by constructing a focus matrix and summing these focused covariance matrices
+                         to construct a single correlation matrix, after which a high-precision narrowband DOA
+                         estimation algorithm can be applied to this covariance matrix to obtain the final estimated
+                         value. This algorithm achieves great performance in the case of low SNR, and the process
+                         of averaging after focusing can reduce the coherence coefficient between signals. Therefore,
+                         it can achieve some decorrelation effect. However, the construction of the focusing matrix
+                         in this algorithm depends on the pre-estimated angle, and the accuracy of the pre-estimated
+                         angle will have a large impact on the accuracy of the final estimated angle. Therefore, a
+                         focusing algorithm that does not require pre-estimated values is used in this paper to avoid
+                         the main drawbacks of the traditional focusing algorithm.
+                               In this paper, firstly, we choose a sparse array in order to obtain a higher spectral
+                         estimation accuracy and a larger DOF using a fixed number of antennas. Then, we choose
+                         the CSSM method to assist in the process of decorrelating the coherent signal. In order
+                         to avoid the final estimation result relying on the pre-estimation, we propose a focusing
+                         algorithm without pre-estimation. Then, we virtualize the covariance matrix of sparse array
+                         due to the decorrelation operation. To more effectively counteract the effects of coherence,
+                         we adopt an enhanced spatial smoothing algorithm to make full use of the information in
+                         the covariance matrix of individual subarrays and the mutual covariance matrix of different
+                         subarrays. Finally, the MUSIC algorithm is applied to obtain the final estimated values.
+                               The paper is organized as follows: In the Section 2, the sparse array based wideband
+                         coherent signal model is described. Then, the algorithm proposed in this paper is presented
+                         in the Section 3. The simulations, actual measurement and analysis are mentioned in the
+                         Section 4. Finally, the conclusion is presented in the Section 5 of this paper.
+Sensors 2023, 23, x FOR PEER REVIEW                                                                                                                         3 of 13
+
+
+   Sensors 2023, 23, 6984                                                                                                                                         3 of 12
+                                 2. Array Model
+                                      Considering that the K far-field wideband sources impinged on a two-level nested
+                                 array,        Model signals were coherent. The sensor positions of nested array could be
+                                        the received
+                                    2. Array
+                                 expressed    as
+                                         Considering        d ,1 ≤the
+                                                    P = {m1that    m1 ≤ KM  1}  {m2 wideband
+                                                                          far-field                   m2 ≤ Mimpinged
+                                                                                      (M1 + 1)d ,1 ≤sources    2 } , whereon       λ / 2 ( λ nested
+                                                                                                                              d a= two-level    de-
+                                 notes the the
+                                    array,  signal
+                                                 received
+                                                     wavelength),
+                                                             signals andwereM     1 and MThe
+                                                                                 coherent.   2 represented       the number
+                                                                                                  sensor positions             of sensors
+                                                                                                                         of nested           of the be
+                                                                                                                                     array could
+                                 each             as P = {the
+                                      of the subarrays,
+                                    expressed                     d, 1 ≤ismshown
+                                                                             1 ≤ M1in
+                                                              m1array                  }∪   {m2 (1.
+                                                                                          Figure MThe     )d, 1 ≤ m2sources
+                                                                                                     1 + 1wideband        ≤ M2 },from
+                                                                                                                                    where diﬀerent
+                                                                                                                                             d = λ/2
+                                                    ,θk signal
+                                         θ1 ,θ2 ,the
+                                    (λ denotes
+                                 DOAs                            wavelength),
+                                                         were assumed         to beand     M1 and MThe
+                                                                                     independent.      2 represented
+                                                                                                            array output          the mof− sensors
+                                                                                                                           theofnumber        th
+                                    of the  each   of  the subarrays,
+                                 sensor could be represented as follows:   the   array  is shown    in Figure     1. The  wideband      sources   from
+                                    different DOAsK θ1 , θ2 , · · · , θk were assumed to be independent. The array output of the
+                                    m − th sensor       sk (tbe
+                                             xm (t ) = could
+                                                           k =1
+                                                               − τrepresented
+                                                                   km ) + nm (t )， m = 1, 2, , M 1 , M 1 + 1, 2( M 1 + 1), M 2 ( M 1 + 1)
+                                                                                    as follows:                                                  (1)
+                                                     K
+                                 where sk (t ) and nm (t ) represent the k − th source signal and the noise at the m − th
+                                     xm (t) = ∑ sk (t − τkm ) + nm (t), m = 1, 2, · · · , M1 , M1 + 1, 2( M1 + 1), · · · M2 ( M1 + 1) (1)
+                                 sensor, respectively,
+                                              k =1     and nm (t ) is the additive white Gaussian noise with zero mean and
+                                 variance σ 2 . τ km is the propagation delay associated with the k − th source and
+                                    where sk (t) and nm (t) represent the k − th source signal and the noise at the m − th sensor,
+                                 m −respectively,
+                                     th sensor. and n (t) is the additive white Gaussian noise with zero mean and variance
+                                                                  m
+                                      σ2 . τkm is the propagation delay associated
+                                                                        τ km = (m − 1)with θk / kc − th source and m − th sensor.(2)
+                                                                                      d sinthe
+                                 where c is the speed of signal propagation.
+                                                                    τkm = (m − 1)d sin θk /c                                                                          (2)
+
+                                      where c is the speed of signal propagation.
+
+
+
+
+                                    Figure 1. Two-level nested array.
+                                 Figure 1. Two-level nested array.
+                                         We transformed the output of each sensor into the frequency domain and partitioned
+                                    the frequency band
+                                      We transformed    into
+                                                      the    J non-overlapping
+                                                          output                  narrowband
+                                                                  of each sensor into          blocks
+                                                                                      the frequency   via J −
+                                                                                                    domain    point
+                                                                                                            and     DFT. Then,
+                                                                                                                partitioned
+                                    the wideband  array model  at J frequencies can  be formulated as follows:
+                                 the frequency band into J non-overlapping arrowband blocks via J − point DFT.
+                                 Then, the wideband array model at J frequencies can be formulated as follows:
+                                                                        X ( f j ) = A( f j )S( f j ) + N ( f j ), j = 1, 2, · · · , J                                   (3)
+                                                                       X ( f j ) = A( f j ) S ( f j ) + N ( f j )， j = 1, 2, , J                                   (3)
+                                    where S( f j ) = [S1 ( f j ), S2 ( f j ), · · · , SKT( f j )] T and N ( f j ) = [ N1 ( f j ), N2 ( f j ), · · · , NTM ( f j )] T rep-
+                                 where   S (the
+                                    resent         = [ S1 ( f and
+                                             f j ) signal             ( f j ),at, Sfrequency
+                                                              j ), S 2noise          K ( f j )]   and            j ) = [transformation,
+                                                                                                           N ( fDFT
+                                                                                                     f j after           N1 ( f j ), N 2 ( f j ),respectively.
+                                                                                                                                                  , N M ( f j )] repre-
+                                 sent the signal and noise at frequency f j after DFT transformation, respectively.
+                                                                    A( f j ) = [ aθ1 ( f j ), aθ2 ( f j ), · · · aθK ( f j )], j = 1, 2 · · · J                         (4)
+                                                                     A( f j ) = [aθ1 ( f j ), aθ2 ( f j ), aθ K ( f j )], j = 1, 2 J                              (4)
+                                                                                                                 T
+                                                             − j 2π−f j2π             τ j2π f j τk2− j 2π f τ − j2π f j τkM ] represents the frequency-dependent
+                                                                               j 2π f −
+                                                                      τ f j τ−k1
+                                    where
+                                 where                      e [e j k 1 , e , e j k 2 , , e , · · ·j ,kMe]T represents
+                                         aθka(θkf(j )f j=) [=                                                                     the frequency-dependent ar-
+                                    array steering vectors for k − th source angles.
+                                 ray steering    vectors for k − th source angles.
+                                         The data covariance matrix can be written as follows:
+                                      The data covariance matrix can be written as follows:
+                                                                                   RR(( ffj )) ==                        H
+                                                                                            j      E[EX[ X             H ( f j )]
+                                                                                                           ( f(j f)jX) X ( f j )]                              (5)
+                                                                                                 = A( f j ) Rss( f jH) A H ( f j ) + σ2 I                  (5)
+                                                                                              = A( f j ) Rss( f j ) A ( f j ) + σ I2
+
+                                                                                     H
+                                    where Rss( f j ) = E[S( f j )S ( f j )] is the covariance matrix of the source signals at fre-
+                                    quency f j .
+Sensors 2023, 23, 6984                                                                                                                  4 of 12
+
+
+
+
+                         3. Proposed Method
+                         3.1. Multi-Frequency Focused Decorrelation Method
+                              The traditional CSSM algorithm was used to focus information derived from different
+                         frequency bins on a reference frequency bin, and narrowband algorithms were then used
+                         to obtain DOA estimation values. The key purpose of this algorithm was to construct
+                         a focusing matrix T ( f j ) to transform the array manifold at frequency f j to the reference
+                         frequency f 0 as follows:
+                                                                T ( f j ) A( f j ) = A( f 0 )                       (6)
+                         where T ( f j ) is the focusing matrix at frequency f j , and it is a unitary matrix.
+                             The data covariance matrix was generated as follows:
+
+                                                                             J
+                                                                   Rc = ∑ T ( f j ) R( f j ) T H ( f j )                                   (7)
+                                                                           j =1
+
+                              The focusing matrices at different frequencies are non-unique, and the methods used to
+                         construct this matrix have been extensively explored. The rotational signal subspace (RSS)
+                         algorithm is now the approach most widely used to construct unitary focusing matrices by
+                         minimizing the Frobenius norm of the array manifold mismatches.
+                              However, for most existing methods of constructing focus matrices, initial estimations
+                         were critical, and poor initial estimations could have a significant impact on the final
+                         DOA estimations.
+                              In order to avoid excessive dependence on initial estimations for the final accuracy, we
+                         adopted a focusing algorithm that did not require pre-estimation. It can be observed that
+                         the unitary matrix with columns that are the eigenvectors of the data covariance matrix
+                         spanned the same subspace across each frequency as the array manifold, meaning that
+                         we can use them to construct the focusing matrix. This method does not require initial
+                         estimations compared to the approach of building a focusing matrix based on the array
+                         steering vector.
+                              Firstly, we define the focusing matrix as follows:
+
+                                                                                 1
+                                                                 Tauto ( f j ) = √ U ( f 0 )U H ( f j )                                    (8)
+                                                                                   J
+
+                         where U ( f j ) is a unitary matrix, and its columns are the eigenvectors of the covariance
+                         matrix R( f j ).
+                             In practical cases, we multiply Tauto ( f j ) and X ( f j ), and we then find
+
+                                                                      Y ( f j ) = Tauto ( f j ) X ( f j )                                  (9)
+
+                              The covariance matrix can be presented as follows:
+
+                                           Ry ( f j )    = E[Y ( f j )Y H ( f j )]
+                                                                                                                                         (10)
+                                                         = Tauto ( f j ) A( f j ) Rss( f j ) A H ( f j ) Tauto H ( f j ) + 1J σ2 I
+
+                              Summing up the matrices at J frequencies, we can write the covariance matrix
+                         as follows:
+                                                    J −1
+                                       Rcoh     = ∑ Ry ( f j )
+                                                    j =0                                                                 !
+                                                                  J −1                                                                   (11)
+                                                = 1J U ( f 0 )     ∑ U H ( f j ) A( f j ) Rss( f j ) A H ( f j )U ( f j ) U H ( f 0 )
+                                                                  j =0
+                                                + σ2 I
+                                                  =    U ( f 0 )   U H ( f j ) A( f j ) Rss ( f j ) AH ( f j )U ( f j )  U H ( f 0 )
+                                                      J           j =0                                                   
+                                                      +σ I
+                                                        2
+
+
+                               By constructing a focusing matrix to focus all frequency components to the reference
+Sensors 2023, 23, 6984   frequency and then averaging the covariance matrix, the correlation coeﬃcients between               5 of 12
+                         the signals were reduced, meaning that the rank of the covariance matrix was equal to the
+                         number of sources used for decorrelation.
+                               Finally, we constructed the focusing matrix without the need for initial estimations,
+                                 By constructing a focusing matrix to focus all frequency components to the reference
+                         focused
+                           frequency    covariance
+                                    the and           matricesthe
+                                             then averaging         diﬀerent frequencies
+                                                                 at covariance   matrix, thetocorrelation
+                                                                                                 the reference    frequency
+                                                                                                            coefficients        f0 ,
+                                                                                                                           between
+                         and,  ultimately,   obtained   the required   covariance    matrix.
+                           the signals were reduced, meaning that the rank of the covariance matrix was equal to the
+                               Sinceof
+                           number     the  array we
+                                        sources   usedused
+                                                        for was  a two-level nested array, it needed to be virtualized be-
+                                                            decorrelation.
+                                 could bewe
+                         fore it Finally,    used  to perform
+                                               constructed   theDOA    estimation.
+                                                                  focusing            Thus, wethe
+                                                                             matrix without         need for the
+                                                                                                 vectorized        above
+                                                                                                               initial     covari-
+                                                                                                                       estimations,
+                         ance  matrix
+                           focused   theand  found matrices at different frequencies to the reference frequency f 0 , and,
+                                         covariance
+                           ultimately, obtained the required covariance  z = vecmatrix.
+                                                                                ( Rcoh )                                      (12)
+                                 Since the array we used was a two-level nested array, it needed to be virtualized before
+                           it could  be used
+                               We sorted     z to perform
+                                                and  removedDOA     estimation.
+                                                                redundancy     to Thus,
+                                                                                  obtainwe z ,vectorized  thereceived
+                                                                                                which is the    above covariance
+                                                                                                                         signal of
+                           matrix
+                         this       and found
+                                virtual   array. The number of continuous elements in the virtual array is
+                          N = 2M1 (M 2 + 1) − 1 .                       z = vec( Rcoh )                                         (12)
+                                 We sorted z and removed redundancy to obtain e         z, which is the received signal of this
+                         3.2.      array.Spatial
+                              Enhanced
+                           virtual               Smoothing
+                                          The number         Method elements in the virtual array is N = 2M1 ( M2 + 1) − 1.
+                                                       of continuous
+                               As the received signal is coherent, subspace-based and propagator-based algorithms
+                                  be usedSpatial
+                           3.2. Enhanced
+                         cannot                      And oneMethod
+                                                  Smoothing
+                                           directly.           of the most famous decorrelation algorithms is the spa-
+                                 As the  received  signal is coherent,
+                         tial smoothing algorithm. The entire array     subspace-based
+                                                                            is divided into andPpropagator-based    L repre-
+                                                                                                  subarrays, and algorithms
+                           cannot
+                         sents  thebe         of arrayAnd
+                                       used directly.
+                                    number                  one of in
+                                                        elements   theeach               the subarrayalgorithms
+                                                                               famous decorrelation
+                                                                       mostsubarray,                   is shown inis Figure
+                                                                                                                     the spatial
+                                                                                                                             2,
+                           smoothing
+                         where   dottedalgorithm.
+                                         line represents
+                                                     The subarrays
+                                                          entire array      divided
+                                                                      notisshown   in into P subarrays,
+                                                                                      the figure.         and L represents
+                                                                                                  The relationships  between the
+                             , L and
+                          Pnumber        N can
+                                     of array elements          subarray,
+                                                        in eachas
+                                                 be expressed      follows:the subarray is shown in Figure 2, where dotted
+                           line represents subarrays not shown in the figure. The relationships between P, L and N
+                           can be expressed as follows:                N = L + P −1                                       (13)
+                                                                      N = L+P−1                                             (13)
+
+
+
+
+                           Figure 2. Overlapping subarrays used in the spatial smoothing method.
+                         Figure 2. Overlapping subarrays used in the spatial smoothing method.
+                               Therefore, the cross-covariance matrix Rij of the i − th subarray and the j − th subarray
+                          can be written the
+                             Therefore,       cross-covariance matrix Rij of the i − th subarray and the j − th
+                                         as follows:
+                         subarray can be written as follows:
+                                                  Rij = E[zei zej H ]                 H j ∈ (1, 2, · · · P )
+                                                                                      i,                                         (14)
+                                                                      Rij = E[ zi zj ]                     i, j ∈ (1, 2, P) (14)
+                          where zep represents the p − th L row of e  z.
+                         where zp represents the p − th L row of z .
+                               And the backward cross-covariance matrix can be expressed as follows:
+                             And the backward cross-covariance matrix can be expressed as follows:
+                                                                      Rij = JRij∗ J                                              (15)
+
+                          where J denotes the ( L × L) exchange matrix, and the operator ∗ represents the com-
+                          plex conjugate.
+                                One of the drawbacks of many spatial smoothing methods is that they do not make
+                          full use of the information in the subspace, while the spatial smoothing method used in this
+                          paper utilizes information including the cross-covariance matrix Rij of different subarrays
+Sensors 2023, 23, 6984                                                                                                                   6 of 12
+
+
+
+
+                         and the covariance matrix Rii /R jj of a single subarray. The rank-restored data covariance
+                         matrix after enhanced spatial smoothing can be written as follows:
+
+                                                                             P    P 
+                                                                         1
+                                                                           ∑ ∑
+                                                                                                           
+                                                            R ESS     = 2P           Rij R ji + Rij R ji
+                                                                         i =1 j =1                                                         (16)
+                                                                                            
+                                                                      + Rii R jj + Rii R jj
+
+                             Furthermore, we apply the MUSIC algorithm to the covariance matrix R ESS , and the
+                         covariance matrix R ESS can be divided into the signal subspace and the noise subspace,
+                         which can be written as follows:
+                                                                                             H
+                                                                 R ESS = Us Σs UsH + UN Σ N UN                                             (17)
+
+                         where Σs is the diagonal matrix consisting of the maximum eigenvalues sorted in de-
+                         scending order, which have the same numbers as the sources. Σ N is the diagonal matrix
+                         composed of the other eigenvalues. Us and UN are matrices with the eigenvectors that
+                         correspond to the eigenvalues as columns.
+                              The MUSIC spectrum is generated as follows:
+
+                                                                                           1
+                                                                    PMUSIC (θ ) =                                                          (18)
+                                                                                             Ha
+                                                                                     a1H UN UN  1
+
+                                                                                                                    T
+                         where a1 = [0, e− j2π f0 d sin θ/c , e− j2π f0 (2d) sin θ/c , · · · , e− j2π f0 ( L−1)d sin θ/c ] is the subarray steer-
+                         ing vector at the reference frequency f 0 .
+                              Then, DOA estimation values are obtained through a spectrum search. The main steps
+                         of the proposed method are shown in Algorithm 1.
+
+                          Algorithm 1: The Proposed Method
+                          Input: The received data X ( f j )
+                          Output: DOA estimation values
+                          1.     Construct the focus matrix Tauto ( f j ) according to Equation (8);
+                          2.     Obtain the covariance matrix Rcoh after focusing according to Equations (10) and (11);
+                          3.                                                                               z of the virtual
+                                 Vectorize the above covariance matrix Rcoh and obtain the received signal e
+                                 array according to Equation (12);
+                          4.     Apply an enhanced spatial smoothing method to obtain the rank-restored covariance matrix
+                                 R ESS according to Equations (14)–(16);
+                          5.     Apply the MUSIC algorithm to obtain the estimation results according to Equations (17)
+                                 and (18)
+
+                         4. Performance Analysis
+                         4.1. Simulation Analysis
+                               To prove the superiority of the proposed method, we compared it to several other
+                         methods. The four methods used are as follows: (i) Using the method in [15], which
+                         uses conventional ISSM algorithm, decorrelation was performed via the traditional spa-
+                         tial smoothing algorithm (named ISSM-ss); (ii) after constructing the focus matrix using
+                         the traditional CSSM algorithm, we used the enhanced spatial smoothing algorithm for
+                         decorrelation (named CSSM-enss); (iii) we then used the focusing algorithm that does not
+                         require the initial estimation to generate the focus matrix (named IEF-CSSM); and (iv) the
+                         algorithm proposed in this article was used.
+                               In this section, the root mean square error (RMSE) was used to verify algorithm
+                         performance. The expression of RMSE is as follows:
+                                                                  v                                           !
+                                                                                    N    K
+                                                                  u
+                                                                  u 1                                     2
+                                                           RMSE = t
+                                                                    KN             ∑ ∑ (θk − θ̂k,n )                                       (19)
+                                                                                   n =1 k =1
+Sensors 2023, 23, 6984                                                                                                          7 of 12
+
+
+
+
+                                   where K and N denote the numbers of sources and Monte Carlo trials, respectively. θ̂k,n
+                                   represents the estimated values of n − th Monte Carlo trial. In the following simulations,
+                                   the number of Monte Carlo trials is 500.
+                                        We design two wideband sources impinging on a two-level nested array from 20◦ and
+                                     ◦
+                                   45 , and the number of sensors used for both subarrays is 10. The more frequency bins
+                                   there are present, the slower the processing speed will be, and the accuracy of the results
+                                   will raise. When the number of frequency bins reaches a certain threshold, the change in
+                                   result accuracy will become negligible or even non-existent. As a result, between 280 and
+                                   320 MHz, a total of 40 frequency bins is uniformly sampled for wideband DOA estimation.
+                                        As shown in Figure 3, all four methods perform decorrelation and have spectral peaks
+                                   present around the angle of the two sources, but the heights of the spectrum peaks are
+                                   different due to the varying performances of the decorrelation methods. The method
+                                   with the lowest peak is the IEF-CSSM method, which proves that the CSSM method is
+                                   indeed helpful in decorrelation, while the method with a lower peak is the ISSM-ss method.
+                                   There are some deviations in the positions of the spectral peaks due to the use of the
+  Sensors 2023, 23, x FOR PEER REVIEW
+                                   ISSM method and the common spatial smoothing algorithm, which is not as effective        as13
+                                                                                                                         8 of
+                                   the other two methods using the enhanced spatial smoothing algorithm. Moreover, the
+                                   CSSM-enss method results in the final spectral peak height being lower than that of the
+                                   method proposed in this paper due to the difference in the focusing algorithm.
+
+                          0
+
+
+                          -5
+                                      IEF-CSSM
+                                      ISSM-ss
+                         -10          CSSM-enss
+                                      proposed method
+
+                         -15
+
+
+                         -20
+
+
+                         -25
+
+
+                         -30
+
+
+                         -35
+
+
+                         -40
+                           -90       -60             -30              0             30              60             90
+                                                            angle (degree)
+                                   Figure
+                                 Figure 3. 3. Comparison
+                                           Comparison    between
+                                                       between   the
+                                                               the   spatial
+                                                                   spatial   spectra
+                                                                           spectra ofof diﬀerent
+                                                                                      different   algorithms.
+                                                                                                algorithms.
+
+                                       AsAs shown
+                                          shown   in in Figure
+                                                      Figure    4, the
+                                                             4, the RMSERMSE   of each
+                                                                            of each     method
+                                                                                    method       becomes
+                                                                                             becomes        smaller
+                                                                                                       smaller       as SNR
+                                                                                                                as the  the SNR   gradu-
+                                                                                                                             gradually
+                                   ally increases.
+                                 increases.  Among Among     the methods,
+                                                      the methods,           the CSSM-enss
+                                                                      the CSSM-enss    methodmethod     suﬀers
+                                                                                                suffers from    from a definite
+                                                                                                             a definite          impact
+                                                                                                                         impact on  the
+                                 final estimates
+                                   on the         because the
+                                           final estimates       method
+                                                             because    theused  to construct
+                                                                            method             the focus matrix
+                                                                                      used to construct           is the
+                                                                                                          the focus      conventional
+                                                                                                                      matrix is the con-
+                                 CSSM    algorithm
+                                   ventional  CSSMthat               an initial
+                                                          requiresthat
+                                                       algorithm                estimation
+                                                                          requires          value,
+                                                                                    an initial      thoughvalue,
+                                                                                               estimation    CSSM-enss
+                                                                                                                    thoughas   a better
+                                                                                                                             CSSM-enss
+                                   has a betterthan
+                                 performance           ISSM-ss in
+                                                 performance        its decorrelation
+                                                                  than   ISSM-ss in itsalgorithm,   meaning
+                                                                                         decorrelation         that the
+                                                                                                         algorithm,      performance
+                                                                                                                      meaning   that the
+                                    the CSSM-enss
+                                 ofperformance         method    is slightly better  than  that of the  ISSM-ss   method.   However,
+                                                  of the CSSM-enss method is slightly better than that of the ISSM-ss method.
+                                   However, the IEF-CSSM method is slightly more accurate because it uses an algorithm
+                                   that does not require initial estimation values, but the final performance is weaker than
+                                   that of the proposed method because of the poor decorrelation method.
+Sensors 2023, 23, 6984                                                                                                                8 of 12
+
+
+   Sensors 2023, 23, x FOR PEER REVIEW                                                                                                  9 of 13
+                                 the IEF-CSSM method is slightly more accurate because it uses an algorithm that does
+                                 not require initial estimation values, but the final performance is weaker than that of the
+                                 proposed method because of the poor decorrelation method.
+
+                         0.5
+                                                                                                    IEF-CSSM
+                     0.45
+                                                                                                    ISSM-ss
+                         0.4                                                                        CSSM-enss
+                                                                                                    proposed method
+                     0.35
+
+                         0.3
+
+                     0.25
+
+
+                         0.2
+
+
+
+                     0.15
+
+
+
+
+                         0.1
+                            -5             0                   5                  10                  15                   20
+                                                                    SNR/dB
+                                   Figure
+                                 Figure    4. RMSE
+                                        4. RMSE    versus
+                                                 versus   SNR.
+                                                        SNR.
+
+                                       Experimental
+                                 4.2.4.2. ExperimentalResults
+                                                        Results
+                                        ToTodemonstrate
+                                              demonstrate   the     eﬀectivenessofofthe
+                                                               theeffectiveness              proposed method,
+                                                                                         theproposed     method, wewe conducted
+                                                                                                                       conducted aasetsetofofex-
+                                 experiments inside      of  the  room,   in which     a  wideband   signal  with a bandwidth
+                                                 inside of the room, in which a wideband signal with a bandwidth of 10           of 10 MhzMhz
+                                 impinged     on the sparse   array   from  12 ◦ . A total of 32 frequency bins were used for wideband
+                                    impinged on the sparse array from 12°. A total of 32 frequency bins were used for wide-
+                                 DOAband  estimation,  the experimental
+                                            DOA estimation,                   equipment
+                                                                 the experimental             and scene
+                                                                                         equipment         are shown
+                                                                                                      and scene        in Figures
+                                                                                                                 are shown          5 and5 and
+                                                                                                                             in Figures    6,
+                                 respectively.   As Figure
+                                    6, respectively.          7 shows,
+                                                       As Figure         the performance
+                                                                     7 shows,                  of the of
+                                                                                  the performance     IEF-CSSM    methodmethod
+                                                                                                                           in decorrelation
+                                                                                                         the IEF-CSSM              in decorre-
+                                 is weaker    than those   of  other   methods      in practical  testing. On  the
+                                    lation is weaker than those of other methods in practical testing. On the otherother hand,       CSSM-
+                                                                                                                                 thehand,   the
+                                 enss method performs better than the ISSM-ss method but is worse than the proposed
+                                    CSSM-enss method performs better than the ISSM-ss method but is worse than the pro-
+                                 method. Furthermore, in Table 1, after the processing of the proposed method, there is a
+                                    posed method. Furthermore, in Table 1, after the processing of the proposed method, there
+                                 peak at 12.20◦ in the spectrum, while the real angle is 12◦ , which shows that the proposed
+                                    is a peak at 12.20° in the spectrum, while the real angle is 12°, which shows that the pro-
+                                 method has satisfactory accuracy in practical application. And in order to ensure that the
+                                    posed method has satisfactory accuracy in practical application. And in order to ensure
+                                 signal is coherent, we chose to perform experiments in an indoor environment, and the
+                                    that the signal is coherent, we chose to perform experiments in an indoor environment,
+                                 final processing results prove that the proposed method has the effect of decorrelation.
+                                    and the final processing results prove that the proposed method has the eﬀect of decorre-
+                                    lation.
+                                 Table 1. Accuracy of the four methods for real data.
+
+                                               Method                        DOA Estimation                         Error Value
+                                            IEF-CSSM                                8.25◦                               3.75◦
+                                             ISSM-ss                               12.80◦                               0.80◦
+                                            CSSM-enss                              12.70◦                               0.70◦
+                                         Proposed method                           12.20◦                               0.20◦
+Sensors 2023,
+Sensors       23, x6984
+        2023, 23,   FOR PEER REVIEW                                                                                                                 12
+                                                                                                                                           10 9ofof 13
+Sensors 2023, 23, x FOR PEER REVIEW                                                                                                        10 of 13
+
+
+
+
+                                                      (a)                                                    (b)
+                                                       (a)                                                    (b)
+                                Figure     (a) is
+                                       5. (a)   is the
+                                                    the sparse array used in  the experiment,    which used
+                                                                                                which     used aaa tripod    and aa spirit level to
+                                Figure 5.
+                                Figure  5. (a)  is      sparse array
+                                                    the sparse  array used  in the
+                                                                      used in  the experiment,
+                                                                                   experiment, which      used       tripod and
+                                                                                                                     tripod         spirit level
+                                                                                                                             and a spirit   level to
+                                                                                                                                                   to
+                                ensure
+                                ensure the  stability
+                                        the stability
+                                             stabilityofof the
+                                                            thesupport
+                                                         ofthe support frame
+                                                                supportframe  used
+                                                                         frameused  for
+                                                                                usedfor observation.
+                                                                                          observation.
+                                                                                      forobservation. (b)  is the   signal generator  used    in the
+                                ensure the                                                             (b)(b)   is the
+                                                                                                            is the      signal
+                                                                                                                    signal     generator
+                                                                                                                            generator  usedused    in
+                                                                                                                                               in the
+                                experiment.
+                                the experiment.
+                                experiment.
+
+
+
+
+                                Figure 6. Experiment scene designed to satisfy the conditions required for coherent signals; we per-
+                                 Figure 6. Experiment scene designed to satisfy the conditions required for coherent signals; we per-
+                                 Figure 6.
+                                formed      Experiment
+                                        experiments        of designed
+                                                       scene
+                                                    inside    the room.to satisfy the conditions required for coherent signals; we
+                                 formed experiments inside of the room.
+                                performed experiments inside of the room.
+                  Sensors 2023, 23, x FOR PEER REVIEW                                                                                           11
+
+Sensors 2023, 23, 6984                                                                                                           10 of 12
+
+
+
+
+                                          0
+
+
+                                         -5
+
+
+                                        -10
+
+                                                        IEF-CSSM
+                                        -15             ISSM-ss
+                                                        CSSM-enss
+                                                        proposed method
+                                        -20
+                                                        real angle
+
+                                        -25
+
+
+                                        -30
+
+
+                                        -35                                                   X: 12
+                                                                                              Y: -40
+                                        -40
+                                          -90           -60           -30            0             30            60            90
+                                                                             angle (degree)
+                                                   Figure
+                                   Figure 7. Spectrum         proposedofmethod
+                                                          7. Spectrum
+                                                       of the                   for realmethod
+                                                                         the proposed   data. for real data.
+
+                                   5. Conclusions
+                                                Table 1. Accuracy of the four methods for real data.
+                                        In this paper, we propose a DOA estimation algorithm for wideband coherent signals
+                                                               Method                       DOA Estimation                       Error Value
+                                   using the nested array. Firstly, a two-level nested array is used to ensure large DOF in
+                                                              IEF-CSSM                             8.25°
+                                   the virtual array. Then, the focusing matrix is constructed without initial estimation3.75°        to
+                                                                ISSM-ss influence on the final
+                                   ensure that the initial estimation’s                           12.80°
+                                                                                                     estimation in the conventional 0.80°
+                                                              CSSM-enss an enhanced spatial12.70°
+                                   algorithm is avoided. Furthermore,                               smoothing algorithm is used0.70° for
+                                                         Proposed
+                                   decorrelation. Finally,            method
+                                                              the MUSIC      algorithm is applied12.20°
+                                                                                                    to perform high-accuracy DOA    0.20°
+                                   estimation. The proposed method has better decorrelation and higher accuracy than the
+                                                  5. Conclusions
+                                   ISMM-ss, CSMM-enss         and IEF-CSSM methods. In our experimental tests, the proposed
+                                                        forthis
+                                   method is effective In        paper,wideband
+                                                             coherent    we propose signal
+                                                                                      a DOAprocessing, even
+                                                                                              estimation     in indoor
+                                                                                                          algorithm   forenvironments,
+                                                                                                                          wideband coherent si
+                                                  using the nested array. Firstly, a two-level nested array is used totoensure
+                                   and we have demonstrated        the  advantage   of the proposed   method   in relation     accuracy
+                                                                                                                                     large DOF
+                                   compared to other    methods.     In  the future,  we will investigate  low-rank   matrix   recovery
+                                                  virtual array. Then, the focusing matrix is constructed without initial estimation to e
+                                                   using
+                                   and denoisingthat   thethe  obtained
+                                                            initial        covariance
+                                                                    estimation’s       matrixonbefore
+                                                                                  influence           angle
+                                                                                                the final    estimation,
+                                                                                                          estimation       which
+                                                                                                                       in the     could
+                                                                                                                              conventional  algo
+                                   help to reduceisresidual   interference   on the  covariance  matrix.
+                                                     avoided. Furthermore, an enhanced spatial smoothing algorithm is used for deco
+                                                   tion. Finally, the MUSIC algorithm is applied to perform high-accuracy DOA estim
+                                   Author Contributions: Conceptualization, J.L.; methodology, Y.T.; software, Y.T. and W.D.; investiga-
+                                                    The proposed method has better decorrelation and higher accuracy than the ISM
+                                   tion, W.D.; data curation, Y.T.; writing—original draft preparation, Y.T.; writing—review and editing,
+                                                     authors have and
+                                   J.L. and X.Z. AllCSMM-enss       read IEF-CSSM   methods.
+                                                                         and agreed to          In our
+                                                                                       the published    experimental
+                                                                                                     version            tests, the proposed meth
+                                                                                                               of the manuscript.
+                                                   eﬀective for coherent wideband signal processing, even in indoor environments, an
+                                                    havewas
+                                   Funding: This work           supported in the
+                                                           demonstrated      partadvantage
+                                                                                  by the National Keyproposed
+                                                                                              of the  R&D Program   of China
+                                                                                                                method        under Grant
+                                                                                                                         in relation    to accuracy
+                                   2020YFB1807602 and under Grant 2020YFB1807600, in part by the China University Innovation Fund
+                                                    pared to other methods. In the future, we will investigate low-rank matrix recovery
+                                   for Production, Education and Research under Grant 2021ZYA0301, in part by the Jiangsu Planned
+                                                    denoising using the obtained covariance matrix before angle estimation, which could
+                                   Projects for Postdoctoral Research Funds under Grant 2020Z013, in part by the Pre-research project of
+                                                    to reduce residual interference on the covariance matrix.
+                                   SongShan Laboratory under Grant YYJC022022018, and in part by the China Postdoctoral Science
+                                   Foundation under Grant 2020M681585 and under Grant 2023T160312.
+                                                    Author Contributions: Conceptualization, J.L.; methodology, Y.T.; software, Y.T. and W.D.; in
+                                                    gation,Board
+                                   Institutional Review      W.D.;Statement:       applicable.
+                                                                               NotY.T.;
+                                                                   data curation,       writing—original draft preparation, Y.T.; writing—review an
+                                                    iting, J.L. and X.Z. All authors have read and agreed to the published version of the manuscri
+                                   Informed Consent Statement: Not applicable.
+                                   Data Availability Statement: Not applicable.
+Sensors 2023, 23, 6984                                                                                                          11 of 12
+
+
+
+
+                                  Conflicts of Interest: The authors declare no conflict of interest.
+
+References
+1.    Tuncer, T.E.; Friedlander, B. Classical and Modern Direction-of-Arrival Estimation; Academic Press: Cambridge, MA, USA, 2009.
+2.    Xiang, H.H.; Chen, B.X.; Yang, M.L.; Xu, S.Q. Angle Separation Learning for Coherent DOA Estimation with Deep Sparse Prior.
+      IEEE Commun. Lett. 2021, 25, 465–469. [CrossRef]
+3.    Jiang, H.; Li, L.; Zhang, H.; Pan, H.; Li, X. Stepwise DOA Estimation for Coherent and Uncorrelated Mixed Signals on Coprime
+      Array. In Proceedings of the 2022 IEEE 5th Advanced Information Management, Communicates, Electronic and Automation
+      Control Conference (IMCEC), Chongqing, China, 16–18 December 2022; pp. 1685–1688. [CrossRef]
+4.    Li, J.F.; Li, P.; Li, P.; Tang, L.M.; Zhang, X.F.; Wu, Q.H. Self-Position Awareness Based on Cascade Direct Localization Over
+      Multiple Source Data. IEEE Trans. Intell. Transp. Syst. 2022, 9. [CrossRef]
+5.    Garcia, N.; Wymeersch, H.; Larsson, E.G.; Haimovich, A.M.; Coulon, M. Direct Localization for Massive MIMO. IEEE Trans.
+      Signal Process. 2017, 65, 2475–2487. [CrossRef]
+6.    Khabbazibasmenj, A.; Hassanien, A.; Vorobyov, S.A.; Morency, M.W. Efficient Transmit Beamspace Design for Search-Free Based
+      DOA Estimation in MIMO Radar. IEEE Trans. Signal Process. 2014, 62, 1490–1500. [CrossRef]
+7.    Choi, S.; Kim, B.; Kim, J.; Kim, D.; Cho, H. Doppler Coherent Focusing DOA Method for Efficient Radar Map Generation. In
+      Proceedings of the 5th IEEE MTT-S International Conference on Microwaves for Intelligent Mobility (ICMIM), Detroit, MI, USA,
+      15–16 April 2019; pp. 1–4.
+8.    Millhiser, J.; Sarangi, P.; Pal, P. Initialization-Free Implicit-Focusing (IF2) for Wideband Direction-of-Arrival Estimation. In
+      Proceedings of the 47th IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), Singapore, 22–27
+      May 2022; pp. 4973–4977.
+9.    Zhang, J.; Bao, M.; Zhang, X.P.; Chen, Z.F.; Yang, J.H. DOA Estimation for Heterogeneous Wideband Sources Based on Adaptive
+      Space-Frequency Joint Processing. IEEE Trans. Signal Process. 2022, 70, 1657–1672. [CrossRef]
+10.   Yoon, Y.S.; Kaplan, L.M.; McClellan, J.H. TOPS: New DOA estimator for wideband signals. IEEE Trans. Signal Process. 2006, 54,
+      1977–1989. [CrossRef]
+11.   Yuanyuan, J.; Dan, L.; Xiaohuan, W.; Wei-Ping, Z. A Gridless Wideband DOA Estimation Based On Atomic Norm Minimization.
+      In Proceedings of the 2020 IEEE 11th Sensor Array and Multichannel Signal Processing Workshop (SAM), Hangzhou, China, 8–11
+      June 2020. [CrossRef]
+12.   Kulhandjian, H.; Kulhandjian, M.; Kim, Y.; D’Amours, C. 2-D DOA Estimation of Coherent Wideband Signals with Auxiliary-
+      Vector Basis. In Proceedings of the IEEE International Conference on Communications (ICC), Kansas City, MO, USA, 20–24 May
+      2018.
+13.   Zoltowski, M.D.; Silverstein, S.D.; Mathews, C.P. Beamspace Root-Music for Minimum Redundancy Linear Arrays. IEEE Trans.
+      Signal Process. 1993, 41, 2502–2507. [CrossRef]
+14.   Li, J.F.; Li, D.; Jiang, D.F.; Zhang, X.F. Extended-Aperture Unitary Root MUSIC-Based DOA Estimation for Coprime Array. IEEE
+      Commun. Lett. 2018, 22, 752–755. [CrossRef]
+15.   Peng, Z.; Ding, Y.T.; Ren, S.W.; Wu, H.X.; Wang, W.J. Coprime Nested Arrays for DOA Estimation: Exploiting the Nesting
+      Property of Coprime Array. IEEE Signal Process. Lett. 2022, 29, 444–448. [CrossRef]
+16.   Qin, Y.H.; Liu, Y.M.; Liu, J.Y.; Yu, Z.Y. Underdetermined Wideband DOA Estimation for Off-Grid Sources with Coprime Array
+      Using Sparse Bayesian Learning. Sensors 2018, 18, 11. [CrossRef]
+17.   Shi, J.P.; Hu, G.P.; Zhang, X.F.; Zhou, H. Generalized Nested Array: Optimization for Degrees of Freedom and Mutual Coupling.
+      IEEE Commun. Lett. 2018, 22, 1208–1211. [CrossRef]
+18.   Ren, S.W.; Dong, W.T.; Li, X.N.; Wang, W.J.; Li, X.R. Extended Nested Arrays for Consecutive Virtual Aperture Enhancement.
+      IEEE Signal Process. Lett. 2020, 27, 575–579. [CrossRef]
+19.   Shan, T.J.; Wax, M.; Kailath, T. On spatial smoothing for direction-of-arrival estimation of coherent signals. IEEE Trans. Acoust.
+      Speech Signal Process. 1985, ASSP-33, 806–811. [CrossRef]
+20.   Ziskind, I.; Wax, M. Maximum likelihood localization of multiple sources by alternating projection. IEEE Trans. Acoust. Speech
+      Signal Process. 1988, 36, 1553–1560. [CrossRef]
+21.   Zoltowski, M.; Haber, F. A vector space approach to direction finding in a coherent multipath environment. IEEE Trans. Antennas
+      Propag. 1986, AP-34, 1069–1079. [CrossRef]
+22.   Pillai, S.U.; Kwon, B.H. Forward/backward spatial smoothing techniques for coherent signal identification. IEEE Trans. Acoust.
+      Speech Signal Process. 1989, 37, 8–15. [CrossRef]
+23.   Pham, G.T.; Loubaton, P.; Vallet, P. Performance Analysis of Spatial Smoothing Schemes in the Context of Large Arrays. IEEE
+      Trans. Signal Process. 2016, 64, 160–172. [CrossRef]
+24.   Qu, L.L.; Sun, Q.; Yang, T.H.; Zhang, L.L.; Sun, Y.P. Time-Delay Estimation for Ground Penetrating Radar Using ESPRIT With
+      Improved Spatial Smoothing Technique. IEEE Geosci. Remote Sens. Lett. 2014, 11, 1315–1319. [CrossRef]
+25.   Jin, A.S.; Zhang, F. 2D DOA estimation of coherent sources based on reconstruction of Toeplitz matrix sets. In Proceedings of the
+      Chinese Automation Congress (CAC), Shanghai, China, 6–8 November 2020; pp. 508–513.
+Sensors 2023, 23, 6984                                                                                                          12 of 12
+
+
+
+
+26.   Liu, X.Z.; Song, M.Y.; Yang, Y.H. An Effective DOA Estimation Method of Coherent Signals Based on Reconstruct Weighted Noise
+      Subspace. In Proceedings of the 29th Chinese Control And Decision Conference (CCDC), Chongqing, China, 28–30 May 2017;
+      pp. 2218–2222.
+27.   Evans, J.E.; Sun, D.F.; Johnson, J.R. Application of Advanced Signal Processing Techniques to Angle of Arrival Estimation in ATC
+      Navigation and Surveillance Systems; Massachusetts Institute of Technology, Lincoln Laboratory: Cambridge, MA, USA, 1982.
+28.   Wax, M.; Shan, T.J.; Kailath, T. Spatio-temporal spectral analysis by eigenstructure methods. IEEE Trans. Acoust. Speech Signal
+      Process. 1984, ASSP-32, 817–827. [CrossRef]
+29.   Shi, J.; Zhang, Q.F.; Wang, Y. Wideband DOA Estimation based on A-Shaped Array. In Proceedings of the IEEE International
+      Conference on Signal Processing, Communications and Computing (ICSPCC), Xiamen, China, 22–25 October 2017.
+30.   Yadav, A.K.; Santosh, S. Comparative Analysis of Wideband DOA Estimation Methods with Nested Array. In Proceedings of
+      the 2016 IEEE International Conference on Recent Trends in Electronics, Information & Communication Technology (RTEICT),
+      Bengaluru, India, 20–21 May 2016; pp. 1367–1370.
+31.   Schmidt, R.O. Multiple emitter location and signal parameter estimation. IEEE Trans. Antennas Propag. 1986, AP-34, 276–280.
+      [CrossRef]
+32.   Di Claudio, E.D.; Parisi, R. WAVES: Weighted average of signal subspaces for robust wideband direction finding. IEEE Trans.
+      Signal Process. 2001, 49, 2179–2191. [CrossRef]
+33.   Pal, P.; Vaidyanathan, P.P. A Novel Autofocusing Approach for Estimating Directions-of-Arrival of Wideband Signals. In
+      Proceedings of the 2009 43rd Asilomar Conference on Signals, Systems and Computers, Pacific Grove, CA, USA, 1–4 November
+      2009; pp. 1663–1667. [CrossRef]
+34.   Wang, H.; Kaveh, M. Coherent signal-subspace processing for the detection and estimation of angles of arrival of multiple
+      wide-band sources. IEEE Trans. Acoust. Speech Signal Process. 1985, ASSP-33, 823–831. [CrossRef]
+35.   Bo, L.K.; Xiong, J.Y.; Luo, L.Y. A Novel Wideband DOA Estimation Method Using Direction-Free Focusing Matrix. In Proceedings
+      of the 3rd International Conference on Computer Science and Network Technology (ICCSNT), Dalian, China, 12–13 October 2013;
+      pp. 1065–1069.
+36.   Hung, H.; Kaveh, M. Focussing matrices for coherent signal-subspace processing. IEEE Trans. Acoust. Speech Signal Process. 1988,
+      36, 1272–1281. [CrossRef]
+37.   Valaee, S.; Kabal, P. The optimal focusing subspace for coherent signal subspace processing. IEEE Trans. Signal Process. 1996, 44,
+      752–756. [CrossRef]
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+

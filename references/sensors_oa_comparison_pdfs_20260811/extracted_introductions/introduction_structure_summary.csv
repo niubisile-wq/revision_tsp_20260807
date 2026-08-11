@@ -1,0 +1,47 @@
+﻿"file","extracted","words","sentences","paragraphs","gap_terms","contribution","organization","first_sentence","last_para"
+"01_s23_04919_Direction_of_Arrival_Estimation_Method_Based_on_Neural_Network_with_Temporal_Structure_for.pdf","False","0","0","0","0","False","False","",""
+"02_s14_04384_Design_of_Small_MEMS_Microphone_Array_Systems_for_Direction_Finding_of_Outdoors_Moving_Veh.pdf","True","559","29","2","2","True","True","Direction finding of moving vehicles by microphone arrays is very important in unattended ground","while the UGS system is used in the battlefield. UGS generally consists of seismic, acoustic, passive
+infrared and daylight imager sensors. These are small, robust, ground-based intelligence surveillance
+and reconnaiss"
+"03_s24_00068_A_Survey_of_Sound_Source_Localization_and_Detection_Methods_and_Their_Applications.pdf","True","1187","65","7","10","False","True","The terms detection and localization have been known for many years. Localization","Sensors 2024, 24, 68                                                                                                                         3 of 25
+                                     proposed in the literature, and S"
+"04_s24_02971_Improving_the_Accuracy_of_Direction_of_Arrival_Estimation_with_Multiple_Signal_Inputs_Usin.pdf","True","889","48","3","5","False","True","Estimation with Multiple Signal               DOA estimation is an application of array signal processing [1,2]. Usually, an array","multiple signal classification (MUSIC) algorithm [6], require complex operations such as
+                         matrix eigenvalue decomposition and spectral peak searching, and a lot of computing
+                    "
+"05_s24_02344_A_Reduced_Complexity_Acoustic_Based_3D_DoA_Estimation_with_Zero_Cyclic_Sum.pdf","True","791","34","3","2","True","True","Alessio Fascista, Arne Schumann and           The precision and accuracy of an acoustic-based DoA estimation are essential across","The TDE process, however, may be plagued by several factors that introduce errors,
+                         preventing an accurate DoA estimation [11]. A low signal-to-noise ratio (SNR) [12] consti-
+                   "
+"06_s14_01918_SoundCompass_A_Distributed_MEMS_Microphone_Array_Based_Sensor_for_Sound_Source_Localizatio.pdf","True","638","35","7","2","False","False","Sound is everywhere in our daily environment, and its presence or absence has a direct effect on our","This article presents the hardware and firmware design of our prototype together with a data fusion
+technique that exploits the use of the SoundCompass in a WSN to localize noise pollution sources with
+the future aim t"
+"07_s12_13781_Source_Localization_with_Acoustic_Sensor_Arrays_Using_Generative_Model_Based_Fitting_with_.pdf","True","591","30","4","3","True","True","The development and scientific research in perceptual systems has notably grown during the last","evaluation is detailed in Section 5, and Section 6 summarizes the main conclusions and contributions of
+the paper and gives some ideas for future work."
+"08_s25_02358_On_the_Error_Metrics_Used_for_Direction_of_Arrival_Estimation.pdf","True","1185","64","16","5","True","True","Direction of arrival (DoA) estimation is a long-standing area of research extensively","recommend a meaningful and versatile error metric for 2D DoA estimation. In summary,
+                         the key contributions of this paper are as follows:
+                         鈥?   A comprehensive literature"
+"09_s23_01077_An_Acoustic_Localization_Sensor_Based_on_MEMS_Microphone_Array_for_Partial_Discharge.pdf","False","0","0","0","0","False","False","",""
+"10_s21_08031_Sound_Source_Localization_Using_a_Convolutional_Neural_Network_and_Regression_Model.pdf","False","0","0","0","0","False","False","",""
+"11_s25_00362_Virtualized_Microphone_Array_for_Moving_Sources_Mapping.pdf","True","1382","57","4","10","False","False","Since its introduction, beamforming has established itself as the leading technique for","forming. Their idea was to increase the number of measurement points by actuating,
+                        with continuous motion, the frame supporting the array during the acquisition process.
+                        "
+"12_s25_02078_Diffusion_Based_Sound_Source_Localization_Using_a_Distributed_Network_of_Microphone_Arrays.pdf","True","3206","201","51","4","True","True","of penalty factors to scale the contribution of noisy arrays, is given by","1.98                                            1.98                                                1.98                                        1.98
+                                                                      "
+"13_s21_01591_A_Robust_Steered_Response_Power_Localization_Method_for_Wireless_Acoustic_Sensor_Networks_.pdf","True","1101","53","4","6","True","True","Academic Editor: Raquel                        With the rapid development of communication technology and mobile computing","procedure for band-pass GCCs is then designed, which uses the complex wavelet functions
+                         in multiple sub-bands to filter the GCC and averages the envelopes of the filtered GCCs
+                 "
+"14_s24_07390_Enhancing_Direction_of_Arrival_Estimation_with_Multi_Task_Learning.pdf","True","777","40","3","1","False","True","Direction-of-Arrival (DOA) estimation is a task that finds applications in various","or distributed over multiple channels using CNNs [18,25], while others utilize complex-
+                         valued spatiotemporal neural networks [7]. Conversely, some methods directly use the
+                    "
+"15_s24_02701_Research_on_a_Sound_Source_Localization_Method_for_UAV_Detection_Based_on_Improved_Empiric.pdf","True","654","37","4","6","False","False","doi.org/10.3390/s24092701                     In military, civilian, and anti-terrorism sectors, precise detection of micro-UAV lo-","Figure 1. Positioning flowchart.
+                                 Figure 1. Positioning flowchart."
+"16_s25_01928_Performance_Enhancement_of_Drone_Acoustic_Source_Localization_Through_Distributed_Micropho.pdf","True","931","43","4","8","True","False","Revised: 21 February 2025                      In recent years, the field of drone technology has experienced remarkable advance-","fectively mitigates the computational burden while maintaining high accuracy, particularly
+                         for high-altitude drone localization.
+                               In this study, we propose a local"
+"17_s23_06984_Direction_of_Arrival_Estimation_of_Coherent_Wideband_Sources_Using_Nested_Array.pdf","False","0","0","0","0","False","False","",""
+"18_s24_04696_Features_for_Evaluating_Source_Localization_Effectiveness_in_Sound_Maps_from_Acoustic_Came.pdf","True","900","38","3","5","False","True","The rapid development of computationally efficient and technological improvements","The increase in applications and the consequent commercialization of ACs has led
+                         to the development of different models and brands. However, all ACs create a sound
+                         map "
+"19_s17_00230_Wideband_Direction_of_Arrival_Estimation_in_the_Presence_of_Unknown_Mutual_Coupling.pdf","True","621","28","3","6","True","True","Wideband antenna arrays have attracted tremendous interest in various fields including radar,","Compared to the narrowband situations, DOA estimation for wideband ULA in the presence of
+unknown mutual coupling seems to be more difficult, since mutual coupling is a frequency-dependent
+phenomenon [15鈥?7]. In [18], "
+"20_s22_04021_Acoustic_Estimation_of_the_Direction_of_Arrival_of_an_Unmanned_Aerial_Vehicle_Based_on_Fre.pdf","False","0","0","0","0","False","False","",""

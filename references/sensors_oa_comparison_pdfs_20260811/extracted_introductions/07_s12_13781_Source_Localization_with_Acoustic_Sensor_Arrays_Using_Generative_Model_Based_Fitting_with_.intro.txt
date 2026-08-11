@@ -1,0 +1,51 @@
+﻿The development and scientific research in perceptual systems has notably grown during the last
+decades. The aim of perceptual systems is to automatically analyze complex and rich information taken
+Sensors 2012, 12                                                                                    13782
+
+
+from different sensors. These systems stem from basic sensor technologies, reaching the knowledge
+frontier in signal processing and pattern recognition research areas.
+    On top of perceptual systems, the idea of using sensors to analyze the real world has emerged in
+different scientific disciplines such as 鈥渦biquitous computing鈥?[1], 鈥渟mart rooms鈥?[2] or 鈥渋ntelligent
+spaces鈥?[3]. All these disciplines lay stress on the idea of systems with interaction capabilities that can
+analyze human activities and provide services.
+    A basic but important milestone inside these disciplines is the development of sensor technologies
+able to localize humans in indoor environments. Localization of humans has a tremendous potential
+impact in diverse applied fields, opening new ways in how humans interact with machines. One
+important factor in indoor localization is the user awareness of the sensors used. Non-invasive
+technologies are preferred in this context, so that no electronic or passive devices are to be carried
+by humans for localization. The two non-invasive technologies that have been mainly used in indoor
+localization are those based on video systems and acoustic sensors.
+    Video systems provide very rich information at a low cost on the sensor side. However, video analysis
+is a complex problem and needs a lot of effort to build robust and reliable systems. In recent years, there
+are many publications focused on video-based indoor localization systems for humans [4,5], robots [6],
+and object recognition systems [7].
+    Acoustic sensors give also very rich information as humans communicate mainly with speech. As in
+video, there is also a considerable amount of publications focused on obtaining the exact position of any
+active acoustic source in a scene [8,9]. Video and audio technologies are in fact very complementary in
+many ways [10].
+    This paper focuses on audio-based localization in a very general scenario, where unknown wide-band
+audio sources (e.g., human voice) are captured by a set of microphone arrays placed in known positions.
+The main objective of the paper is to use the signals captured by the microphone arrays to automatically
+obtain the position of the acoustic sources detected. Especially relevant in practice are the methods based
+on computing the Steered Response Power (SRP) [11] of the signals captured in microphones arrays.
+These approaches have proved to be successful for localization in reverberant and noisy scenarios [12].
+    This paper proposes a simple generative model to explain SRP measurements in environments
+equipped with any combination of microphone arrays. The main contribution of the paper is to use an
+optimization approach to fit the generative model to noisy SRP data, exploiting the fact that only a few
+speakers are expected to be active at the same time. This simple idea is modeled with sparse constraints
+in the optimization cost, and combined with subspace filtering. The paper shows that this model-based
+approach can be used to notably improve the localization results of the state-of-the-art methods based
+on SRP-PHAT. Although this proposal is developed and evaluated for speech signals, the authors believe
+that it is general enough to be easily extended to other wideband and narrowband acoustic signals.
+
+1.1. Paper Structure
+
+   The paper is structured as follows. In Section 2 we provide an extensive study of the state-of-the-art
+in acoustic source localization and optimization methods. Section 3 describes the proposed generative
+model and Section 4 deals with the optimization strategy to fit the model to real data. The experimental
+Sensors 2012, 12                                                                                  13783
+
+
+evaluation is detailed in Section 5, and Section 6 summarizes the main conclusions and contributions of
+the paper and gives some ideas for future work.

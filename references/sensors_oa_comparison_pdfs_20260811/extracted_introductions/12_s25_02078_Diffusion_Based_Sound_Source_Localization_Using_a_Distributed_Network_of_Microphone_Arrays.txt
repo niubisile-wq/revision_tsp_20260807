@@ -1,0 +1,2165 @@
+Article
+
+Diffusion-Based Sound Source Localization Using a Distributed
+Network of Microphone Arrays
+Davide Albertini               , Alberto Bernardini * , Gioele Greco                and Augusto Sarti
+
+                                           Dipartimento di Elettronica, Informazione e Bioingegneria, Politecnico di Milano, 20133 Milan, Italy;
+                                           davide.albertini@polimi.it (D.A.); gioele.greco@polimi.it (G.G.); augusto.sarti@polimi.it (A.S.)
+                                           * Correspondence: alberto.bernardini@polimi.it
+
+                                           Abstract: Traditionally, microphone array networks for 3D sound source localization rely
+                                           on centralized data processing, which can limit scalability and robustness. In this article,
+                                           we recast the task of sound source localization (SSL) with networks of acoustic arrays as a
+                                           distributed optimization problem. We then present two resolution approaches of such a
+                                           problem; one is computationally centralized, while the other is computationally distributed
+                                           and based on an Adapt-Then-Combine (ATC) diffusion strategy. In particular, we address
+                                           3D SSL with a network of linear microphone arrays, each of which estimates a stream of
+                                           2D directions of arrival (DoAs) and they cooperate with each other to localize a single
+                                           sound source. We develop adaptive cooperation strategies to penalize the arrays with
+                                           the most detrimental effects on localization accuracy and improve performance through
+                                           error-based and distance-based penalties. The performance of the method is evaluated
+                                           using increasingly complex DoA stream models and simulated acoustic environments char-
+                                           acterized by various levels of reverberation and signal-to-noise ratio (SNR). Furthermore,
+                                           we investigate how the performance is related to the connectivity of the network and show
+                                           that the proposed approach maintains high localization accuracy and stability even in
+                                           sparsely connected networks.
+
+                                           Keywords: sound source localization; wireless acoustic sensor networks; ATC diffusion;
+                                           microphone array processing
+
+
+Academic Editors: Hector Eduardo
+Roman and Jingjing Wang                    1. Introduction
+Received: 12 February 2025
+                                                In recent years, networks of distributed microphone arrays have gained popularity
+Revised: 20 March 2025
+                                           and have been used in various acoustic signal processing applications [1–9]. One of the
+Accepted: 24 March 2025
+Published: 26 March 2025
+                                           most important tasks of these networks is sound source localization (SSL) and tracking,
+                                           which can be a primary task or support other algorithms for which the position of one or
+Citation: Albertini, D.; Bernardini,
+A.; Greco, G.; Sarti, A. Diffusion-Based
+                                           more sound sources is valuable information [10–17]. Typical application scenarios for SSL
+Sound Source Localization Using a          methods are audio surveillance, video conferencing, and automotive systems [3,18,19].
+Distributed Network of Microphone               The SSL problem has been extensively studied in the literature on distributed mi-
+Arrays. Sensors 2025, 25, 2078.            crophone arrays, and several approaches can be classified based on the type of acoustic
+https://doi.org/10.3390/s25072078
+                                           parameter used for localization [1]. Examples of acoustic parameters used for SSL are time
+Copyright: © 2025 by the authors.          delay between microphones [10–12,16,20], measurements of sound energy [21,22], power
+Licensee MDPI, Basel, Switzerland.         measures obtained through beamforming techniques [13,17,23], and estimation of the di-
+This article is an open access article
+                                           rection of arrival (DoA) of sound sources [14,24–29]. More recently, techniques based on
+distributed under the terms and
+                                           deep learning have used latent space features to map acoustic signals to the position of
+conditions of the Creative Commons
+Attribution (CC BY) license
+                                           sound sources [15].
+(https://creativecommons.org/                   In this manuscript, we focus on SSL methods that utilize DoAs, which are defined
+licenses/by/4.0/).                         as either one angle (in 2D space) or two angles (in 3D space), indicating the direction of
+
+
+Sensors 2025, 25, 2078                                                                                                 https://doi.org/10.3390/s25072078
+Sensors 2025, 25, 2078                                                                                              2 of 23
+
+
+
+                         a sound source with respect to a reference direction. In particular, we focus on the SSL
+                         framework introduced in [24], which allows 3D SSL using only 2D DoA measurements.
+                         This approach is advantageous because 2D DoAs can be computed quite efficiently, and
+                         are therefore well suited for low-cost, low-power microphone arrays commonly used in
+                         microphone array networks.
+                               Regardless of the chosen acoustic parameters for SSL, most methods are based on
+                         optimization problems, where the goal is to fit a sound propagation model with acoustic
+                         measurements or features extracted from acoustic arrays [1]. Traditionally, SSL methods
+                         use centralized processing to solve the aforementioned optimization problems, where data
+                         from all arrays in the network are collected and processed by a dedicated node, often
+                         referred to as the Fusion Center, which then performs localization [1]. As a result, systems
+                         of this kind have a critical point of failure (i.e., the Fusion Center) that must also guarantee a
+                         communication bandwidth high enough to process measurements from all sensor nodes [3].
+                         Therefore, there is a growing interest in developing computationally distributed solutions
+                         that allow for estimation of the quantities of interest (e.g., the position of a sound source) by
+                         distributing the computational load to all acoustic arrays and leveraging their cooperation
+                         to achieve better performance. In addition, distributed approaches are desirable due to
+                         their higher scalability, robustness, and low power consumption [30].
+                               Computationally distributed approaches in microphone array networks have been
+                         investigated for various acoustic signal processing tasks, including signal estimation [31,32],
+                         beamforming techniques [5,33], active noise control [34], and acoustic echo cancellation [35].
+                         However, to the best of our knowledge, few computationally distributed SSL methods have
+                         been proposed, and they are mostly limited to 2D environments [17,36,37].
+                               Recently, the authors of the present manuscript, building on the centralized frame-
+                         work for 3D SSL with 2D DoAs of [24], proposed a computationally distributed 3D SSL
+                         method [38] that uses a network of planar microphone arrays. In [38], SSL is described as a
+                         distributed minimization problem and is approached with an Adapt-Then-Combine (ATC)
+                         diffusion strategy [30,39]. This, in turn, has two major advantages over [24]. Firstly, the ap-
+                         proach is computationally distributed and divides the computational load across the arrays.
+                         Second, the approach is adaptive, i.e., each array handles a stream of 2D DoAs instead of
+                         single DoA measurements as in [24]. This allows the microphone array network to adapt
+                         to changes in the distribution of DoA streams, which are usually influenced by noise and
+                         unfavorable acoustic effects, and learn their statistical moments. As a result, localization
+                         accuracy can be improved by penalizing arrays that acquire unreliable measurements. By
+                         responding to DoA streams, the tracking of sound sources is also automatically integrated
+                         into this approach, under the assumption that the sound source moves relatively slowly.
+                               In this manuscript, we extend the work of the conference paper [38] in several ways.
+                         With respect to [38], which considers a simple DoA stream model based on the assumption
+                         that the acoustic environment is anechoic, this manuscript introduces more sophisticated
+                         DoA stream models, along with applications of the method in simulated reverberant
+                         environments. Building on these extensions, we propose a new set of data exchange
+                         policies between acoustic arrays that are specifically tailored to significantly improve
+                         localization accuracy in more complex acoustic scenarios. Moreover, the work in [38]
+                         considered just a fully connected network topology, where each node is directly connected
+                         to every other node. In this manuscript, we consider different connected topologies and
+                         investigate how performance is affected when network connectivity is gradually reduced.
+                         Our results show that the performance degradation is negligible as long as a connected
+                         network topology is considered. This emphasizes the effectiveness and resilience of the
+                         proposed distributed approach. We also test the robustness of the proposed approach at
+                         different reverberation levels and signal-to-noise ratios (SNRs). We show that our method
+Sensors 2025, 25, 2078                                                                                                  3 of 23
+
+
+
+                         converges even under challenging conditions and show a way to control the stability of the
+                         position estimate after convergence.
+                              The manuscript is structured as follows. Section 2 introduces the SSL framework used
+                         throughout the paper and formulates the SSL task as an optimization problem. Section 3
+                         discusses a centralized solution to this optimization problem that is able to handle streams
+                         of DoAs and penalize noisy arrays. Section 4 presents a computationally distributed
+                         approach that uses an ATC diffusion strategy to solve the SSL problem. This section
+                         also introduces new cooperation strategies between array nodes to improve performance.
+                         Section 5 evaluates the accuracy and robustness of the proposed methods, while Section 6
+                         examines the convergence speed and steady-state stability of the approach. Section 7
+                         assesses the resilience of the method under reduced network connectivity. Finally, Section 8
+                         offers concluding remarks and discusses potential future developments.
+
+                         2. Background on 3D Sound Source Localization with Linear
+                         Microphone Arrays
+                               We tackle the problem of localizing a sound source in a 3D space using a network of
+                         linear microphone arrays, where each array measures a 2D DoA. Let us consider an acoustic
+                         environment in which a single sound source is located at the coordinates s = [s x , sy , sz ] T .
+                         Let us also consider K spatially distributed linear microphone arrays whose reference
+                         points are located at the coordinates mk = [mk,x , mk,y , mk,z ] T for k = 1, . . . , K. Each array is
+                         oriented according to a unit vector vk = [cos αk cos β k , sin αk cos β k , sin β k ] T , where αk and
+                         β k stand for the azimuth and elevation angle, respectively. The goal is to determine the
+                         position of the sound source based on the DoAs detected by the microphone arrays.
+
+                         2.1. Sound Source Localization Framework
+                              Similarly to the work in [24], in this work we approach 3D SSL with linear arrays
+                         by performing 2D DoA triangulation in the same plane as the sound source; namely, the
+                         plane defined by z = sz . The goal of triangulation for SSL is to determine the location
+                         of the sound source as the intersection of acoustic rays emanating from the source and
+                         passing through the microphone arrays, where the acoustic rays are parameterized by the
+                         position of the array and its DoA estimate. Since in our context the triangulation takes
+                         place on the plane z = sz , this poses a challenge as the acoustic rays from the source to the
+                         microphone arrays do not normally lie on this plane. Therefore, we consider the projection
+                         of the microphone arrays onto the plane z = sz . The coordinates of the projected arrays’
+                         reference points are denoted as m′ k = [m′k,x , m′k,y , sz ] T . To ensure the correctness of this
+                         approach, each projected array must preserve the 2D DoA ϑk = θk + αk , where θk is the
+                         local DoA estimate of the array. The distance of the array to the sound source must also
+                         be preserved after projection, i.e., ||s − mk || = ||s − m′ k ||. Given these constraints, the
+                         projection of each array depends on the sound source position s, and the coordinates are
+                         computed as [24]                                       q
+                                                        m′k,x = s x − Ck Pk + Qk       Dk − Ck2 ,
+                                                                                   q                                       (1)
+                                                         m′k,y = sy − Ck Qk − Pk       Dk − Ck2 ,
+
+                         where
+
+                                                       Ck = vkT (s − mk ),   Dk = ∥ s − m k ∥ 2 ,
+                                                       Pk = cos αk ,         Qk = sin αk .
+
+                         A representation of a projected array and the corresponding local DoA is shown in Figure 1.
+Sensors 2025, 25, 2078                                                                                                         4 of 23
+
+
+
+                              Having defined the parameters of the projected arrays, we can determine the acoustic
+                         rays required for triangulation on the plane z = sz . An acoustic ray intersecting a sound
+                         source and a projected microphone array k is described by
+
+                                                                   ak s x + bk sy + ck = 0,                                        (2)
+
+                         where ak , bk , and ck are parameterized in terms of the DoA ϑk of the array as
+                                                         
+                                                          ak = sin(ϑk )
+                                                         
+                                                         
+                                                           bk = − cos(ϑk )                                                         (3)
+                                                         
+                                                         c = m′ cos(ϑ ) − m′ sin(ϑ ) .
+                                                         
+                                                            k    k,y       k k,x   k
+
+
+
+
+                         Figure 1. A projected microphone array centered at m′k , and orientation versor v′k = [cos αk , sin αk , 0] T
+                         measures the DoA θk of a sound source located at s in the far field.
+
+                              However, in a real acoustic scenario, Equation (2) is generally not satisfied due to the
+                         error introduced by the DoA estimation process and adverse room acoustic phenomena.
+                         Nevertheless, from Equation (2), we can derive an error function that measures the agree-
+                         ment between the measurements of each array and the assumed acoustic ray propagation
+                         model. Therefore, we define the fitting error of each array DoA measure as
+
+                                                      ek (s, ϑk ) = sin ϑk s x − cos ϑk sy + ck (s, ϑk ).                          (4)
+
+                         Employing the fitting error of each array in (4), we can express the considered SSL task by
+                         writing the following optimization problem:
+
+                                                                                         K
+                                                       arg min J glob (s) = arg min ∑ ek (s, ϑk )2
+                                                              s                     s
+                                                                                        k =1
+                                                                                                                                   (5)
+                                                                                          K
+                                                                           = arg min ∑ Jk (s, ϑk )
+                                                                                    s
+                                                                                        k =1
+
+                         where we use Jk (s, ϑk ) = ek (s, ϑk )2 to denote the local cost function of array k. Consequently,
+                         by minimizing the global cost Jglob (s), we aim to find the source location s that best fits all
+                         measured DoAs across the network.
+
+                         2.2. Centralized Resolution Approach Presented in [24]
+                              A centralized solution to the optimization problem (5) can be obtained by using the
+                         following Gauss–Newton iterative method [24]:
+
+                                                             si = si−1 − [∇e(si−1 )]† e(si−1 )                                     (6)
+Sensors 2025, 25, 2078                                                                                                                     5 of 23
+
+
+
+                         where e(si ) = [e1 (si , ϑ1 ), e2 (si , ϑ2 ), . . . , eK (si , ϑK )] T , si = [s x,i , sy,i , sz,i ] T is the position es-
+                         timate at iteration index i, † denotes the Moore–Penrose matrix inverse operator, and
+                         ∇e(s) = [∇e1 (s, ϑ1 ), . . . , ∇eK (s, ϑK )] T is the error gradient vector with elements
+                                                                                                                 T
+                                                                   ∂ek (s, ϑk ) ∂ek (s, ϑk ) ∂ek (s, ϑk )
+                                                    ∇ek (s, ϑk ) =             ,            ,                          .
+                                                                       ∂s x         ∂sy          ∂sz
+
+                         Although the approach converges to a solution quite quickly [24], it has several limitations
+                         in terms of flexibility and localization performance. Regarding flexibility, Ref. [24] is
+                         designed for single DoA measurements and remains an “instantaneous” approach that
+                         is not able to learn from data streams and to adapt accordingly. Moreover, since it is
+                         computationally centralized, its scalability and robustness are limited. As far as localization
+                         performance is concerned, Ref. [24] lacks a mechanism to scale the contribution of indi-
+                         vidual array measurements, preventing the penalization of arrays that negatively impact
+                         localization accuracy.
+
+                         2.3. Distributed Resolution Approach presented in [38]
+                              Our previous conference paper [38] presents a computationally distributed approach
+                         based on ATC diffusion. It is designed starting from the theoretical framework established
+                         in [24], adapting it to DoA streams while incorporating a mechanism to penalize arrays
+                         with the most detrimental effects on localization. However, Ref. [38] is also characterized
+                         by important limitations. Firstly, only anechoic environments were considered for the
+                         performance evaluation, resulting in a simple DoA stream model. Moreover, only fully
+                         connected topologies were considered and no studies on the performance of networks with
+                         reduced connectivity were presented.
+
+                         3. Adaptive Sound Source Localization
+                              We first present a computationally centralized approach to solving the 3D SSL problem
+                         outlined in Section 2. This method improves upon the one proposed in [24] by incorpo-
+                         rating penalty factors to scale down the contribution of arrays that negatively impact the
+                         localization task. In preparation for this discussion, we briefly describe the network model.
+
+                         3.1. Network Topology
+                               Let us assume the K microphone arrays are connected by a network topology modeled
+                         as a digraph, where the nodes represent the microphone arrays and the edges represent
+                         communication links between the node pairs. We define the neighborhood of a node k as
+                         the set Nk of all nodes connected to k by an edge. Given two neighboring nodes k and l, a
+                         non-negative scalar wlk is used by node k to scale the data it receives from node l, and can
+                         be interpreted as the degree of trust node k assigns to node l, and the converse holds for
+                         wkl . A depiction of a network of this sort is shown in Figure 2. We can collect the scaling
+                         coefficients of the entire network into an K × K combination matrix W = [wlk ].
+                               To enforce convergence and stability properties, it is common to require W to be a
+                         left-stochastic and primitive matrix [39,40]. Left-stochasticity is enforced by requiring all
+                         columns of W to sum to one. Additionally, we impose a strongly connected topology,
+                         ensuring a path exists between any two nodes and that at least one node is connected to
+                         itself. This last condition automatically guarantees that W is primitive [30].
+Sensors 2025, 25, 2078                                                                                             6 of 23
+
+
+
+
+                         Figure 2. Example of network topology with K microphone arrays. The green area highlights the
+                         neighborhood Nk of agent k.
+
+                         3.2. Centralized Adaptive SSL
+                              A first step towards a more general SSL problem formulation of (5), which enables the
+                         introduction of penalty factors to scale the contribution of noisy arrays, is given by
+
+                                                                                     K
+                                                  arg min J weight (s) = arg min ∑ qk Jk (s, ϑk ).                    (7)
+                                                         s                      s
+                                                                                    k =1
+
+                         This more general problem formulation leads to different solutions compared to the un-
+                         weighted problem in (5). The solutions of these two optimization problems coincide only if
+                         the qk terms are equal or if the local costs are minimized at the same location [30]. How-
+                         ever, in the SSL framework under consideration, this is not the case. From the theory of
+                         adaptive networks, we know that the solution of (7) can be interpreted as a Pareto-optimal
+                         solution [40]. Different choices of the scaling factors qk will lead to different Pareto-optimal
+                         solutions. From now on, we denote a Pareto-optimal solution with s∗ , which we also
+                         call the network’s limit point. It is important to emphasize that the limit point s∗ does not
+                         necessarily correspond to the actual position of the source, since in real scenarios biases of
+                         DoA estimations lead to different solutions.
+                               For the solution of (7), we here consider a centralized approach based on stochastic
+                         gradient descent (SGD) and characterized by the following iteration:
+
+                                                                          K
+                                                         si = si−1 − ∑ qk ∇s Jk (si−1 , ϑk,i )                        (8)
+                                                                         k =1
+
+                         where ∇s denotes the gradient operator with respect to s. Unlike in Equation (6), here the
+                         instantaneous DoA measurements at each node are replaced by DoA streams, i.e., ϑk = ϑk,i ,
+                         which endows the approach with learning and adaptation capabilities. Note also that the
+                         use of DoA streams leads to perturbations during descent to a Pareto-optimal solution s∗ .
+                         These perturbations are inherent in SGD-based approaches, as the local costs and thus the
+                         global cost function are evaluated with noisy DoA measures. As a result, the network never
+                         fully reaches s∗ , but continues to orbit around this solution after an initial transient.
+                              Without loss of generality, we express qk as qk = µk pk (W), where µk is an array-specific
+                         parameter, while pk (W) depends on the network topology. This leads to the following
+                         centralized approach:
+
+                                                                   K
+                                                   si = si−1 − ∑ µk pk (W)∇s Jk (si−1 , ϑk,i ).                       (9)
+                                                                  k =1
+Sensors 2025, 25, 2078                                                                                                  7 of 23
+
+
+
+                         Here, µk > 0 is a step-size parameter, and is used to determine the adaptation speed for each
+                         array. Instead, pk (W) is set as the kth entry of the Perron eigenvector of the combination
+                         matrix W. Since we constrain W to be left-stochastic and primitive, the existence of the
+                         Perron eigenvector is guaranteed by the Perron–Frobenius theorem [41]. More precisely,
+                         the eigenvector satisfies
+
+                                                     Wp = p,         1 T p = 1,   pk > 0,      k = 1, . . . , K.          (10)
+
+                         This specific choice of pk (W) aligns with the goal of obtaining the equivalent centralized
+                         implementation of the distributed diffusion ATC approach described in [38], which con-
+                         siders only fully connected networks. Specifically, this choice ensures that the centralized
+                         SGD approach of (9) yields the same iterates si of the corresponding fully connected dis-
+                         tributed implementation, having as its combination matrix W [39]. The process of setting
+                         the combination weights in W in order to scale noisy arrays is described in Section 4.2.
+
+                         4. ATC Diffusion Sound Source Localization
+                              In this section, we extend the computationally distributed approach of [38] to solve
+                         the problem in (7). First, we revisit the ATC diffusion-based 3D SSL approach of [38]. Then,
+                         we introduce novel cooperation strategies and propose two metrics to evaluate distributed
+                         approaches for SSL.
+
+                         4.1. ATC SSL Algorithm
+                              According to [38], a computationally distributed solution to (7) can be found by employing
+                         a distributed version of the SGD, called Adapt-Then-Combine (ATC) diffusion [30]. The ATC
+                         diffusion method consists of two steps. In the adapt step, a local SGD step is performed by
+                         each node. In the combine step, each node combines the results of its neighbors. Applying
+                         ATC diffusion to the problem in Equation (7) leads to the following recursion, defined for
+                         each agent k:               
+                                                               k,i −1 − µk ∇s Jk ( sk,i −1 , ϑk,i )
+                                                     ψ = s
+                                                        k,i
+                                                                                                    .                (11)
+                                                     sk,i = ∑
+                                                               l ∈Nk wlk ψl,i
+
+                         As each local cost function in (5) is a quadratic term, its gradient can be expressed as
+
+                                                           ∇s Jk (s, ϑk ) = 2ek (s, ϑk )∇s ek (s, ϑk ).                   (12)
+
+                         Therefore, we can rewrite (11) as
+                                           
+                                                      k,i −1 − 2µk ek ( sk,i −1 , ϑk,i )∇s ek ( sk,i −1 , ϑk,i )
+                                           ψ = s
+                                              k,i
+                                                                                                                          (13)
+                                           sk,i = ∑         wlk,i ψ
+                                                             l ∈Nk         l,i
+
+
+                         where                                                                                     
+                                                              − ak ( Qk Θk,x − vk,x Pk ) + bk ( Pk Θk,x + vk,x Qk )
+                                           ∇s ek (s, ϑk ) =  − ak ( Qk Θk,y − vk,y Pk ) + bk ( Pk Θk,y + vk,y Qk )      (14)
+                                                                                                                   
+                                                              − ak ( Qk Θk,z − vk,z Pk ) + bk ( Pk Θk,z + vk,z Qk )
+                         and
+                                                                 s j − mk,j − vk,j Ck
+                                                       Θk,j =         q                  with j = x, y, z.                (15)
+                                                                        Dk − Ck2
+
+                         It is worth noting that the quantities ak and bk depend on the instantaneous DoA measures
+                         ϑk,i , while the quantities Ck and Dk depend on the previous array position estimate sk,i−1 ,
+                         but such dependencies have been omitted for the sake of readability.
+Sensors 2025, 25, 2078                                                                                               8 of 23
+
+
+
+                              From Equation (13), we also note that there are two sets of tunable parameters that
+                         can influence the dynamics of the ATC diffusion recursion, namely, the step-size parameter
+                         µk and the combination weights wlk . Both parameters influence the solution of the problem
+                         in Equation (7), leading to different Pareto-optimal solutions s∗ [40]. From this point on,
+                         we assume a uniform step-size parameter µk = µ across all nodes, so that it no longer
+                         influences the attained solutions s∗ . Instead, combination weights wlk are set to achieve
+                         different limit point solutions s∗ [30,39], and we refer to the policies for determining these
+                         coefficients as combination policies. In the context of SSL, it is desirable to adjust these
+                         coefficients to obtain limit point solutions s∗ that are closer to the actual sound source,
+                         thereby increasing localization accuracy.
+                              In the case where the network is fully connected, and thus no non-zero weights are
+                         present in the combination matrix W, it is worth noting that each node could potentially
+                         compute the centralized implementation discussed in Section 3.2. This implementation
+                         is characterized by the same localization accuracy and convergence behavior as the dis-
+                         tributed, fully connected implementation.
+
+                         4.2. Adaptive Combination Policies
+                              We now discuss how combination policies can be used to improve the localization
+                         accuracy of the proposed distributed SSL method. In general, we can distinguish two
+                         classes of combination policies: one where the combination coefficients are kept constant
+                         and one where they change from iteration to iteration [30]. In this paper, we focus on the
+                         latter case and thus refer to the resulting combination strategies as adaptive combination
+                         strategies. The main idea is to adaptively adjust the combination weights in the matrix
+                         W to penalize arrays that have the most detrimental effect on localization accuracy by
+                         assigning them small combination weights. To achieve this goal, at each iteration i, each
+                         agent k assigns a penalty term γl,i , with l ∈ Nk , to its neighbors as
+
+                                                             γl,i = (1 − ζ )γl,i−1 + ζ φl,i ,                          (16)
+
+                         where φl,i is an arbitrary penalty factor for the current iteration and 0 ≤ ζ ≤ 1 is a forget
+                         rate that smooths the penalty factors. Then, the combination weights assigned by node k to
+                         its neighbors are calculated as follows:
+                                                                                    −1
+                                                              1
+                                                               γl,i   ∑l ∈Nk γ1l,i          ,   if l ∈ Nk
+                                                   wlk,i =                                                             (17)
+                                                             0,      otherwise
+
+                         where we normalize the weights so that the resulting combination matrix is left-stochastic.
+                         Penalty factors can be chosen in several ways. Below, we propose three different combina-
+                         tion policies aimed at increasing the localization accuracy of ATC diffusion SSL and discuss
+                         their applicability.
+
+                         4.2.1. Error Penalty Factor
+                              The first penalty factor we propose utilizes the fitting errors of neighboring nodes. At
+                         each iteration, each agent k penalizes its neighbors based on |el (sl,i−1 , ϑl,i )|, where l ∈ Nk .
+                         This penalty factor represents the absolute value of the fitting error between the source
+                         position estimate and the data measurements from the neighboring nodes. Thus, the
+                         penalty factor is calculated as follows:
+
+                                                                φl,i = |el (sl,i−1 , ϑl,i )|,                          (18)
+
+                         and then smoothed according to Equation (16).
+Sensors 2025, 25, 2078                                                                                             9 of 23
+
+
+
+                         4.2.2. Cost Penalty Factor
+                              Another option is to utilize the values of the cost functions associated with the neigh-
+                         bors of each node as a penalty factor. As the cost function is defined as a quadratic error,
+                         each agent can employ the following penalty factor for its neighbors:
+
+                                                      φl,i = Jl (sl,i−1 , ϑl,i ) = e2l (sl,i−1 , ϑl,i ).             (19)
+
+                         Furthermore, assuming a uniform step size among all nodes, i.e., µl = µk = µ, and a
+                         fully connected network topology, it is possible to verify that the policy resulting from
+                         the employment of this penalty factor corresponds to the well-known neighbor-centered
+                         adaptive relative variance combination policy [30] from adaptive networks theory.
+
+                         4.2.3. Distance Penalty Factor
+                              As a last option, we propose to use the distance between each array and the predicted
+                         position of the sound source as the penalty factor. This is because, especially in reverberant
+                         environments, distant sources are expected to impair the DoA estimation methods more
+                         than nearby sources. Furthermore, distant arrays impair the localization more than nearby
+                         arrays for the same DoA error. Therefore, we may use the following penalty factor:
+
+                                                               φl,i = ∥ml − sl,i−1 ∥2 .                              (20)
+
+                               Regardless of which approach is used to determine the combination weights, each
+                         of the proposed policies requires the exchange of additional parameters between agents.
+                         Without any combination policies, nodes only exchange their estimates for the position
+                         of the sound source during the combine step of the ATC diffusion iteration. Similarly,
+                         the distance penalty does not require any additional data exchange if we assume that
+                         self-localization is performed once before SSL, allowing each node to know the positions of
+                         all its neighbors. Instead, when using either the error penalty in Equation (18) or the cost
+                         penalty in Equation (19), an additional parameter, namely, el (sl,i−1 , ϑl,i ), must be exchanged
+                         between neighboring nodes. However, even if the additional parameter el (sl,i−1 , ϑl,i ) is
+                         exchanged, the communication bandwidth of each agent remains small unless data are
+                         exchanged very frequently.
+                               To summarize the proposed approach, Algorithm 1 provides the pseudocode for each
+                         agent, detailing the iterative application of diffusion-based SSL and the combination policy.
+                         Complementing this, Figure 3 presents the corresponding block scheme.
+
+                         Algorithm 1 Diffusion-Based SSL With Linear Arrays
+                           %For each array, at each new iteration i, do
+                           %Adapt Step
+                           ψk,i = sk,i−1 − 2µk ek (sk,i−1 , ϑk,i )∇s ek (sk,i−1 , ϑk,i )
+                           %Select Combination Strategy
+                           for each neighbor l ∈ Nk do
+                              %Compute Penalty Factor φl,i according to (18)–(20)
+                              γl,i = (1 − ζ )γl,i−1 + ζ φl,i
+                                                        −1
+                              wlk,i = γ1 ∑l ∈Nk γ1           , if l ∈ Nk
+                                        l,i         l,i
+                           end for
+                           %Combine Step
+                           sk,i = ∑l ∈Nk wlk,i ψl,i
+Sensors 2025, 25, 2078                                                                                              10 of 23
+
+
+
+
+                         Figure 3. Schematic of the ATC diffusion-based SSL for node k in an example topology. Each
+                         node updates its local estimate (adapt step) and then merges intermediate estimates from neighbors
+                         (combine step) using an adaptive combination policy.
+
+                         4.3. Metrics
+                              To evaluate the performance of distributed SSL and the effectiveness of the different
+                         combination strategies, we introduce two metrics, namely, the mean absolute error (MAE)
+                         and the mean squared deviation (MSD). Both metrics are used to describe the steady-
+                         state behavior of the network and are calculated for each sensor node. An averaged
+                         version of these metrics across all nodes can be used to evaluate the global performance of
+                         the network.
+
+                         4.3.1. Mean Absolute Error
+                             The MAE evaluates localization accuracy by evaluating the error between the predicted
+                         source position and the actual position of the sound source, which we define as sGT .
+                         Mathematically, we define the node and the network MAE as
+
+                                                           MAEk ≜ lim E∥sk,i − sGT ∥,
+                                                                   →∞
+                                                                  i−
+
+                                                                      1 K                                              (21)
+                                                                      K k∑
+                                                         MAEavg ≜           MAEk ,
+                                                                         =1
+
+                         respectively. In practice, we cannot use the theoretical definitions of the MAE as in
+                         Equation (21) because these require averaging over an infinite number of iterations. There-
+                         fore, in this paper, we estimate the MAE by stopping the diffusion-based SSL algorithm after
+Sensors 2025, 25, 2078                                                                                         11 of 23
+
+
+
+                         Imax >> 1 iterations to ensure that the network has reached a steady state and estimate the
+                         node and network MAE as
+                                                                   Imax
+                                                      [k ≜ 1
+                                                           Nit i= I ∑− N k,i
+                                                      MAE               ∥s − sGT ∥
+                                                                         max       it
+                                                                                                                  (22)
+                                                                     K
+                                                    [ avg ≜ 1 ∑ MAE
+                                                    MAE            [k
+                                                            K k =1
+
+                         where Nit denotes the number of steady-state iterations.
+
+                         4.3.2. Mean Square Deviation
+                             MSD evaluates the stability properties of diffusion methods [30] by quantifying the
+                         mean squared error (MSE) between each node’s iteration at steady state and the estimated
+                         network limit point. We define the MSD of each node and that of the entire network as
+
+                                                          MSDk ≜ lim E∥sk,i − s∗ ∥,
+                                                                  →∞
+                                                                 i−
+
+                                                                      1 K                                         (23)
+                                                                      K k∑
+                                                        MSDavg ≜            MSDk .
+                                                                         =1
+
+                         Similarly to before, we cannot use the theoretical definitions of MSD as in Equation (21)
+                         because we do not know the limit point of the network s∗ and the definitions are averages
+                         over an infinite number of iterations. Moreover, it is often more interesting to show “in-
+                         stantaneous” values of the MSD, which show how the deviations of the iterates around the
+                         reached network limit points evolve over time. In this sense, we define the “instantaneous”
+                         MSD as
+                                                           [ k (i ) ≜ ∥sk,i − ŝ∗ ∥
+                                                           MSD
+                                                                               K                                  (24)
+                                                         [ avg (i ) ≜ 1 ∑ MSD
+                                                         MSD                 [k .
+                                                                      K k =1
+
+                         where the network limit point is estimated as
+
+                                                                              Imax
+                                                                  1 K
+                                                                      ∑
+                                                                 KNit k=1 i= I ∑− N k,i
+                                                         ŝ∗ ≜                      s .                           (25)
+                                                                               max      it
+
+
+                         5. Testing the Localization Accuracy
+                              In this section, we evaluate the localization accuracy of the proposed diffusion-based
+                         SSL method using both DoA stream models and an acoustic simulation. The evaluation
+                         is performed under a fully connected network topology, establishing a clear baseline
+                         for assessing the impact of combination policies without the complexities introduced by
+                         sparser connectivity. The influence of partial network connectivity is explored in Section 7.
+                         Throughout this section, we consider a room of size 4 m × 3 m × 3 m, with eight microphone
+                         arrays placed near the room edges, with reference positions mk and orientations vk set
+                         according to Table 1. We also consider different candidate sound source positions sGT
+                         placed on a uniformly distributed 2D grid of 23 × 23 points for two different planes:
+                         z = 0.45 and z = 1.5. As for the diffusion-based SSL method, we consider a uniform step
+                         size across all nodes µk = µ = 0.1. Sound sources are assumed to be stationary in this set
+                         of experiments.
+Sensors 2025, 25, 2078                                                                                               12 of 23
+
+
+
+                         Table 1. Reference points and orientations of microphone arrays used in Section 5.
+
+                                    ID                            mk [m]                              (αk , β k )
+                                     1                       [0.25, 0.25, 0.25] T                   (−135◦ , 45◦ )
+                                     2                       [3.75, 0.25, 0.25] T                     (45◦ , 45◦ )
+                                     3                       [3.75, 2.75, 0.25] T                      (45◦ , 0◦ )
+                                     4                       [0.25, 2.75, 0.25] T                     (225◦ , 0◦ )
+                                     5                       [0.25, 0.25, 2.75] T                    (−45◦ , 0◦ )
+                                     6                       [3.75, 0.25, 2.75] T                    (135◦ , 45◦ )
+                                     7                       [3.75, 2.75, 2.75] T                     (135◦ , 0◦ )
+                                     8                       [0.25, 2.75, 2.75] T                     (45◦ , 45◦ )
+
+
+                         5.1. DoA Stream Models
+                              We begin by evaluating the accuracy of the proposed ATC diffusion SSL method
+                         using different DoA stream models. These models represent the combined effects that
+                         room acoustics and the DoA estimators used in each array have on the generation of DoA
+                         streams. This approach allows us to test the accuracy of the method in controlled, simplified
+                         scenarios and to investigate how localization accuracy is affected by factors such as biases
+                         in DoA estimation.
+                              We employ three different DoA stream models. Each of them is a perturbed version of
+                         the actual DoA θkGT , which we define as
+                                                                                       !
+                                                       GT              vkT (sGT − mk )
+                                                      θk = arccos                        .                        (26)
+                                                                        ∥sGT − mk ∥
+
+                              The simplest DoA stream model is based on the assumption that DoAs measured by
+                         each array are drawn from the following distribution:
+
+                                                                  θk,i ∼ G(θkGT , σ ),                                  (27)
+
+                          where G(ν, ϖ ) is a normal distribution with mean ν and variance ϖ. Hence, it is assumed
+                         that each agent measures unbiased DoAs with the same variance σ. We will refer to this
+                         DoA measurement distribution as model I. This was the only case considered in [38].
+                              A more complex DoA stream model also considers a different DoA measurement
+                         variance for each array, i.e., DoAs are generated from the distribution
+
+                                                                 θk,i ∼ G(θkGT , σk ).                                  (28)
+
+                          We refer to this DoA stream distribution as model II, according to which each agent has
+                         its own variance σk ∼ L(ν, ϖ ), and L denotes a log-normal distribution with mean ν and
+                         variance ϖ.
+                              However, in real acoustic scenarios DoA estimates are often biased, due to reverbera-
+                         tion and a low SNR. Therefore, a more realistic DoA stream model, which we refer to as
+                         model III, considers biased agents, each with its own measurement bias. The distribution
+                         for model III is given by
+                                                               θk,i ∼ G(νk , σk ),                             (29)
+
+                         where νk ∼ G(θkGT , σb ) and σb models the variance of the measurement bias, and where σk
+                         has the same distribution as model II.
+                               We now compare the localization accuracy of the proposed diffusion-based SSL with
+                         the various DoA stream models discussed above. In particular, we evaluate the accuracy
+                         by computing the localization error \ MAEavg according to Equation (22) and we perform
+                         Ntrials Monte Carlo simulations for each possible source position in the grid to average the
+                         effect of the different DoA stream realizations.
+Sensors 2025, 25, 2078                                                                                            13 of 23
+
+
+
+                                The results are shown in Figure 4, where the metric MAE
+                                                                                     [ avg is shown at each possible
+                         source position for all different DoA stream models. In particular, top to bottom, Figure 4
+                         depicts the accuracy of the proposed approach using DoA streams drawn from models
+                         I, II, and III, while different columns show different combination policies. The leftmost
+                         column shows the results when no adaptive combination policy is used and therefore all
+                         combination coefficients are set to wlk,i = wlk = 1/Q. The other three columns, in order
+                         from left to right, in Figure 4 show the results obtained when the combination coefficients
+                         are set according to the distance penalty factor in Equation (20), the error penalty factor in
+                         Equation (18), and the cost penalty factor in Equation (19), respectively. For this analysis, we
+                         set Ntrials = 50, Nit = 100, and Imax = 500. These values were selected to ensure that, from
+                         iteration Imax − Nit onward, all subsequent iterations corresponded to steady-state behavior.
+                         DoA streams generated with model I were obtained by setting σ = 10◦ , streams generated
+                         with model II were obtained by setting σk ∼ L(1.9◦ , 0.6◦ ), and those generated with model
+                         III were obtained by using the same σk distribution and setting νk ∼ G(θkGT , 0.8). We verify
+                         that DoA measurement biases negatively impact the accuracy of the proposed method.
+                         More interestingly, we observe that the error-based policies (i.e., the ones using either the
+                         error or the cost as penalty factors) have higher accuracy when the DoA measurements on
+                         each array are unbiased (i.e., for DoA stream models I and II). This is to be expected since
+                         these policies penalize arrays with higher costs, and for unbiased DoA streams, higher
+                         costs are associated with less accurate estimates of the sound source position. However,
+                         this is no longer the case for DoA streams generated according to model III, where arrays
+                         are characterized by biased DoA estimates. Indeed, the local costs of each array may have
+                         minima at positions far from each other and from the actual source position sGT . In this
+                         scenario, the adaptive distance policy shows better accuracy, as distant arrays have on
+                         average the worst estimates of DoA and thus of source position. Therefore, depending on
+                         the specific DoA estimation procedure, which in turn leads to different DoA streams, it
+                         may be appropriate to choose the combination policy for diffusion-based SSL accordingly.
+
+                         5.2. Acoustic Simulations
+                               We now evaluate the localization performance of diffusion-based SSL in a simulated
+                         reverberant environment. To simulate the acoustic environment, microphone signals are
+                         generated using the image source method [42]. In particular, this method is used to generate
+                         all room impulse responses (RIRs) from all the candidate source positions in the 3D grid to
+                         all microphones. Then, we convolve the sound source signal with the simulated RIRs and
+                         corrupt the resulting signals with an additive Gaussian white noise with a signal-to-noise
+                         ratio (SNR) of 20 dB to obtain the simulated microphone signals. As a sound source, we
+                         used a 30-second male speech from the TIMIT database with a sampling frequency of
+                         Fs = 16 kHz. It is also assumed that the sound source is omnidirectional.
+                               Let us again consider K = 8 uniform linear arrays (ULAs) of microphones whose
+                         reference points and orientations are set again according to Table 1. Also, each array is
+                         composed of Nmic = 6 elements with an inter-element distance of δ = 2 cm. Therefore, the
+                         3D coordinates of the nth microphone in array k can be defined as
+                                                                            
+                                                                         N +1
+                                                     mk,n = mk + vk δ n − mic                                        (30)
+                                                                            2
+
+                         where mk,n denotes the nth microphone position within the kth array, and n = 1, . . . , Nmic .
+                         To obtain a DoA stream, we divide the simulated microphone signals into frames of length
+                         2048 samples, each of which represents the data measurement at iteration step i. In each
+                         frame, microphone arrays estimate an “instantaneous” DoA using a beamforming tech-
+                         nique. Specifically, we transform the received microphone signals into the time–frequency
+Sensors 2025, 25, 2078                                                                                                                                                                                                          14 of 23
+
+
+
+                         domain using the short-time Fourier transform (STFT) with a Hamming analysis window
+                         of length 256 samples overlapped by 50%. This results in a total of W = 15 time windows
+                         per frame.
+
+
+                             0.45                                            0.45                                                0.45                                        0.45
+                                                                      0.2                                            0.2                                              0.2                                            0.2
+                             0.83                                            0.83                                                0.83                                        0.83
+                                                                      0.15                                           0.15                                             0.15                                           0.15
+                             1.21                                            1.21                                                1.21                                        1.21
+
+                              1.6                                     0.1    1.6                                     0.1         1.6                                  0.1    1.6                                     0.1
+
+                             1.98                                            1.98                                                1.98                                        1.98
+                                                                      0.05                                           0.05                                             0.05                                           0.05
+                             2.36                                            2.36                                                2.36                                        2.36
+                                                                      0                                              0                                                0                                              0
+                                    45
+
+                                          01
+
+                                                58
+
+                                                      14
+
+
+
+                                                                 27
+
+
+
+
+                                                                                   45
+
+                                                                                         01
+
+                                                                                               58
+
+                                                                                                     14
+
+
+
+                                                                                                                27
+
+
+
+
+                                                                                                                                       45
+
+                                                                                                                                             01
+
+                                                                                                                                                   58
+
+                                                                                                                                                         14
+
+
+
+                                                                                                                                                                 27
+
+
+
+
+                                                                                                                                                                                   45
+
+                                                                                                                                                                                         01
+
+                                                                                                                                                                                               58
+
+                                                                                                                                                                                                     14
+
+
+
+                                                                                                                                                                                                                27
+                                                            7
+
+
+
+
+                                                                                                           7
+
+
+
+
+                                                                                                                                                                 7
+
+
+
+
+                                                                                                                                                                                                           7
+                                                           2.
+
+
+
+
+                                                                                                          2.
+
+
+
+
+                                                                                                                                                              2.
+
+
+
+
+                                                                                                                                                                                                          2.
+                                0.
+
+                                         1.
+
+                                               1.
+
+                                                     2.
+
+
+
+                                                                3.
+
+
+
+
+                                                                               0.
+
+                                                                                        1.
+
+                                                                                              1.
+
+                                                                                                    2.
+
+
+
+                                                                                                               3.
+
+
+
+
+                                                                                                                                   0.
+
+                                                                                                                                            1.
+
+                                                                                                                                                  1.
+
+                                                                                                                                                        2.
+
+
+
+                                                                                                                                                              3.
+
+
+
+
+                                                                                                                                                                               0.
+
+                                                                                                                                                                                        1.
+
+                                                                                                                                                                                              1.
+
+                                                                                                                                                                                                    2.
+
+
+
+                                                                                                                                                                                                               3.
+                             0.45                                            0.45                                                0.45                                        0.45
+                                                                      0.2                                            0.2                                              0.2                                            0.2
+                             0.83                                            0.83                                                0.83                                        0.83
+                                                                      0.15                                           0.15                                             0.15                                           0.15
+                             1.21                                            1.21                                                1.21                                        1.21
+
+                              1.6                                     0.1    1.6                                     0.1         1.6                                  0.1    1.6                                     0.1
+
+                             1.98                                            1.98                                                1.98                                        1.98
+                                                                      0.05                                           0.05                                             0.05                                           0.05
+                             2.36                                            2.36                                                2.36                                        2.36
+                                                                      0                                              0                                                0                                              0
+                                    45
+
+                                          01
+
+                                                58
+
+                                                      14
+
+
+
+                                                                 27
+
+
+
+
+                                                                                   45
+
+                                                                                         01
+
+                                                                                               58
+
+                                                                                                     14
+
+
+
+                                                                                                                27
+
+
+
+
+                                                                                                                                       45
+
+                                                                                                                                             01
+
+                                                                                                                                                   58
+
+                                                                                                                                                         14
+
+
+
+                                                                                                                                                                 27
+
+
+
+
+                                                                                                                                                                                   45
+
+                                                                                                                                                                                         01
+
+                                                                                                                                                                                               58
+
+                                                                                                                                                                                                     14
+
+
+
+                                                                                                                                                                                                                27
+                                                            7
+
+
+
+
+                                                                                                           7
+
+
+
+
+                                                                                                                                                                 7
+
+
+
+
+                                                                                                                                                                                                           7
+                                                           2.
+
+
+
+
+                                                                                                          2.
+
+
+
+
+                                                                                                                                                              2.
+
+
+
+
+                                                                                                                                                                                                          2.
+                                0.
+
+                                         1.
+
+                                               1.
+
+                                                     2.
+
+
+
+                                                                3.
+
+
+
+
+                                                                               0.
+
+                                                                                        1.
+
+                                                                                              1.
+
+                                                                                                    2.
+
+
+
+                                                                                                               3.
+
+
+
+
+                                                                                                                                   0.
+
+                                                                                                                                            1.
+
+                                                                                                                                                  1.
+
+                                                                                                                                                        2.
+
+
+
+                                                                                                                                                              3.
+
+
+
+
+                                                                                                                                                                               0.
+
+                                                                                                                                                                                        1.
+
+                                                                                                                                                                                              1.
+
+                                                                                                                                                                                                    2.
+
+
+
+                                                                                                                                                                                                               3.
+                                                                                                                         (a)
+
+
+                             0.45                                     0.25   0.45                                    0.25        0.45                                 0.25   0.45                                    0.25
+
+                             0.83                                     0.2    0.83                                    0.2         0.83                                 0.2    0.83                                    0.2
+
+                             1.21                                            1.21                                                1.21                                        1.21
+                                                                      0.15                                           0.15                                             0.15                                           0.15
+                              1.6                                            1.6                                                 1.6                                         1.6
+                                                                      0.1                                            0.1                                              0.1                                            0.1
+                             1.98                                            1.98                                                1.98                                        1.98
+                                                                      0.05                                           0.05                                             0.05                                           0.05
+                             2.36                                            2.36                                                2.36                                        2.36
+                                                                      0                                              0                                                0                                              0
+                                    45
+
+                                          01
+
+                                                58
+
+                                                      14
+
+
+
+                                                                 27
+
+
+
+
+                                                                                   45
+
+                                                                                         01
+
+                                                                                               58
+
+                                                                                                     14
+
+
+
+                                                                                                                27
+
+
+
+
+                                                                                                                                       45
+
+                                                                                                                                             01
+
+                                                                                                                                                   58
+
+                                                                                                                                                         14
+
+
+
+                                                                                                                                                                 27
+
+
+
+
+                                                                                                                                                                                   45
+
+                                                                                                                                                                                         01
+
+                                                                                                                                                                                               58
+
+                                                                                                                                                                                                     14
+
+
+
+                                                                                                                                                                                                                27
+                                                            7
+
+
+
+
+                                                                                                           7
+
+
+
+
+                                                                                                                                                                 7
+
+
+
+
+                                                                                                                                                                                                           7
+                                                           2.
+
+
+
+
+                                                                                                          2.
+
+
+
+
+                                                                                                                                                              2.
+
+
+
+
+                                                                                                                                                                                                          2.
+                                0.
+
+                                         1.
+
+                                               1.
+
+                                                     2.
+
+
+
+                                                                3.
+
+
+
+
+                                                                               0.
+
+                                                                                        1.
+
+                                                                                              1.
+
+                                                                                                    2.
+
+
+
+                                                                                                               3.
+
+
+
+
+                                                                                                                                   0.
+
+                                                                                                                                            1.
+
+                                                                                                                                                  1.
+
+                                                                                                                                                        2.
+
+
+
+                                                                                                                                                              3.
+
+
+
+
+                                                                                                                                                                               0.
+
+                                                                                                                                                                                        1.
+
+                                                                                                                                                                                              1.
+
+                                                                                                                                                                                                    2.
+
+
+
+                                                                                                                                                                                                               3.
+                             0.45                                     0.25   0.45                                    0.25        0.45                                 0.25   0.45                                    0.25
+
+                             0.83                                     0.2    0.83                                    0.2         0.83                                 0.2    0.83                                    0.2
+
+                             1.21                                            1.21                                                1.21                                        1.21
+                                                                      0.15                                           0.15                                             0.15                                           0.15
+                              1.6                                            1.6                                                 1.6                                         1.6
+                                                                      0.1                                            0.1                                              0.1                                            0.1
+                             1.98                                            1.98                                                1.98                                        1.98
+                                                                      0.05                                           0.05                                             0.05                                           0.05
+                             2.36                                            2.36                                                2.36                                        2.36
+                                                                      0                                              0                                                0                                              0
+                                    45
+
+                                          01
+
+                                                58
+
+                                                      14
+
+
+
+                                                                 27
+
+
+
+
+                                                                                   45
+
+                                                                                         01
+
+                                                                                               58
+
+                                                                                                     14
+
+
+
+                                                                                                                27
+
+
+
+
+                                                                                                                                       45
+
+                                                                                                                                             01
+
+                                                                                                                                                   58
+
+                                                                                                                                                         14
+
+
+
+                                                                                                                                                                 27
+
+
+
+
+                                                                                                                                                                                   45
+
+                                                                                                                                                                                         01
+
+                                                                                                                                                                                               58
+
+                                                                                                                                                                                                     14
+
+
+
+                                                                                                                                                                                                                27
+                                                            7
+
+
+
+
+                                                                                                           7
+
+
+
+
+                                                                                                                                                                 7
+
+
+
+
+                                                                                                                                                                                                           7
+                                                           2.
+
+
+
+
+                                                                                                          2.
+
+
+
+
+                                                                                                                                                              2.
+
+
+
+
+                                                                                                                                                                                                          2.
+                                0.
+
+                                         1.
+
+                                               1.
+
+                                                     2.
+
+
+
+                                                                3.
+
+
+
+
+                                                                               0.
+
+                                                                                        1.
+
+                                                                                              1.
+
+                                                                                                    2.
+
+
+
+                                                                                                               3.
+
+
+
+
+                                                                                                                                   0.
+
+                                                                                                                                            1.
+
+                                                                                                                                                  1.
+
+                                                                                                                                                        2.
+
+
+
+                                                                                                                                                              3.
+
+
+
+
+                                                                                                                                                                               0.
+
+                                                                                                                                                                                        1.
+
+                                                                                                                                                                                              1.
+
+                                                                                                                                                                                                    2.
+
+
+
+                                                                                                                                                                                                               3.
+                                                                                                                         (b)
+
+
+                             0.45                                            0.45                                                0.45                                        0.45
+                                                                      0.5                                            0.5                                              0.5                                            0.5
+                             0.83                                            0.83                                                0.83                                        0.83
+                                                                      0.4                                            0.4                                              0.4                                            0.4
+                             1.21                                            1.21                                                1.21                                        1.21
+                                                                      0.3                                            0.3                                              0.3                                            0.3
+                              1.6                                            1.6                                                 1.6                                         1.6
+                                                                      0.2                                            0.2                                              0.2                                            0.2
+                             1.98                                            1.98                                                1.98                                        1.98
+                                                                      0.1                                            0.1                                              0.1                                            0.1
+                             2.36                                            2.36                                                2.36                                        2.36
+                                                                      0                                              0                                                0                                              0
+                                    45
+
+                                          01
+
+                                                58
+
+                                                      14
+
+
+
+                                                                 27
+
+
+
+
+                                                                                   45
+
+                                                                                         01
+
+                                                                                               58
+
+                                                                                                     14
+
+
+
+                                                                                                                27
+
+
+
+
+                                                                                                                                       45
+
+                                                                                                                                             01
+
+                                                                                                                                                   58
+
+                                                                                                                                                         14
+
+
+
+                                                                                                                                                                 27
+
+
+
+
+                                                                                                                                                                                   45
+
+                                                                                                                                                                                         01
+
+                                                                                                                                                                                               58
+
+                                                                                                                                                                                                     14
+
+
+
+                                                                                                                                                                                                                27
+                                                            7
+
+
+
+
+                                                                                                           7
+
+
+
+
+                                                                                                                                                                 7
+
+
+
+
+                                                                                                                                                                                                           7
+                                                           2.
+
+
+
+
+                                                                                                          2.
+
+
+
+
+                                                                                                                                                              2.
+
+
+
+
+                                                                                                                                                                                                          2.
+                                0.
+
+                                         1.
+
+                                               1.
+
+                                                     2.
+
+
+
+                                                                3.
+
+
+
+
+                                                                               0.
+
+                                                                                        1.
+
+                                                                                              1.
+
+                                                                                                    2.
+
+
+
+                                                                                                               3.
+
+
+
+
+                                                                                                                                   0.
+
+                                                                                                                                            1.
+
+                                                                                                                                                  1.
+
+                                                                                                                                                        2.
+
+
+
+                                                                                                                                                              3.
+
+
+
+
+                                                                                                                                                                               0.
+
+                                                                                                                                                                                        1.
+
+                                                                                                                                                                                              1.
+
+                                                                                                                                                                                                    2.
+
+
+
+                                                                                                                                                                                                               3.
+
+
+
+
+                             0.45                                            0.45                                                0.45                                        0.45
+                                                                      0.5                                            0.5                                              0.5                                            0.5
+                             0.83                                            0.83                                                0.83                                        0.83
+                                                                      0.4                                            0.4                                              0.4                                            0.4
+                             1.21                                            1.21                                                1.21                                        1.21
+                                                                      0.3                                            0.3                                              0.3                                            0.3
+                              1.6                                            1.6                                                 1.6                                         1.6
+                                                                      0.2                                            0.2                                              0.2                                            0.2
+                             1.98                                            1.98                                                1.98                                        1.98
+                                                                      0.1                                            0.1                                              0.1                                            0.1
+                             2.36                                            2.36                                                2.36                                        2.36
+                                                                      0                                              0                                                0                                              0
+                                    45
+
+                                          01
+
+                                                58
+
+                                                      14
+
+
+
+                                                                 27
+
+
+
+
+                                                                                   45
+
+                                                                                         01
+
+                                                                                               58
+
+                                                                                                     14
+
+
+
+                                                                                                                27
+
+
+
+
+                                                                                                                                       45
+
+                                                                                                                                             01
+
+                                                                                                                                                   58
+
+                                                                                                                                                         14
+
+
+
+                                                                                                                                                                 27
+
+
+
+
+                                                                                                                                                                                   45
+
+                                                                                                                                                                                         01
+
+                                                                                                                                                                                               58
+
+                                                                                                                                                                                                     14
+
+
+
+                                                                                                                                                                                                                27
+                                                            7
+
+
+
+
+                                                                                                           7
+
+
+
+
+                                                                                                                                                                 7
+
+
+
+
+                                                                                                                                                                                                           7
+                                                           2.
+
+
+
+
+                                                                                                          2.
+
+
+
+
+                                                                                                                                                              2.
+
+
+
+
+                                                                                                                                                                                                          2.
+                                0.
+
+                                         1.
+
+                                               1.
+
+                                                     2.
+
+
+
+                                                                3.
+
+
+
+
+                                                                               0.
+
+                                                                                        1.
+
+                                                                                              1.
+
+                                                                                                    2.
+
+
+
+                                                                                                               3.
+
+
+
+
+                                                                                                                                   0.
+
+                                                                                                                                            1.
+
+                                                                                                                                                  1.
+
+                                                                                                                                                        2.
+
+
+
+                                                                                                                                                              3.
+
+
+
+
+                                                                                                                                                                               0.
+
+                                                                                                                                                                                        1.
+
+                                                                                                                                                                                              1.
+
+                                                                                                                                                                                                    2.
+
+
+
+                                                                                                                                                                                                               3.
+
+
+
+
+                                                                                                                           (c)
+
+                         Figure 4. Average MAE, MAE[ avg , for the DoA stream models from Section 5.1. Each subfigure shows
+                         results on a 23 × 23 grid in the xy-plane at z = 0.45 (top) and z = 1.5 (bottom), with Ntrials = 50
+                         realizations per DoA stream model. Columns (from left to right) compare no combination strategy,
+                         distance combination strategy (20), error combination strategy (18), and cost combination strategy
+                                   [ avg for DoA stream Model I with σ = 10◦ . (b) MAE
+                         (19). (a) MAE                                                [ avg for DoA stream Model II with
+                                    ◦    ◦
+                         σk ∼ L(1.9 , 0.6 ). (c) MAEavg for DoA stream Model III with σk ∼ L(1.9◦ , 0.6◦ ) and νk ∼ G(θ GT , 0.8).
+                                                 [
+                                                                                                                                                                                                                            k
+
+                             Let Xk,n (t p , ωq ) denote the STFT of the nth microphone signal of the kth array, eval-
+                         uated at a time–frequency bin (t p , ωq ), where the index t p refers to the pth time segment,
+                         and ωq refers to the qth frequency bin. Note that the STFTs are calculated at each iteration
+Sensors 2025, 25, 2078                                                                                                      15 of 23
+
+
+
+
+                         Figure 5. Simulated acoustic environment and localization results. The actual source position
+                         (depicted as a star) is at s = [0.45, 0.83, 1.50] T m, and microphone array centers are shown as filled
+                         circles. The trajectory of estimated source locations, obtained using our diffusion-based SSL algorithm,
+                         illustrates the localization process.
+
+
+                         index i, but we omit this dependency to simplify the notation. The minimum variance
+                         distortionless response (MVDR) pseudospectrum at ωq is given by [43]
+
+                                                                                             1
+                                                     Hk (θr , ωq ) =                                                ,          (31)
+                                                                         a T ( θr , ωq ) G − 1
+                                                                                           k ( ωq ) a ( θr , ωq )
+
+                         where a(θr , ωq ) is the far-field propagation vector for each microphone array, computed
+                         for a set of sampled angles θr , in radians, providing the desired angular resolution. The
+                         elements of the propagation vector a(θr , ωq ) are given by
+
+                                                                                           N    +1
+                                                                                    ωq
+                                                                                                  
+                                                                                 j c δ n− mic
+                                                                                             2       cos(θr )
+                                                             a ( θr , ωq ) n = e                                               (32)
+
+                         On the other hand, Gk (ωq ) in Equation (31) represents the sample estimate of the array
+                         covariance matrix, defined as
+
+                                                                        1 W
+                                                                        W p∑
+                                                       Gk ( ωq ) =            xk (t p , ωq )xkH (t p , ωq ).                   (33)
+                                                                           =1
+
+                         where xk (t p , ωq ) = [ Xk,1 (t p , ωq ), . . . , Xk,Nmic (t p , ωq )]. Then, the DoA estimated by agent k
+                         at iteration index i is
+                                                                       θk,i = arg max hk (θr ),                                 (34)
+                                                                                      θr
+
+                         where hk (θr ) is the geometric mean of the pseudospectrum values Hk (θr , ωq ) along the
+                         frequency axis, with frequency bins in the range [500 Hz, 4 kHz].
+                              We now present the localization results obtained from this acoustic simulation. First,
+                         as an illustrative example, Figure 5 shows the room layout (4 m × 3 m × 3 m), the positions
+                         of the eight microphone arrays (as listed in Table 1), and the true as well as estimated source
+                         locations. In this instance, the source is positioned at s = [0.45, 0.83, 1.50] T m. Additionally,
+                         we illustrate the trajectories—the location estimates at each iteration—obtained using our
+                         diffusion-based SSL algorithm with all proposed combination policies.
+                              Further, following the methodology in the previous subsection, we evaluate local-
+                         ization accuracy using the average mean absolute error (MAE     \ avg ), computed over the
+                         same 3D grid. However, in this case, we consider only a single realization, corresponding
+                         to the DoA stream obtained from the simulated acoustic environment. The results are
+                         shown in Figure 6, where the considered diffusion SSL and the method of [24] are com-
+Sensors 2025, 25, 2078                                                                                                  16 of 23
+
+
+
+                         pared. As we can see, the proposed approach always achieves higher accuracy than the
+                         centralized approach of [24], since the adaptive policies aim to penalize the arrays with the
+                         most harmful effects on localization. Moreover, the combination policies always improve
+                         the results compared to the trivial ATC diffusion implementation where no combination
+                         policies are used.
+                               We can note that the localization performance obtained by using the combination pol-
+                         icy based on the error-based penalty factor is similar to that of the combination policy based
+                         on the distance penalty factor. The reason is that in this simulated acoustic environment,
+                         and with the chosen DoA estimator, unlike the simpler DoA stream models of the previous
+                         subsection, while the bias increases, the DoA variance increases as well.
+                               We are interested in evaluating the robustness of the proposed method in adverse
+                         acoustic scenarios by assessing the localization accuracy when both T60 and SNR increase.
+                         Specifically, we measure the localization accuracy for different T60 values between 0 and
+                         1 seconds at a fixed SNR of 20 dB. We also measure localization accuracy for a T60 of 0.4
+                         seconds and varying SNR values between 10 and 35 dB. Instead of an analysis point by
+                         point, in this set of experiments we measure the average MAE over all the source positions
+                         in a subsampled grid of 5 × 5 × 3 points in the room, in order to have a mean volumetric
+                         localization accuracy value for each T60/SNR pair. In line with previous experiments, we
+                                                                                                                [ avg ,
+                         assess the localization accuracy of every source location in the grid using the metric MAE
+                         with Nit = 100. This metric is then averaged across the grid to obtain the mean volumetric
+                         average of localization accuracy, denoted as νMAE  [      . These results are summarized in
+                                                                                    avg
+                         Figure 7.
+                              As expected, the performance of all methods deteriorates with increasing T60 and
+                         decreasing SNR. Nevertheless, even under the worst conditions, the diffusion-based meth-
+                         ods outperform the centralized method proposed in [24]. We also observe that all the
+                         proposed adaptive combination policies result in improved accuracy and stability. Notably,
+                         the policy based on the cost penalty factor consistently delivers the best performance in
+                         terms of MAE.
+
+
+
+
+                                    [ avg at each candidate source position in a 23 × 23 grid on the xy plane for z = 0.45 (top)
+                         Figure 6. MAE
+                         and z = 1.5 (bottom). Each column represents a different combination strategy, with the exception of
+                         the last column, which refers to the technique of Canclini et al. [24].
+Sensors 2025, 25, 2078                                                                                                       17 of 23
+
+
+
+
+                         Figure 7. Average localization accuracy νMAE
+                                                                  [            across the entire simulated acoustic environment (as
+                                                                         avg
+                         described in Section 5.1), comparing the proposed method with various combination policies and
+                         the baseline method from Ref. Canclini. On the left, νMAE
+                                                                               [   is obtained with T60 ranging from 0 to
+                                                                                           avg
+                         1 s with a fixed SNR of 20 dB, while on the right, νMAE
+                                                                             [             is obtained with a prescribed SNR ranging
+                                                                                     avg
+                         from 10 to 35 dB and a fixed T60 of 0.4 s. et al. [24].
+
+                         6. A Study on Convergence and Stability Behavior
+                              We now discuss the network dynamics of the proposed method, both in terms of
+                         convergence rate and steady-state stability. To asses these properties, we use the “instan-
+                         taneous” MSD in Equation (24) as a metric, and evaluate it across several iterations. The
+                         network limit point is estimated according to Equation (25) with Nit = 100. Both analyses
+                         consider, without loss of generality, a single source position s = [1.22, 0.97, 0.97] T , generat-
+                         ing a stream of DoAs according to model III (Section 5.1), and are averaged across 100 DoA
+                         stream realizations.
+
+                         6.1. Convergence Speed
+                               To evaluate the convergence speed of the proposed method, Figure 8 shows the average
+                         “instantaneous” MSD for each combination policy. The results show that combination
+                         strategies generally slow down convergence compared to scenarios with uniform weights
+                         (no combination policy). In particular, the cost policy significantly reduces convergence
+                         rates. This could be explained by the similarity between the cost policy and the adaptive
+                         relative variance policy, which is known for its slow convergence [44]. We also observe that
+                         among the combination policies, the distance-based policy achieves the fastest convergence
+                         rate, closely matching the rate observed when no combination policy is applied. This makes
+                         the distance-based policy preferable in scenarios where faster convergence is a priority.
+                               We also analyze the evolution of the localization accuracy at each time-step by
+                         presenting the “instantaneous” network MAE in Figure 9, defined as MAE         [ avg (i ) =
+                          1         K         GT
+                          K ∑ k = 1 ∥ sk,i − s ∥, to complement Figure 8. These results indicate that while some
+                         combination policies achieve faster convergence, they have minimal impact on overall
+                         localization accuracy. In particular, the distance-based policy, though slightly less accurate
+                         in the long run, provides a substantial improvement in convergence speed with only a
+                         minor trade-off in accuracy.
+Sensors 2025, 25, 2078                                                                                              18 of 23
+
+
+
+                               2
+
+
+
+                              1.5
+
+
+
+                               1
+
+
+
+                              0.5
+
+
+
+                               0
+                                    0   50   100   150   200   250   300   350   400   450   500
+
+
+
+                         Figure 8. Average “instantaneous” MSD for each combination policy across 100 realizations of DoA
+                         streams, obtained using model III and considering a sound source of s = [1.22, 0.97, 0.97] T .
+
+                             2.5
+
+
+
+                               2
+
+
+
+                             1.5
+
+
+
+                               1
+
+
+
+                             0.5
+                                   0    50   100   150   200   250   300   350   400   450   500
+
+                         Figure 9. Average MAE for each combination policy across 100 realizations of DoA streams, obtained
+                         using model III and considering a sound source in s = [1.22, 0.97, 0.97] T .
+
+                         6.2. Steady-State Stability
+                              We now examine how the step size µk influences the steady-state stability of the
+                         proposed ATC diffusion SSL. In the literature on diffusion networks, fixed step sizes µk
+                         are typically used [30,39,44,45]. Although they slow down convergence rates compared to
+                         decaying step sizes, they allow for adaptation to drifts in the data collected by the sensor
+                         nodes and are therefore often preferred [39]. Moreover, when both the local and global
+                         costs are convex, it is known that the step size can control the stability of the network
+                         solution at steady state. Recent studies have also confirmed this finding in non-convex
+                         environments [45], such as the ones commonly encountered in acoustic SSL, including the
+                         proposed approach.
+                              Figure 10 shows the average “instantaneous” MSD for three different values of µ,
+                         namely, 0.25, 0.1, and 0.5. The results show that reducing the step size reduces the oscil-
+                         lations around the limit point at steady state, but at the cost of a slower convergence rate.
+                         This observation applies to all combination strategies. We therefore restrict ourselves to the
+                         distance combination policy, although similar behavior can be observed for other strategies
+                         as well.
+                              These results highlight the trade-off between convergence speed and steady-state
+                         stability across different combination policies and step-size choices. Although formal
+                         convergence guarantees in this highly non-convex scenario remain challenging, extensive
+                         tests with varying source positions, room dimensions, and DoA stream statistics have
+                         shown that the proposed ATC diffusion SSL algorithm consistently converges to a stable
+                         solution. Notably, no instances of divergence were observed.
+Sensors 2025, 25, 2078                                                                                              19 of 23
+
+
+
+
+                               2
+
+
+
+                             1.5
+
+
+
+                               1
+
+
+
+                             0.5
+
+
+
+                               0
+                                   0   100   200   300   400   500   600   700   800   900   1000
+
+
+
+                         Figure 10. Average “instantaneous” MSD for different values of µ, across 100 realizations of DoA
+                         streams, obtained using model III and considering a sound source in s = [1.22, 0.97, 0.97] T . The
+                         results show the MSD performance if the distance combination policy is used.
+
+                         7. Impact of Network Connectivity on Localization Accuracy
+                              We now investigate how the localization performance is influenced by reduced net-
+                         work connectivity. Specifically, we modify the network by reducing the number of neigh-
+                         bors that each node has based on their Euclidean distance. In other words, if the distance
+                         between nodes (k, l ) exceeds a certain threshold, both combination weights wk,l and wl,k
+                         are set to zero. Starting from the same array network configuration as in Section 5.2, we
+                         can find three distinct network topologies by gradually decreasing this distance threshold
+                         before the network splits into two separate subnetworks. These topologies are depicted in
+                         Figure 11, where self-loops have been omitted to avoid clutter. Their degree of connectivity
+                         is quantified by the well-known algebraic connectivity, which is defined as the second
+                         smallest eigenvalue of the Laplacian of the combination matrix W [46]. To assess the overall
+                         localization accuracy across different network connectivities, we computed the average
+                         MAE as described in the previous section, further averaging the error over every point
+                         in a 23 × 23 × 3 grid of possible source locations. For this experiment, we applied the
+                         cost penalty factor. Figure 12 shows the distribution of MAE values for each network
+                         connectivity. The results show that the localization accuracy is not significantly affected by
+                         sparser topologies, highlighting the effectiveness of the proposed method. Interestingly,
+                         the fully connected networked topology serves as the performance benchmark as it exhibits
+                         the highest accuracy.
+
+
+
+
+                         Figure 11. Different network topologies and their relative algebraic connectivity used to study
+                         performance as a function of connectivity.
+Sensors 2025, 25, 2078                                                                                              20 of 23
+
+
+
+
+                             1
+
+
+
+                            0.8
+
+
+
+                            0.6
+
+
+
+                            0.4
+
+
+
+                            0.2
+
+
+
+                                   Connectivity = 8   Connectivity = 6    Connectivity = 2
+
+                                                    [ avg for different network connectivities.
+                         Figure 12. Distribution of MAE
+
+                         8. Conclusions and Future Work
+                               In this work, we reformulated the general problem of sound source localization for a
+                         network of acoustic arrays as a distributed optimization problem, where the arrays measure
+                         streams of acoustic parameters and cooperate to localize a sound source. In particular, we
+                         proposed ATC diffusion as a technique for localizing acoustic sources through cooperation
+                         between microphone arrays. We also discussed how localization performance can be
+                         improved by using different weighting schemes for communication between arrays, which
+                         we call combination policies.
+                               As an example, we presented an ATC diffusion-based SSL method that enables 3D
+                         localization of a single sound source using 2D direction-of-arrival (DoA) measurements
+                         obtained from spatially distributed linear microphone arrays. This approach extends the
+                         work in [38]. Ad hoc combination policies were developed to improve localization accuracy,
+                         and all demonstrated superior performance compared to uniform combination policies,
+                         where communication links between agents are uniformly weighted. These results hold
+                         true for both statistical DoA stream models and simulated acoustic environments. We
+                         also showed that stability and convergence properties of the proposed approach can be
+                         controlled by the step-size parameters.
+                               Future work will address more complex scenarios with multiple sound sources and
+                         different cost functions based on other sound propagation models and acoustic parameters,
+                         e.g., TDOAs, acoustic energy, and sound intensity.
+
+                         Author Contributions: Conceptualization and methodology, D.A. and A.B.; investigation and
+                         software, D.A. and G.G.; writing—original draft preparation, D.A.; writing—review and editing,
+                         A.B. and G.G.; supervision, A.S. All authors have read and agreed to the published version of
+                         the manuscript.
+
+                         Funding: The authors would like to thank ST Microelectronics for their generous support in funding
+                         this research.
+
+                         Institutional Review Board Statement: Not applicable.
+
+                         Informed Consent Statement: Not applicable.
+
+                         Data Availability Statement: The data presented in this study are available on request from the
+                         corresponding author.
+
+                         Acknowledgments: The authors would like to acknowledge the Multilayered Urban Sustainability
+                         Action (MUSA) project, which is funded by the European Union, for their contributions to this work.
+Sensors 2025, 25, 2078                                                                                                            21 of 23
+
+
+
+                                  Conflicts of Interest: The authors declare no conflicts of interest.
+
+References
+1.    Cobos, M.; Antonacci, F.; Alexandridis, A.; Mouchtaris, A.; Lee, B. A Survey of Sound Source Localization Methods in Wireless
+      Acoustic Sensor Networks. Wirel. Commun. Mob. Comput. 2017, 3956282.
+2.    Cobos, M.; Antonacci, F.; Mouchtaris, A.; Lee, B. Wireless Acoustic Sensor Networks and Applications. Wirel. Commun. Mob.
+      Comput. 2017, 2017, 1085290 https://doi.org/10.1155/2017/1085290.
+3.    Bertrand, A. Applications and trends in wireless acoustic sensor networks: A signal processing perspective. In Proceedings of the
+      18th IEEE Symposium on Communications and Vehicular Technology in the Benelux (SCVT), Ghent, Belgium, 22–23 November
+      2011; Volume 18, p. 6.
+4.    Turchet, L.; Fazekas, G.; Lagrange, M.; Ghadikolaei, H.S.; Fischione, C. The Internet of Audio Things: State of the Art, Vision, and
+      Challenges. IEEE Internet Things J. 2020, 7, 10233–10249. https://doi.org/10.1109/JIOT.2020.2997047.
+5.    Bertrand, A.; Moonen, M. Distributed Node-Specific LCMV Beamforming in Wireless Sensor Networks. IEEE Trans. Signal
+      Process. 2012, 60, 233–246. https://doi.org/10.1109/TSP.2011.2169409.
+6.    Markovich-Golan, S.; Gannot, S.; Cohen, I. Distributed Multiple Constraints Generalized Sidelobe Canceler for Fully Connected
+      Wireless Acoustic Sensor Networks. IEEE/ACM Trans. Audio Speech Lang. Process. 2013, 21, 343–356. https://doi.org/10.1109/
+      TASL.2012.2224454.
+7.    Haddad, D.; Lima, M.; Martins, W.; Biscainho, L.; Nunes, L.; Lee, B. Acoustic Sensor Self-Localization: Models and Recent Results.
+      Wirel. Commun. Mob. Comput. 2017, 2017, 7972146. https://doi.org/10.1155/2017/7972146.
+8.    Liaquat, M.; Munawar, H.S.; Rahman, A.; Qadir, Z.; Kouzani, A.; Mahmud, M.A. Localization of Sound Sources: A Systematic
+      Review. Energies 2021, 14, 3910. https://doi.org/10.3390/en14133910.
+9.    Furnon, N.; Serizel, R.; Essid, S.; Illina, I. Attention-based distributed speech enhancement for unconstrained microphone arrays
+      with varying number of nodes. In Proceedings of the 29th European Signal Processing Conference (EUSIPCO), Dublin, Ireland,
+      23–27 August 2021; pp. 1095–1099. https://doi.org/10.23919/EUSIPCO54536.2021.9616358.
+10.   Brandstein, M.; Adcock, J.; Silverman, H. A closed-form location estimator for use with room environment microphone arrays.
+      IEEE/ACM Trans. Audio Speech Lang. Process. 1997, 5, 45–50. https://doi.org/10.1109/89.554268.
+11.   Compagnoni, M.; Bestagini, P.; Antonacci, F.; Sarti, A.; Tubaro, S. Localization of Acoustic Sources Through the Fitting
+      of Propagation Cones Using Multiple Independent Arrays. IEEE Trans. Audio Speech Lang. Process. 2012, 20, 1964–1975.
+      https://doi.org/10.1109/TASL.2012.2191958.
+12.   Canclini, A.; Antonacci, F.; Sarti, A.; Tubaro, S. Acoustic Source Localization With Distributed Asynchronous Microphone
+      Networks. IEEE Trans. Audio Speech Lang. Process. 2013, 21, 439–443. https://doi.org/10.1109/TASL.2012.2215601.
+13.   Astapov, S.; Preden, J.S.; Berdnikova, J. Simplified acoustic localization by linear arrays for wireless sensor networks. In
+      Proceedings of the 2013 18th International Conference on Digital Signal Processing (DSP), Santorini, Greece, 1–3 July 2013; pp. 1–6.
+      https://doi.org/10.1109/ICDSP.2013.6622741.
+14.   Alexandridis, A.; Mouchtaris, A. Multiple Sound Source Location Estimation in Wireless Acoustic Sensor Networks Using
+      DOA Estimates: The Data-Association Problem. IEEE/ACM Trans. Audio Speech Lang. Process. 2018, 26, 342–356. https:
+      //doi.org/10.1109/TASLP.2017.2772831.
+15.   Evers, C.; Löllmann, H.W.; Mellmann, H.; Schmidt, A.; Barfuss, H.; Naylor, P.A.; Kellermann, W. The LOCATA Challenge:
+      Acoustic Source Localization and Tracking. IEEE/ACM Trans. Audio Speech Lang. Process. 2020, 28, 1620–1643. https:
+      //doi.org/10.1109/TASLP.2020.2990485.
+16.   Yang, J.; Zhong, X.; Chen, W.; Wang, W. Multiple Acoustic Source Localization in Microphone Array Networks. IEEE/ACM Trans.
+      Audio Speech Lang. Process. 2021, 29, 334–347. https://doi.org/10.1109/TASLP.2020.3039390.
+17.   Çakmak, B.; Dietzen, T.; Ali, R.; Naylor, P.; Waterschoot, T.V. A Distributed Steered Response Power Approach to Source
+      Localization in Wireless Acoustic Sensor Networks. In Proceedings of the 2022 International Workshop on Acoustic Signal
+      Enhancement (IWAENC), Bamberg, Germany, 5–8 September 2022; pp. 1–5. https://doi.org/10.1109/IWAENC53105.2022.9914
+      798.
+18.   Wang, H.; Chen, C.E.; Ali, A.; Asgari, S.; Hudson, R.; Yao, K.; Estrin, D.; Taylor, C. Acoustic sensor networks for woodpecker
+      localization. In Advanced Signal Processing Algorithms, Architectures, and Implementations XV; Society of Photo Optical: Bellingham,
+      WA, USA, 2005; Volume 5910, p. 591009. https://doi.org/10.1117/12.617983.
+19.   Wang, C.; Griebel, S.; Brandstein, M. Robust automatic video-conferencing with multiple cameras and microphones. In
+      Proceedings of the 2000 IEEE International Conference on Multimedia and Expo. ICME2000. Proceedings. Latest Advances in the
+      Fast Changing World of Multimedia (Cat. No.00TH8532), New York, NY, USA, 30 July–2 August 2000; Volume 3, pp. 1585–1588.
+      https://doi.org/10.1109/ICME.2000.871072.
+Sensors 2025, 25, 2078                                                                                                           22 of 23
+
+
+
+20.   Canclini, A.; Bestagini, P.; Antonacci, F.; Compagnoni, M.; Sarti, A.; Tubaro, S. A Robust and Low-Complexity Source Localization
+      Algorithm for Asynchronous Distributed Microphone Networks. IEEE/ACM Trans. Audio Speech Lang. Process. 2015, 23, 1563–1575.
+      https://doi.org/10.1109/TASLP.2015.2439040.
+21.   Blatt, D.; Hero, A. Energy-based sensor network source localization via projection onto convex sets. IEEE Trans. Signal Process.
+      2006, 54, 3614–3619. https://doi.org/10.1109/TSP.2006.879312.
+22.   Meng, W.; Xiao, W. Energy-Based Acoustic Source Localization Methods: A Survey. Sensors 2017, 17, 376. https://doi.org/10.339
+      0/s17020376.
+23.   Brendel, A.; Laufer-Goldshtein, B.; Gannot, S.; Kellermann, W. Learning-Based Acoustic Source Localization Using Directional
+      Spectra. In Proceedings of the 2019 IEEE 8th International Workshop on Computational Advances in Multi-Sensor Adaptive
+      Processing (CAMSAP), Le Gosier, Guadeloupe, 15–18 December 2019; pp. 276–280. https://doi.org/10.1109/CAMSAP45676.201
+      9.9022522.
+24.   Canclini, A.; Antonacci, F.; Sarti, A.; Tubaro, S. Distributed 3D Source Localization from 2D DOA Measurements Using Multiple
+      Linear Arrays. Wirel. Commun. Mob. Comput. 2017, 2017, 1049141.
+25.   Kaplan, L.; L., Q.; Molnar, N. Maximum likelihood methods for bearings-only target localization. In Proceedings of the 2001
+      IEEE International Conference on Acoustics, Speech, and Signal Proceedings (ICASSP), Salt Lake City, UT, USA, 7–11 May 2001;
+      Volume 5, pp. 3001–3004. https://doi.org/10.1109/ICASSP.2001.940281.
+26.   Bishop, A.N.; Anderson, B.D.O.; Fidan, B.; Pathirana, P.N.; Mao, G. Bearing-Only Localization using Geometrically Constrained
+      Optimization. IEEE Trans. Aerosp. Electron. Syst. 2009, 45, 308–320. https://doi.org/10.1109/TAES.2009.4805281.
+27.   Wang, Z.; Luo, J.; Zhang, X. A Novel Location-Penalized Maximum Likelihood Estimator for Bearing-Only Target Localization.
+      IEEE Trans. Signal Process. 2012, 60, 6166–6181. https://doi.org/10.1109/TSP.2012.2218809.
+28.   Griffin, A.; Alexandridis, A.; Pavlidi, D.; Mastorakis, Y.; Mouchtaris, A. Localizing multiple audio sources in a wireless acoustic
+      sensor network. Signal Process. 2015, 107, 54–67. https://doi.org/https://doi.org/10.1016/j.sigpro.2014.08.013.
+29.   Choi, J.; Zotter, F.; Jo, B.; Yoo, J. Multiarray Eigenbeam-ESPRIT for 3D Sound Source Localization With Multiple Spherical
+      Microphone Arrays. IEEE/ACM Trans. Audio Speech Lang. Process. 2022, 30, 2310–2325. https://doi.org/10.1109/TASLP.2022.318
+      3929.
+30.   Sayed, A.H. Adaptation, Learning, and Optimization over Networks. Found. Trends Mach. Learn. 2014, 7, 311–801.
+31.   Bertrand, A.; Moonen, M. Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks—Part I:
+      Sequential Node Updating. IEEE Trans. Signal Process. 2010, 58, 5277–5291. https://doi.org/10.1109/TSP.2010.2052612.
+32.   Hassani, A.; Bertrand, A.; Moonen, M. Distributed GEVD-based signal subspace estimation in a fully-connected wireless sensor
+      network. In Proceedings of the 2014 22nd European Signal Processing Conference (EUSIPCO), Lisbon, Portugal, 1–5 September
+      2014; pp. 1292–1296.
+33.   Guo, X.; Yuan, M.; Ke, Y.; Zheng, C.; Li, X. Distributed node-specific block-diagonal LCMV beamforming in wireless acoustic
+      sensor networks. Signal Process. 2021, 185, 108085. https://doi.org/https://doi.org/10.1016/j.sigpro.2021.108085.
+34.   Ferrer, M.; de Diego, M.; Piñero, G.; Gonzalez, A. Active noise control over adaptive distributed networks. Signal Process. 2015,
+      107, 82–95. https://doi.org/https://doi.org/10.1016/j.sigpro.2014.07.026.
+35.   Ruiz, S.; van Waterschoot, T.; Moonen, M. Distributed Combined Acoustic Echo Cancellation and Noise Reduction in Wireless
+      Acoustic Sensor and Actuator Networks. IEEE/ACM Trans. Audio Speech Lang. Process. 2022, 30, 534–547. https://doi.org/10.110
+      9/TASLP.2022.3140548.
+36.   Dorfan, Y.; Plinge, A.; Hazan, G.; Gannot, S. Distributed Expectation-Maximization Algorithm for Speaker Localization in
+      Reverberant Environments. IEEE/ACM Trans. Audio Speech Lang. Process. 2018, 26, 682–695.
+37.   Grinstein, E.; Brookes, M.; Naylor, P.A. Graph Neural Networks for Sound Source Localization on Distributed Microphone
+      Networks. In Proceedings of the 2023 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP),
+      Rhodes Island, Greece, 4–10 June 2023; pp. 1–5. https://doi.org/10.1109/ICASSP49357.2023.10097211.
+38.   Albertini, D.; Greco, G.; Bernardini, A.; Sarti, A. Diffusion-Based Sound Source Localization Using Networks of Planar Microphone
+      Arrays. In Proceedings of the 2023 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), Rhodes
+      Island, Greece, 4–10 June 2023; pp. 1–5. https://doi.org/10.1109/ICASSP49357.2023.10095405.
+39.   Sayed, A.H. Adaptive Networks. Proc. IEEE 2014, 102, 460–497. https://doi.org/10.1109/JPROC.2014.2306253.
+40.   Chen, J.; Sayed, A.H. Distributed pareto-optimal solutions via diffusion adaptation. In Proceedings of the IEEE Statistical Signal
+      Processing Workshop (SSP), Ann Arbor, MI, USA , 5–8 August 2012; pp. 648–651. https://doi.org/10.1109/SSP.2012.6319784.
+41.   Horn, R.; Johnson, C. Matrix Analysis; Cambridge University Press: Cambridge, MA, USA, 2012.
+42.   Allen, J.; Berkley, D. Image method for efficiently simulating small-room acoustics. J. Acoust. Soc. Am. 1979, 65, 943–950.
+      https://doi.org/10.1121/1.382599.
+43.   Van Trees, H.L., Parameter Estimation II. In Optimum Array Processing; John Wiley & Sons, Ltd.: Hoboken, NJ, USA, 2002;
+      Chapter 9, pp. 1139–1317.
+Sensors 2025, 25, 2078                                                                                                         23 of 23
+
+
+
+44.   Yu, C.; Sayed, A.H. A Strategy for Adjusting Combination Weights Over Adaptive Networkd. In Proceedings of the 2013 IEEE
+      International Conference on Acoustics, Speech and Signal Processing (ICASSP), Vancouver, BC, Canada, 26–31 May 2013; p. 5.
+45.   Vlaski, S.; Sayed, A.H. Distributed Learning in Non-Convex Environments—Part I: Agreement at a Linear Rate. IEEE Trans.
+      Signal Process. 2021, 69, 1242–1256. https://doi.org/10.1109/TSP.2021.3050858.
+46.   Fiedler, M. Algebraic connectivity of graphs. Czechoslov. Math. J. 1973, 23, 298–305.
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+

@@ -1,0 +1,203 @@
+﻿The terms detection and localization have been known for many years. Localization
+                                          pertains to identifying a specific point or area in physical space, while 鈥渄etection鈥?takes
+Citation: Jekateryn虂czuk, G.;             on various meanings depending on the context. In a broader sense, detection involves
+Piotrowski, Z. A Survey of Sound
+                                          the process of discovery. Video images [1], acoustic signals [2], radio signals [3], or even
+Source Localization and Detection
+                                          smell [4] can be used for detection and localization. This review focuses on the methods of
+Methods and Their Applications.
+                                          detecting and localizing sound sources鈥攖hat is, the acoustic signal.
+Sensors 2024, 24, 68. https://doi.org/
+                                               The most original ideas for sound source localization are based on animal behaviors
+10.3390/s24010068
+                                          that determine the direction and distance of acoustic sources using echolocation. Good
+Academic Editors: Luigi Ferrigno          examples are bats [5] or whales [6] that use sound waves to detect the localization of
+and Filippo Milano                        obstacles or prey. Consequently, it is logical that individuals seek to adapt and apply
+Received: 7 November 2023
+                                          such principles to real-world scenarios, seamlessly integrating these insights into their
+Revised: 19 December 2023
+                                          daily lives.
+Accepted: 20 December 2023
+                                               Acoustic detection and localization are related but separate concepts in acoustic sig-
+Published: 22 December 2023               nal processing [7]. Acoustic detection is the process of identifying sound signals in the
+                                          environment, and acoustic localization is the process of determining the localization of the
+                                          source generating that sound [8]. They are used in many areas of everyday life, both in
+                                          military and civilian applications, e.g., robotics [9,10], rescue missions [11,12], or marine
+Copyright: 漏 2023 by the authors.         detection [13,14]. However, these are only examples of the many application areas of
+Licensee MDPI, Basel, Switzerland.        acoustic detection and localization, often used in parallel with video detection and local-
+This article is an open access article
+                                          ization [15鈥?7]. Using both of these data sources increases the localization鈥檚 accuracy. The
+distributed under the terms and
+                                          task of the video module is to detect potential objects that are the source of sound, and
+conditions of the Creative Commons
+                                          the audio module uses the time鈥揻requency spatial filtering technique to amplify sound
+Attribution (CC BY) license (https://
+                                          from a given direction [18]. However, this does not mean that in each of the applications,
+creativecommons.org/licenses/by/
+                                          these methods are better than methods using only one of the mentioned modules. Their
+4.0/).
+
+
+
+
+Sensors 2024, 24, 68. https://doi.org/10.3390/s24010068                                                        https://www.mdpi.com/journal/sensors
+Sensors 2024, 24, 68                                                                                                                                2 of 25
+
+     Sensors 2024, 24, x FOR PEER REVIEW                                                                                                 2 of 25
+
+                                     disadvantages include greater complexity due to the presence of two modules. In turn, the
+                                     advantages include greater flexibility of operation, e.g., depending on weather conditions.
+                                      disadvantages include greater complexity due to the presence of two modules. In turn,
+                                     When      weather conditions do not allow for accurate image capture, e.g., rain, the audio
+                                      the advantages include greater flexibility of operation, e.g., depending on weather condi-
+                                     module     should
+                                      tions. When        still fulfil
+                                                     weather          its functions.
+                                                               conditions                Conversely,
+                                                                              do not allow              theimage
+                                                                                             for accurate           modulee.g.,
+                                                                                                            videocapture,           stillthe
+                                                                                                                               canrain,   be located
+                                     when     the audio  signal   is interfered    with   by another   signal   of greater  intensity.
+                                      audio module should still fulfil its functions. Conversely, the video module can still be
+                                           Creating
+                                      located          anaudio
+                                                when the          signalmethod
+                                                           effective                of acoustic
+                                                                          is interfered            detection
+                                                                                         with by another        and
+                                                                                                           signal     localization
+                                                                                                                   of greater         is a complex
+                                                                                                                              intensity.
+                                     process.   In many
+                                            Creating      cases, their
+                                                      an e铿€ective         operation
+                                                                     method             must
+                                                                               of acoustic    be reliable
+                                                                                            detection      because theisfuture
+                                                                                                      and localization            of enterprises
+                                                                                                                           a complex    pro-        in
+                                      cess.applications
+                                     civil   In many cases,     people鈥檚
+                                                           ortheir          livesmust
+                                                                     operation     in military   applications
+                                                                                        be reliable because the may
+                                                                                                                  futuredepend    on it. In
+                                                                                                                          of enterprises   in natural
+                                      civil applications
+                                     acoustic             or people鈥檚
+                                                 environments,                      such asapplications
+                                                                         lives in military
+                                                                     challenges               reverberationmay [19]
+                                                                                                                 depend   on it. In natural
+                                                                                                                      or background        noise [20]
+                                      acoustic  environments,    challenges    such  as reverberation  [19]
+                                     can be encountered, among others. In addition, there are often dynamicsor background    noise [20] can
+                                                                                                                                          associated
+                                      be encountered,
+                                     with               among others.
+                                            the participation     of moving       sound there
+                                                                           In addition,         are often
+                                                                                           sources,  e.g., dynamics    associated
+                                                                                                           drones, planes,     or with   the i.e., the
+                                                                                                                                   people,
+                                      participation of moving sound sources, e.g., drones, planes, or people, i.e., the Doppler
+                                     Doppler phenomenon [21]. Therefore, localization methods should be characterized not
+                                      phenomenon [21]. Therefore, localization methods should be characterized not only by
+                                     only by accuracy in the distance, elevation, and azimuth angles (Figure 1), but also by the
+                                      accuracy in the distance, elevation, and azimuth angles (Figure 1), but also by the algo-
+                                     algorithm鈥檚
+                                      rithm鈥檚 speed.
+                                                    speed.
+
+
+
+
+                                             1. Polar
+                                      Figure 1.
+                                     Figure     Polarcoordinates
+                                                      coordinates[22].
+                                                                   [22].
+
+                                             This is
+                                             This  is due
+                                                       duetotothetheneed
+                                                                      need to to
+                                                                               quickly
+                                                                                  quickly update
+                                                                                             updatethe estimated    localization
+                                                                                                        the estimated              of the sound
+                                                                                                                           localization     of the sound
+                                       source   [23]. In addition,   the physical    phenomena      occurring   during
+                                     source [23]. In addition, the physical phenomena occurring during sound propagationsound    propagation    in        in
+                                       an elastic medium are of great importance. Sound reflected from several boundary sur-
+                                     an elastic medium are of great importance. Sound reflected from several boundary surfaces,
+                                       faces, with the direct sound from the source and sounds from other localizations, can build
+                                     with the direct sound from the source and sounds from other localizations, can build up
+                                       up such a complex sound field that even the most accurate analysis cannot fully describe
+                                     such    a complex
+                                       it [24].           sound field
+                                                These challenges    makethatthe even   the
+                                                                                 subject  of most   accurate
+                                                                                             acoustic          analysis
+                                                                                                       detection          cannot fully
+                                                                                                                   and localization       describe it [24].
+                                                                                                                                       a complex
+                                     These     challenges     make    the subject     of acoustic    detection
+                                       issue, the solution of which requires complex computational algorithms.    and  localization     a complex    issue,
+                                     the solution      of which    requires    complex      computational      algorithms.
+                                             Significantly, amidst the reviews on sound source localization [10,25鈥?9], a notable
+                                             Significantly,
+                                       gap exists  in providingamidst    the reviews
+                                                                   examples                on sound
+                                                                               that illustrate          sourceapplications
+                                                                                                the practical     localization    [10,25鈥?9],
+                                                                                                                              of these   methods a notable
+                                     gap    exists in
+                                       in real-life     providing
+                                                    scenarios.         deficiencythat
+                                                                 Thisexamples            illustratethe
+                                                                                    underscores            practical
+                                                                                                      thepressing     applications
+                                                                                                                   need  for an articleofthat
+                                                                                                                                          thesenotmethods
+                                     inonly   delvesscenarios.
+                                          real-life   into the intricacies               source localization
+                                                                             of sound underscores
+                                                                   This deficiency                             and detection
+                                                                                                          the pressing    needbutforalso   explic- that not
+                                                                                                                                      an article
+                                       itly showcases
+                                     only    delves into their   intricaciesinof
+                                                            theutilization         sound sourcereal-world
+                                                                                contemporary,                   situations.
+                                                                                                     localization            This paper
+                                                                                                                    and detection      butaims
+                                                                                                                                            alsotoexplicitly
+                                       address   this  by o铿€ering   a  detailed   exploration   of  sound   source  detection
+                                     showcases their utilization in contemporary, real-world situations. This paper aims to    and   localization
+                                       methods,this
+                                     address       shedding    light on
+                                                       by offering       their practical
+                                                                       a detailed          applications
+                                                                                     exploration           acrosssource
+                                                                                                      of ound      diversedetection
+                                                                                                                            real-life contexts.
+                                                                                                                                        and localization
+                                             The paper is organized as follows: Section 2 contains a classification of sound source
+                                     methods, shedding light on their practical applications across diverse real-life contexts.
+                                       detection and localization methods and presents the taxonomy proposed in the review.
+                                             The paper is organized as follows: Section 2 contains a classification of sound source
+                                       Then, Section 3 presents a detailed overview of the methods according to the division
+                                     detection     and localization methods and presents the taxonomy proposed in the review.
+                                       proposed in the previous chapter. Section 4 presents military and civilian applications
+                                     Then, Section 3 presents a detailed overview of the methods according to the division
+                                     proposed in the previous chapter. Section 4 presents military and civilian applications
+                                     proposed in the literature, and Section 5 deals with future trends in the proposed topic.
+                                     Finally, Section 6 presents the conclusions of the review.
+    Sensors 2024, 24, x FOR PEER REVIEW                                                                                           3 of 25
+
+
+Sensors 2024, 24, 68                                                                                                                         3 of 25
+                                     proposed in the literature, and Section 5 deals with future trends in the proposed topic.
+                                     Finally, Section 6 presents the conclusions of the review.

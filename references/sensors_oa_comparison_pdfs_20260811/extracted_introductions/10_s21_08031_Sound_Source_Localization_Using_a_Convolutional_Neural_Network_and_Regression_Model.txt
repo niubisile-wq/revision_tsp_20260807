@@ -1,0 +1,1060 @@
+               sensors
+Article
+Sound Source Localization Using a Convolutional Neural
+Network and Regression Model
+Tan-Hsu Tan            , Yu-Tang Lin, Yang-Lang Chang                 and Mohammad Alkhaleefah *
+
+                                           Department of Electrical Engineering, National Taipei University of Technology, Taipei 10608, Taiwan;
+                                           thtan@ntut.edu.tw (T.-H.T.); ttommy472tw@gmail.com (Y.-T.L.); ylchang@ntut.edu.tw (Y.-L.C.)
+                                           * Correspondence: muhai@ntut.edu.tw
+
+                                           Abstract: In this research, a novel sound source localization model is introduced that integrates
+                                           a convolutional neural network with a regression model (CNN-R) to estimate the sound source
+                                           angle and distance based on the acoustic characteristics of the interaural phase difference (IPD). The
+                                           IPD features of the sound signal are firstly extracted from time-frequency domain by short-time
+                                           Fourier transform (STFT). Then, the IPD features map is fed to the CNN-R model as an image for
+                                           sound source localization. The Pyroomacoustics platform and the multichannel impulse response
+                                           database (MIRD) are used to generate both simulated and real room impulse response (RIR) datasets.
+                                           The experimental results show that an average accuracy of 98.96% and 98.31% are achieved by the
+                                           proposed CNN-R for angle and distance estimations in the simulation scenario at SNR = 30 dB and
+                                           RT60 = 0.16 s, respectively. Moreover, in the real environment, the average accuracies of the angle
+                                           and distance estimations are 99.85% and 99.38% at SNR = 30 dB and RT60 = 0.16 s, respectively. The
+                                           performance obtained in both scenarios is superior to that of existing models, indicating the potential
+                                           of the proposed CNN-R model for real-life applications.
+         
+                                    Keywords: deep learning; sound source localization; convolutional neural network; regression model
+Citation: Tan, T.-H.; Lin, Y.-T.; Chang,
+Y.-L.; Alkhaleefah, M. Sound Source
+Localization Using a Convolutional
+Neural Network and Regression              1. Introduction
+Model. Sensors 2021, 21, 8031.
+                                                 Localization technologies are widely used in everyday applications, such as navigation,
+https://doi.org/10.3390/s21238031
+                                           human–computer interaction, surveillance, rescue, and smart monitoring [1,2]. Global posi-
+                                           tioning system (GPS) is the most frequently used technology for outdoor positioning [3,4].
+Academic Editor: Cheng-Yuan Chang
+                                           However, GPS accuracy is degraded when it is used in indoor environments due to obsta-
+                                           cles blocking the signal’s propagation [5,6]. Consequently, a number of technologies, such
+Received: 15 October 2021
+Accepted: 29 November 2021
+                                           as infrared (IR), Bluetooth, and Wi-Fi, have been developed to address the challenge of in-
+Published: 1 December 2021
+                                           door positioning. These technologies have become widely used for indoor localization and
+                                           positioning in recent years [7]. The propagation path of radio signals can be line-of-sight
+Publisher’s Note: MDPI stays neutral
+                                           (LOS) or non-line-of-sight (NLOS) in indoor environments [8]. However, the signals of
+with regard to jurisdictional claims in
+                                           indoor positioning technologies must be propagated in LOS conditions in order to produce
+published maps and institutional affil-    accurate location estimates [9]. Although IR offers high localization accuracy, its signal can
+iations.                                   be easily obscured by obstacles [10]. Bluetooth and Wi-Fi have the advantage of strong
+                                           penetrating power, which can penetrate through indoor obstacles [11,12]. Nevertheless,
+                                           Bluetooth is disadvantaged by its short range, and Wi-Fi requires high costs of hardware
+                                           installation and maintenance [13]. Sound has the advantages of strong penetrating power,
+Copyright: © 2021 by the authors.
+                                           simple construction, and low cost [14]. Additionally, sound includes a tone, timbre, and
+Licensee MDPI, Basel, Switzerland.
+                                           other features, which make it more effective than other technologies [15]. For example,
+This article is an open access article
+                                           the frequency of sound emitted from different locations can be distinguished efficiently,
+distributed under the terms and            and multiple sound sources can be located at the same time. Therefore, sound source
+conditions of the Creative Commons         localization (SSL) has attracted much attention in recent years [16–18].
+Attribution (CC BY) license (https://            Currently, two types of sound source localization methods are generally used in the
+creativecommons.org/licenses/by/           literature. First, the microphone array methods use the microphone array as a receiving
+4.0/).                                     end to determine the direction of the sound source. The microphone arrays can be divided
+
+
+
+Sensors 2021, 21, 8031. https://doi.org/10.3390/s21238031                                                      https://www.mdpi.com/journal/sensors
+Sensors 2021, 21, 8031                                                                                         2 of 17
+
+
+
+
+                         into linear arrays, circular arrays, and distributed arrays. Second, human ear analysis
+                         methods identify the sound source via simulating the signal received by the human ear.
+                         It was shown in [19–24] that binaural beamforming-based methods can achieve high
+                         noise reduction and sound sources preservation and localization. Microphone array-based
+                         methods can be further divided into four approaches under different acoustic characteristics
+                         as follows [25–28]:
+                         1.   Beamforming: calculate the input signal power, phase, and amplitude of each receiv-
+                              ing point through beamforming technology, and calculate the azimuth angle of the
+                              sound source with the greatest probability.
+                         2.   Time difference of arrival (TDOA): the time difference between the signals’ arrival
+                              at two or more receiving points is combined with the spatial information of these
+                              receiving points to infer the azimuth of the sound source [29].
+                         3.   High-resolution spectrum estimation (HRSE): the signal at the receiving point is used
+                              to calculate the correlation between the spatial and spectral characteristics to obtain
+                              the azimuth angle of the sound source [30].
+                         4.   Neural network (NN): train a NN model using a large amount of data to find audio
+                              patterns for multiple acoustic sources localization [31].
+                               Recently, various deep neural networks (DNNs) were employed for sound source
+                         localization. Chakrabarty et al. [32] proposed a CNN-based supervised learning (CNN-
+                         SL) approach to estimate the direction of arrival (DOA) of multiple speakers. The phase
+                         component of the STFT coefficients of the received microphone signals are directly fed into
+                         the CNN, and the features for DOA estimates are learned during the training process. The
+                         ability of the DOA estimation method to accurately adapt to unseen acoustic conditions
+                         is pretty robust. However, this method is highly dependent on the time-varying source
+                         signal [33]. Yiwere et al. [34] presented a sound source distance estimation (SSDE) approach
+                         by using a convolutional recurrent neural network (CRNN). The CRNN is trained using log-
+                         scaled mel spectrograms extracted from single-channel audio signals as input features. The
+                         transformation of the audio signals to images allows the convolutional layers of the network
+                         to extract distance-dependent features from the audio signals. The experimental results
+                         showed that the CRNN model can achieve a high level of accuracy. Another interesting
+                         research work [35] proposed an indoor sound source regional localization method based on
+                         a convolutional neural network (CNN). The sound source signal is converted into a spectral
+                         map and fed into the CNN for regional localization. The simulation results showed that the
+                         CNN can bring better robustness and generalization with different SNRs. Pang et al. [36]
+                         introduced a binaural sound source localization (SSL) method based on time–frequency
+                         CNN (TF-CNN) with multitask learning to simultaneously localize azimuth and elevation
+                         under various acoustic conditions. The IPD and interaural level difference (ILD) are first
+                         extracted from the received binaural signals, then each or both of them are fed to the SSL
+                         neural network. The experimental results illustrated that the proposed method can achieve
+                         comparable localization performance. Nevertheless, such methods are restricted to certain
+                         ranges or areas.
+                               This research aims to construct an indoor localization model based on the charac-
+                         teristics of the sound spectrum, which can estimate the azimuth angle and distance of
+                         the indoor speaker. The CNN is used to automatically extract features and increase their
+                         versatility and robustness by training the model to resist noise. Previous works used
+                         classification functions to normalize the output of a CNN to a probability distribution over
+                         the output target. However, the output of classification functions is a discrete value, and
+                         hence, it does not predict the exact value in the case of continuous variables. Unlike the
+                         previous studies, our CNN uses a regression function instead of a classification function
+                         because it is better suited for the continuous variable output. Additionally, this research
+                         uses the Pyroomacoustics [37] platform to quickly construct a virtual three-dimensional
+                         space and generate a room impulse response (RIR) with spatial sound signals. Moreover,
+                         real space signals are synthesized with a multi-channel impulse response database [38].
+                         In addition, the signal dataset is converted into a time-frequency domain signal through
+Sensors 2021, 21, 8031                                                                                          3 of 17
+
+
+
+
+                         STFT and then is converted to an IPD feature map to be fed to the CNN model. Finally,
+                         the distribution of output values with the regression model are observed to find the best
+                         configuration of the model through training and evaluate the performance of the model in
+                         different environments.
+
+                         2. Proposed Methods
+                              The overall flow chart of the proposed sound source localization system is demon-
+                         strated in Figure 1. The sound database signal is firstly convolved with the real and
+                         simulated RIR to obtain a new signal with spatial effect. Then the STFT of the new signal
+                         is obtained, and the IPD features are extracted. Finally, the CNN-R model is trained on
+                         the IPD features to estimate the angle and distance of the sound source. Notably, the IPD
+                         image sets are divided into 70% training set, 10% validation set, and 20% test set.
+
+                         Building Audio Datasets
+
+                                 Multichannel Impulse Response Database
+
+                                   Real RIR               Simulated RIR
+
+
+                         Building IPD Datasets
+
+                                       Short-Time Fourier Transform
+
+                                          IPD Features Extraction
+
+
+                                   Real IPD                Simulated IPD
+
+                         Model Training
+                             Convolutional Neural Network + Regression Model
+                         Model Testing
+
+                                Estimated Angle           Estimated Distance
+
+                         Figure 1. Flow chart of the proposed system.
+
+                         2.1. Data Collection
+                               This research uses the CMU_ARCTIC database, which is a speech database in
+                         CMU_ARCTIC speech synthesis databases [39], established by the Language Technologies
+                         Institute of Carnegie Mellon University, USA. This database is mainly used in the research
+                         of speech synthesis. The content of the corpus database was selected by the non-copyright
+                         center of Project Gutenberg, which is about 1150 sentences. An audio of two males and
+                         two females with American English accents were collected. The recording format is 16 bits,
+                         the sampling rate is 32 KHz, and the length of each sentence is 3 seconds. The database has
+                         a total of 4528 audio files.
+
+                         2.1.1. Simulated Room Database
+                              In this research, we built our own simulated spatial dataset, and the RIR was simulated
+                         by using the Pyroomacoustics Python platform [37]. The length and the width of the
+                         generated space are 5 × 5, 5 × 6, 6 × 6, 7 × 6, and 7 × 7 (m2 ), and the height is 2.5 m. The
+                         position of the two microphones is (x = (width/2) ± 0.3, y = 1, z = 1). Figure 2 shows an
+                         example of a 5 × 5 space. The microphones are located at (2.2, 1, 1) and (2.8, 1, 1). The
+Sensors 2021, 21, 8031                                                                                            4 of 17
+
+
+
+
+                         sound source point is 1 and 2 m from the midpoint of the two microphones. The angle is
+                         distributed from 0° to 180°, where every 15° is a step distance. In total, there are 26 source
+                         points. The sound database adopts the CMU_ARCTIC database. A total of 100 audio files
+                         are taken from the corpus of 4 participants. Convolution operations are performed at each
+                         sampling point to generate spatial sound effects, and we adjust RT60 and SNR to achieve
+                         data diversity.
+
+                          5
+                                .
+
+
+
+
+                          4
+
+
+
+                          3
+
+
+
+                          2
+
+
+
+                          1
+
+
+
+                          0
+                                           1   2           3       4              5
+                                                               Source point
+                                                               Microphone
+
+                         Figure 2. Simulated space configuration diagram.
+
+                         2.1.2. Real Room Database
+                              This research uses the real room response database generated by the Multichannel
+                         Impulse Response Database. The database was constructed by the Institute of Communi-
+                         cation Systems and Data Processing at RWTH Aachen University, Germany. These data
+                         can produce a variety of reverberation levels by changing the spatial scene. The database
+                         mainly has three different reverberation levels with reverberation times (RT60) of 0.16 s,
+                         0.36 s, and 0.61 s, respectively [38]. On different grids in space, in the angular range of 90°
+                         to −90°, each 15° step is taken as a measurement point, and each measurement point is 1
+                         m or 2 m away from the microphone array. There are 26 measurement points in total, as
+                         shown in Figure 3.
+                                                      0°
+
+
+
+
+                                    -45°                                    45°
+
+
+
+
+                         -90°                                                              90°
+                                                                   1m                 2m
+
+
+
+
+                         Figure 3. Multichannel Impulse Response Database measurement space configuration diagram [38].
+Sensors 2021, 21, 8031                                                                                                 5 of 17
+
+
+
+
+                           2.2. Data Processing
+                                After the simulation and real space datasets are generated, data processing is still
+                          needed before the data can be fed to the model for training. First, the sound signal is
+                          transformed to the time-frequency domain signals through STFT, then an IPD feature map
+                          is produced by using the Hann window as a sliding window for STFT. The Hann window
+                          size is 2048 sampling points with 512 overlapping sampling points and a sampling rate of
+                          14,400 Hz. IPD is a feature formed by converting two audio signals into frequency spectra
+                          and subtracting each phase. The intensity of the left and right phases can be observed.
+                          Unlike using two spectra for training, one IPD makes training faster. Hann’s window is
+                          used because it shows superior performance in random signals. The conversion formula is
+                          shown in Formula (1):
+                                                                               V
+                                                      Ym (ω, k) = Am (ω, k )e ( jϕm (ω,k)) , m = l, r                       (1)
+                          where Am (ω, k) and ϕm (ω, k) are the components of amplitude and phase at frequency ω
+                          and time k, respectively. l and r are the left and right channels, respectively.
+                               The IPD features are obtained based on the phase difference between the two receiving
+                          ends, and its formula can be expressed as follows:
+
+                                                                                Yl (ω, k)
+                                                                 ϕ(ω, k ) = ∠                                               (2)
+                                                                                Yr (ω, k )
+
+                          where Yl (ω, k) and Yr (ω, k) are the left and right receiving signals. The IPD can be obtained
+                          by subtracting its phase components. In other words, the IPD is computed as the difference
+                          of the phase angles, and phase unwrapping is used on the phase image. Figure 4 is an
+                          example of the actual output of the IPD.
+
+                                                                                             30
+                                           8 -
+                         Frequency (kHz)
+
+
+
+
+                                           4 -                                               15
+
+
+                                           2 -                                                0
+
+
+                                           1 -                                               -15
+
+
+                                           0 -                                               -30
+                                            -
+
+
+
+                                                 -
+
+
+
+                                                          -
+
+
+
+                                                                       -
+
+
+
+                                                                                    -
+
+
+
+
+                                             0   1        2             3            4
+                                                        Time (s)
+                           Figure 4. An example of the actual output of IPD where the color map represents the angle (°).
+
+                                The dataset of the simulated IPD includes 400 audio records, 5 spatial sizes (5 × 5,
+                          5 × 6, 6 × 6, 7 × 6, and 7 × 7 m2 ), 26 sampling points, 5 SNR (0, 5, 10, 20, and 30 dB), 3 RT60
+                          (0.16, 0.36, and 0.61 s), and a total of 780,000 images. The dataset of Real IPD includes:
+                          400 audio records, 1 spatial size (6 × 6 m2 ), 26 sampling points, 5 SNR (0, 5, 10, 20, and
+                          30 dB), 3 RT60 (0.16, 0.36, and 0.61 s), and a total of 156,000 images. The nature of the noise
+                          is independent Gaussian white noise added to each channel, and it is computed as follows:
+                                                                                         !
+                                                                           SignalPower
+                                                       SNR = 10 log10                      dB                           (3)
+                                                                           NoisePower
+Sensors 2021, 21, 8031                                                                                                        6 of 17
+
+
+
+
+                                    2.3. The Proposed CNN-R Architecture
+                                         The proposed model is composed of two architectures, including CNN and regression
+                                    architecture. First, the resolution of the original data is reduced from 1395 × 906 to 32 × 32
+                                    before training. The CNN is constructed by two convolutional layers. The first layer has
+                                    128 kernels and the size of the kernel is 77, the padding is same, and the stride is 1. The
+                                    second convolutional layer has 16 kernels of the size, 7 × 7, the padding is the same, and
+                                    the stride is 1. The ReLu activation function is used after each convolutional layer. The
+                                    feature map output by the last layer of CNN is flattened by the fully connected (FC) layer
+                                    and then is used to train the model. The regression model has three layers in total. The
+                                    number of kernels in the first and second layers is 512, and the number of kernels in the
+                                    third layer is set to 1 to generate the final output. The activation function used between
+                                    each layer is linear. Figure 5 shows the overall architecture of the proposed CNN-R model
+                                    used in this research. Additionally, Table 1 shows the experimental training setting.
+
+
+                                                      CNN                                                   Regression
+
+
+
+
+                                                                                                                            Dense 1
+                                               ReLu                       ReLu                                     Linear
+
+Input data       Resize                                     Conv2D                                  Dense 512
+1395  906       32  32                              (16,kernel size(7,7))
+                                 Conv2D                                              FC Layer
+                           (128,kernel size(7,7))
+
+                                                    Figure 5. The architecture of CNN-R.
+
+                                    Table 1. The settings of the training option used in the single acoustic environment.
+
+                                                      Hyperparameters                                    Configurations
+                                                          Optimizer                                           Adam
+                                                        Loss Function                                         MAE
+                                                        Learning Rate                                         0.001
+                                                            Decay                                             10−3
+                                                    Execution Environment                                     GPU
+                                                          Batch Size                                           64
+
+
+                                         The proposed CNN-R architecture is kept as small as possible to avoid overfitting.
+                                    The simpler architecture is less likely to overfit [40]. The choice and numbers of layers were
+                                    decided by trial and error. The main criteria were accuracy and MAE. When the accuracy
+                                    and MAE are not improving on the validation dataset during the training stage, the training
+                                    process is interrupted after a certain number of epochs, and then the structure of the model
+                                    is modified. This process is repeated until the new structure produces satisfactory results.
+                                    In the CNN part, the model started with one convolutional layer and one ReLu layer;
+                                    however, the results were not satisfactory. Hence, we added one more convolutional layer
+                                    followed by the ReLu layer, and the results were impressive. Additionally, the regression
+                                    part, including Dense and the linear activation function, were used because the output of
+                                    the FC layer is a 1D continuous variable output. Finally, a Dense layer was used to produce
+                                    the value of angle and distance.
+Sensors 2021, 21, 8031                                                                                                     7 of 17
+
+
+
+
+                         3. Experimental Results
+                              The generated IPD dataset was divided into three parts: training, validation, and
+                         testing. We used the validation dataset to monitor the performance of our model during
+                         the training and adjust the model hyperparameters to find the optimal configuration. All
+                         the experiments were performed using a PC with Intel Core i7-7700, CPU 3.6 GHz, and
+                         32 GB of RAM. The GPU was NVIDIA GeForce RTX 2070 with 8 GB of memory. The model
+                         was implemented in Python with TensorFlow.
+
+                         3.1. Performance Evaluation Metrics
+                              In this study, the regression model is used to evaluate the overall performance by
+                         comparing the difference between the predicted value and the actual value. According
+                         to the distribution of output values, the precision and accuracy (Acc.) are interpreted
+                         as follows:
+                         1.                High precision and high accuracy: the distribution of predicted values is concentrated
+                                           and close to the target value.
+                         2.                High precision and low accuracy: the distribution of the predicted values is concen-
+                                           trated, but far from the target value.
+                         3.                Low precision and high accuracy: the distribution of the predicted values is more
+                                           scattered, but around the target value.
+                         4.                Low precision and low accuracy: the distribution of the predicted values is more
+                                           scattered and far from the target value.
+                              Figure 6 illustrates the relationship between precision and accuracy with respect to
+                         the distribution of the predicted values. In this research, the mean absolute error (MAE) is
+                         used to measure the accuracy. MAE calculates the difference between the predicted value
+                         and the actual value. The formula is shown in (4):
+
+                                                                                 1 N
+                                                                                 N i∑
+                                                                        MAE =          |yi − ŷi |                            (4)
+                                                                                    =1
+
+                                                 High Accuracy          Low Accuracy
+                                           (1)                    (2)
+                          High Precision
+
+
+
+
+                                           (3)                    (4)
+                          Low Precision
+
+
+
+
+                         Figure 6. Performance evaluation criteria where yellow dots are the predicted values. (1) is high
+                         accuracy and high precision, which is the best scenario. (2) is low accuracy and high precision. (3) is
+                         high accuracy and low precision. (4) is low accuracy and low precision, which is the worst scenario.
+
+                              Because the output of the regression model is a continuous value, this research uses
+                         the formula in (5) to evaluate the accuracy of the proposed CNN-R:
+
+                                                                                        N f ine
+                                                                          Accuracy =                                          (5)
+                                                                                         NT
+Sensors 2021, 21, 8031                                                                                                8 of 17
+
+
+
+
+                         where NT is the total times of experiments, N f ine is the number of the error which is less
+                         than the unit scale divided by 2. In this research, the angle estimation unit scale is 15°
+                         and the distance unit scale is 1 meter; therefore, the angle is 7.5° (15/2) and the distance
+                         estimation is 0.5 meter (1/2) as the baseline value. When the predicted value is less than
+                         the baseline value, it is considered to be a correct value. In this research, the experiments
+                         are mainly divided into two parts as follows:
+                         1.   Experiment 1 in a simulated environment consists of two parts: (i) a single acoustic
+                              environment is used to train the model for angle and distance estimation, and (ii) a
+                              multiple acoustic environment is used to train the model for angle and distance esti-
+                              mation.
+                         2.   Experiment 2 uses a real spatial sound dataset to train the model for angle and
+                              distance estimation.
+
+                         3.2. Experiment 1
+                         3.2.1. Model Performance in a Single Acoustic Environment
+                              In the experiment, the goal is to show the ability of the proposed CNN-R architecture
+                         to make correct predictions in different room dimensions under the same RT60. The use
+                         of different room dimensions is to avoid data overfitting and validate the performance of
+                         CNN-R. Additionally, the same RT60 is used to avoid environmental parameter changes.
+                         The experimental results show that the proposed CNN-R can be generalized and used in
+                         multiple acoustic environments. Table 2 shows the single acoustic environment configura-
+                         tion. The training set room includes 5 × 5, 6 × 5, 6 × 7, and 7 × 7 (m2 ). The SNRs are 0
+                         dB and 5 dB, respectively. The RT60 is 0.16 s. On the other hand, the testing set room is
+                         6 × 6 (m2 ). The SNRs are 10 dB, 20 dB, and 30 dB, respectively. The RT60 is 0.16 s.
+
+                         Table 2. A single acoustic environment configuration.
+
+                                                                    Training Set                      Test Set
+                                Room size (m2 )            5 × 5, 6 × 5, 6 × 7 ,7 × 7                   6×6
+                                     SNR (dB)                             0, 5                        10, 20, 30
+                                      RT60 (s)                            0.16                          0.16
+
+
+                              Tables 3 and 4 show the model performance for angle and distance estimation in the
+                         single acoustic environment under three SNR scenarios, respectively.
+
+                         Table 3. Performance of angle estimation by CNN-R in a single acoustic environment.
+
+                                             SNR = 10 dB                  SNR = 20 dB                SNR = 30 dB
+                         Angle (°)       Acc. (%)     MAE (°)        Acc. (%)       MAE (°)     Acc. (%)           MAE (°)
+                            0             71.00         15.67         90.50             4.28     99.00              1.68
+                            15             87.50         3.13          98.00            1.43     100.00             0.91
+                            30             83.50         5.01          94.00            2.08      97.00             1.66
+                            45             88.50         4.32          97.00            1.60     100.00             0.67
+                            60             99.00         1.02         100.00            0.54     100.00             0.57
+                            75            100.00         0.53         100.00            0.32     100.00             0.34
+                            90            100.00         0.47         100.00            0.22     100.00             0.18
+                           105             99.50         0.69         100.00            0.43     100.00             0.53
+                           120            100.00         0.72         100.00            0.40     100.00             0.40
+                           135             85.50         5.27          97.50            1.49      99.50             0.52
+                           150             82.00         4.59          91.50            2.46      97.50             1.62
+                           165             94.50         2.95          99.50            0.86     100.00             0.56
+                           180             80.00         7.85          97.00            1.53      99.50             0.81
+                         Average           90.08         4.02          97.31            1.36      99.42              0.8
+Sensors 2021, 21, 8031                                                                                                                                          9 of 17
+
+
+
+
+                         Table 4. Performance of distance estimation by CNN-R in a single acoustic environment.
+
+                                                                SNR = 10 dB                      SNR = 20 dB                                  SNR = 30 dB
+                         Distance (m)                     Acc. (%)        MAE (m)          Acc. (%)                 MAE (m)           Acc. (%)              MAE (m)
+                                        1                   87.08               0.25           95.69                    0.18               96.92              0.17
+                                        2                   94.15               0.21           96.08                    0.18               95.31              0.19
+                                     Average                90.62               0.23           95.88                    0.18               96.12              0.18
+
+
+                              Figure 7 shows the average of accuracy and MAE for the angle and distance estimation
+                         in the single acoustic environment under SNR = 10 dB, 20 dB, 30 dB, and RT60 = 0.16 s. In
+                         the single acoustic environment, the accuracy of the angle and distance estimation increases
+                         as the SNR increases. When the SNR is greater than 20 dB, the angle and distance accuracy
+                         can reach 99.42% and 96.12%, respectively. Additionally, the MAE is reduced to 0.8° and
+                         0.18 m, and the RMSE is reduced to 1.32° and 0.14 m. The accuracy of the angle estimation
+                         model in each SNR is better than the distance estimation model.
+                                           The Average ACC and MAE of Angle Estimation                          The Average ACC and MAE of Distance Estimation
+                                     100                                                                      100
+                                                              97.31        99.42                                                                    96.12
+                                                                                                                                     95.88
+                                                 90.08                                                                  90.62
+                                      80                                                                       80
+                         ACC & MAE
+
+
+
+
+                                                                                                  ACC & MAE
+                                      60                                                                       60
+
+                                      40                                                 ACC                   40                                                ACC
+                                                                                         MAE                                                                     MAE
+                                      20                                                                       20
+                                                 4.02         1.36         0.8                                         0.23         0.18            0.18
+                                       0                                                                        0
+                                                 10           20           30                                           10           20             30
+                                                             SNR                                                                    SNR
+                                                              (a)                                                                    (b)
+
+                         Figure 7. The average accuracy and MAE of (a) angle and (b) distance estimation by CNN-R in a
+                         single acoustic environment, where SNR = 10 dB, 20 dB, 30 dB, and RT60 = 0.16 s.
+
+                         3.2.2. Model Performance in a Multiple Acoustic Environment
+                              Table 5 shows the multiple acoustic environment configuration. The training set room
+                         includes 5 × 5, 6 × 5, 6 × 7, and 7 × 7 (m2 ). The SNRs are 0 dB, 5 dB, and 10 dB, respectively.
+                         The RT60 are set to 0.16 s, 0.36 s, and 0.61 s, respectively. In order to be different from the
+                         training environment, the testing set room is 6 × 6 (m2 ). The SNRs are set to 10 dB, 20 dB,
+                         and 30 dB, respectively. The RT60 are 0.16 s, 0.36 s, and 0.61 s, respectively, which are the
+                         same as the training set.
+
+                         Table 5. A multiple acoustic environment configuration.
+
+                                                                                         Training Set                                         Testing Set
+                                             Room size (m2 )                       5 × 5, 6 × 5, 6 × 7, 7 × 7                                     6×6
+                                                 SNR (dB)                                   0, 5, 10                                            10, 20, 30
+                                                  RT60 (s)                              0.16, 0.36, 0.61                                     0.16, 0.36, 0.61
+
+
+                              Table 6 shows the model performance for angle estimation in the multiple acoustic
+                         environment under SNR = 10, 20, 30 dB, and three RT60 scenarios. Table 7 shows the model
+                         performance for distance estimation in the multiple acoustic environment under SNR = 10,
+                         20, and 30 dB, and three RT60 scenarios.
+Sensors 2021, 21, 8031                                                                                           10 of 17
+
+
+
+
+                         Table 6. Performance of angle estimation by CNN-R in a multiple acoustic environment at SNRs of
+                         10, 20, and 30 dB, respectively.
+
+                                                   RT60 = 0.16 s            RT60 = 0.36 s            RT60 = 0.61 s
+                         Angle (°)    SNR      Acc. (%)     MAE (°)     Acc. (%)     MAE (°)      Acc. (%)     MAE (°)
+                                        10       80.50        05.32       85.00        04.32        59.50       10.69
+                             0          20       93.00        02.66       97.50        02.69        81.50       05.57
+                                        30       99.00        02.39       99.50        02.02        87.00       04.29
+                                        10       96.00        02.82       80.00        05.17        31.50       17.70
+                            15          20       97.50        02.67       82.50        04.38        35.50       18.60
+                                        30       99.50        02.15       93.50        03.88        44.00       15.74
+                                        10       91.00        03.24       58.00        08.55        44.50       21.34
+                            30          20       96.50        02.47       61.00        08.31        48.50       24.91
+                                        30       96.00        02.19       63.50        06.54        48.50       25.24
+                                        10       89.50        03.45       79.50        06.06        45.00       19.54
+                            45          20       96.50        02.16       93.50        03.16        58.50       14.38
+                                        30       99.50        01.56       95.50        02.56        65.00       12.35
+                                        10       86.50        03.90       80.00        04.92        60.50       08.24
+                            60          20       98.00        02.17       94.50        03.63        63.50       07.24
+                                        30       100.0        01.56       97.00        03.43        60.50       06.92
+                                        10       95.50        03.10       80.59        05.05        71.00       05.89
+                            75          20       100.0        01.57       98.00        02.24        81.00       04.80
+                                        30       100.0        01.16       96.50        02.00        81.00       04.74
+                                        10       100.0        00.85       99.50        00.95        100.0       00.78
+                            90          20       100.0        00.52       100.0        00.50        100.0       00.52
+                                        30       100.0        00.51       100.0        00.44        100.0       00.41
+                                        10       98.50        01.66       84.50        04.14        58.00       09.04
+                            105         20       99.50        01.02       97.50        01.79        61.50       08.28
+                                        30       100.0        01.06       99.50        01.59        71.50       06.19
+                                        10       87.00        03.73       76.50        07.40        43.00       14.05
+                            120         20       98.00        01.81       84.00        04.59        49.50       10.04
+                                        30       99.50        01.37       95.50        02.56        51.50       08.14
+                                        10       83.50        03.80       64.00        09.93        29.00       32.05
+                            135         20       95.00        02.19       79.00        07.12        44.50       24.60
+                                        30       99.50        01.38       81.00        04.95        49.50       19.69
+                                        10       93.50        02.97       88.50        03.45        58.00       11.81
+                            150         20       95.50        02.46       94.00        02.50        61.50       11.39
+                                        30       99.50        01.99       97.00        02.07        65.00       10.48
+                                        10       98.00        02.62       77.00        05.04        60.50       13.61
+                            165         20       100.0        01.84       75.50        05.01        45.50       10.05
+                                        30       100.0        01.79       81.00        04.76        51.50       07.10
+                                        10       72.00        06.42       69.00        08.39        33.50       22.87
+                            180         20       98.50        02.31       85.00        04.27        52.00       17.15
+                                        30       94.00        02.85       87.50        03.80        56.50       13.37
+                                        10       90.12        03.37       78.62        05.64        53.38       14.43
+                         Average        20       97.54        01.99       87.85        03.86        60.23       12.12
+                                        30       98.96        01.69       91.31        03.12        63.96       10.36
+Sensors 2021, 21, 8031                                                                                                                                                                11 of 17
+
+
+
+
+                         Table 7. Performance of distance estimation by CNN-R in a multiple acoustic environment at SNRs
+                         of 10, 20, and 30 dB, respectively.
+
+                                                                                 RT60 = 0.16 s                                RT60 = 0.36 s                           RT60 = 0.61 s
+                         Distance (m)                        SNR            Acc. (%)                        MAE        Acc. (%)               MAE                    Acc. (%)          MAE
+                                                              10             86.00                          00.26           84.31              00.29                  76.46            00.34
+                                           1                  20             96.77                          00.17           94.77              00.20                  85.08            00.27
+                                                              30             98.46                          00.16           98.38              00.16                  89.08            00.24
+                                                              10             92.00                          00.24           92.62              00.23                  85.92            00.26
+                                           2                  20             95.92                          00.19           96.38              00.18                  85.69            00.26
+                                                              30             98.15                          00.18           97.69              00.18                  82.31            00.30
+                                                              10             89.00                          00.25           88.46              00.26                  81.19            00.30
+                                     Average                  20             96.35                          00.18           95.58              00.19                  85.38            00.27
+                                                              30             98.31                          00.17           98.04              00.17                  85.69            00.27
+
+
+                              Figures 8 and 9 show the model performance for the angle and distance estimation in
+                         the multiple acoustic environments under SNR = 10 dB, 20 dB, 30 dB, and RT60 = 0.16 s,
+                         0.36 s, 0.61 s, respectively. In the multiple acoustic environment, two acoustic spaces,
+                         RT60 = 0.36 s and RT60 = 0.61 s, were added. The overall accuracy increases with the
+                         increase of SNR and the decrease of RT60. When RT60 = 0.61 s, the performance of angle
+                         estimation is not satisfactory, and the average accuracy is 61.19%. However, if RT60 is
+                         reduced to 0.36 s, the accuracy can be greatly increased by about 20%. Moreover, MAE
+                         and RMSE drop sharply at RT60 = 0.16 s. Nevertheless, the best performance for angle
+                         estimation is achieved when SNR = 30 dB, MAE = 1.96, and RMSE = 1.64, where the
+                         accuracy is 98.96%.
+
+                                        The Average ACC and MAE of Angle                         The Average ACC and MAE of Angle                        The Average ACC and MAE of Angle
+                                           Estimation under RT60=0.16s                              Estimation under RT60=0.36s                             Estimation under RT60=0.61s
+                                     100 87.38                                                100              87.85 91.31                            100
+                                                     97.92    99.85                                  78.62
+                                      80                                                       80                                                      80
+                         ACC & MAE
+
+
+
+
+                                                                                  ACC & MAE
+
+
+
+
+                                                                                                                                          ACC & MAE
+
+
+
+
+                                                                                                                                                                      60.23   63.96
+                                                                                                                                                             59.38
+                                      60                                                       60                                                      60
+
+                                      40                                   ACC                 40                                   ACC                40                                   ACC
+                                                                           MAE                                                      MAE                                                     MAE
+                                      20                                                       20                                                      20    14.43    12.12   10.36
+                                            4.55                                                     5.64      3.86    3.12
+                                                     1.18     0.48
+                                       0                                                        0                                                       0
+                                               10     20      30                                      10        20     30                                     10       20      30
+                                                     SNR                                                       SNR                                                    SNR
+                                                     (a)                                                       (b)                                                    (c)
+                         Figure 8. The average ACC and MAE of angle estimation by CNN-R in a multiple acoustic en-
+                         vironment where SNR = 10 dB, 20 dB, and 30 dB, and (a) RT60 = 0.16 s, (b) RT60 = 0.36 s, and
+                         (c) RT60 = 0.61 s.
+Sensors 2021, 21, 8031                                                                                                                                                                  12 of 17
+
+
+
+
+                                        The Average ACC and MAE of Distance                     The Average ACC and MAE of Distance                    The Average ACC and MAE of Distance
+                                            Estimation under RT60=0.16s                             Estimation under RT60=0.36s                            Estimation under RT60=0.61s
+                                      100                                                     100                                                    100
+                                                       96.35   98.31                                                   98.04
+                                                                                                              95.58
+                                       80      89                                              80    88.46                                            80                       85.69
+                                                                                                                                                            81.19     85.38
+                          ACC & MAE
+
+
+
+
+                                                                                  ACC & MAE
+
+
+
+
+                                                                                                                                         ACC & MAE
+                                       60                                                      60                                                     60
+
+                                       40                                 ACC                  40                                 ACC                 40                                   ACC
+                                                                          MAE                                                     MAE                                                      MAE
+                                       20                                                      20                                                     20
+                                              0.25     0.18    0.17                                  0.26     0.19     0.17                                  0.3       0.27    0.27
+                                        0                                                       0                                                      0
+                                               10       20      30                                    10       20       30                                   10        20       30
+                                                       SNR                                                    SNR                                                     SNR
+                                                       (a)                                                    (b)                                                      (c)
+                         Figure 9. The average ACC and MAE of distance estimation by CNN-R in a multiple acoustic
+                         environment where SNR = 10 dB, 20 dB, and 30 dB, and (a) RT60 = 0.16 s, (b) RT60 = 0.36 s, and (c)
+                         RT60 = 0.61 s.
+
+                         3.3. Experiment 2
+                         The Model Performance in a Real Acoustic Environment.
+                              Table 8 shows the real acoustic environment configuration. The training set room is
+                         6 × 6 (m2 ). SNR are 0 dB, 5 dB, and 10 dB. The RT60 are 0.16 s, 0.36 s, and 0.61 s. The test
+                         set room is 6 × 6 (m2 ). The SNR are 10 dB, 20 dB, and 30 dB. The RT60 are 0.16 s, 0.36 s,
+                         and 0.61 s, which is similar to the training set.
+
+                         Table 8. The real acoustic environment configuration.
+
+                                                                                                        Training Set                                                Test Set
+                                               Room size (m2 )                                              6×6                                                   6×6
+                                                     SNR (dB)                                              0, 5, 10                                             10, 20, 30
+                                                      RT60 (s)                                         0.16, 0.36, 0.61                                      0.16, 0.36, 0.61
+
+
+                             Table 9 shows the model performance for distance estimation in the real acoustic envi-
+                         ronment under SNR = 10, 20, and 30 dB, and RT60 = 0.16 s, 0.36 s, and 0.61 s, respectively.
+                             Table 10 shows the model performance for angle estimation in the real acoustic envi-
+                         ronment under SNR = 10, 20, and 30 dB, and RT60 = 0.16 s, 0.36 s, and 0.61 s, respectively.
+
+                         Table 9. Performance of distance estimation by CNN-R in a real acoustic environment at SNRs of 10,
+                         20, and 30 dB, respectively.
+
+                                                                                RT60 = 0.16 s                             RT60 = 0.36 s                               RT60 = 0.61 s
+                                      Distance (m)             SNR        Acc. (%)                  MAE (°)           Acc. (%)        MAE (°)                  Acc. (%)          MAE (°)
+                                                                10            88.08                   00.25            95.31            00.20                       94.62              00.21
+                                               1                20            98.54                   00.15            99.31            00.14                       99.23              00.14
+                                                                30            99.92                   00.14            99.92            00.13                       99.85              00.13
+                                                                10            90.23                   00.25            89.46            00.24                       92.23              00.23
+                                               2                20            97.62                   00.17            97.85            00.16                       97.31              00.16
+                                                                30            98.85                   00.15            99.69            00.14                       99.15              00.15
+                                                                10            89.15                   00.25            92.38            00.22                       93.42              00.22
+                                            Average             20            98.08                   00.16            98.58            00.15                       98.27              00.15
+                                                                30            99.38                   00.14            99.81            00.13                       99.50              00.14
+Sensors 2021, 21, 8031                                                                                            13 of 17
+
+
+
+
+                         Table 10. Performance of angle estimation by CNN-R in a real acoustic environment at SNRs of 10,
+                         20, and 30 dB, and RT60 = 0.16 s, 0.36 s, and 0.61 s.
+
+                                                       RT60 = 0.16 s           RT60 = 0.36 s          RT60 = 0.61 s
+                             Angle (°)      SNR     Acc. (%)    MAE (°)    Acc. (%)    MAE (°)    Acc. (%)    MAE (°)
+                                             10       88.00      04.05       91.50      04.03       79.00       10.15
+                                 0           20       98.50      01.66       99.50      01.28       97.00       02.62
+                                             30       100.0      00.79       99.50      00.77       99.50       01.53
+                                             10       80.00      04.62       89.00      05.08       92.50       03.40
+                                15           20       95.00      02.36       95.00      02.48       99.00       01.36
+                                             30       99.00      01.29       99.50      01.08       99.50       00.97
+                                             10       95.00      02.35       81.00      10.36       77.50       12.64
+                                30           20       99.50      00.56       97.50      01.81       95.00       02.08
+                                             30       100.0      00.37       100.0      00.44       99.00       00.55
+                                             10       87.00      04.49       91.50      03.08       80.50       07.85
+                                45           20       99.50      00.64       99.50      00.46       97.50       00.78
+                                             30       100.0      00.32       100.0      00.27       100.0       00.30
+                                             10       86.00      05.87       86.00      06.12       83.00       07.33
+                                60           20       99.50      00.54       99.50      00.46       98.50       00.88
+                                             30       100.0      00.28       100.0      00.29       100.0       00.27
+                                             10       100.0      01.46       78.50      10.97       82.50       07.85
+                                75           20       100.0      00.38       98.00      01.52       99.00       00.90
+                                             30       100.0      00.32       96.50      00.40       100.0       00.35
+                                             10       88.00      04.29       85.00      05.03       72.50       12.51
+                                90           20       99.50      00.81       99.00      00.77       93.50       02.50
+                                             30       100.0      00.38       100.0      00.40       99.00       00.54
+                                             10       86.00      05.98       78.50      11.36       61.50       16.93
+                                105          20       98.50      00.82       97.50      01.49       95.50       01.78
+                                             30       100.0      00.28       100.0      00.26       100.0       00.32
+                                             10       93.00      02.74       86.00      04.12       78.00       10.82
+                                120          20       98.50      00.58       98.00      01.45       96.50       01.65
+                                             30       100.0      00.21       100.0      00.23       100.0       00.29
+                                             10       85.50      05.80       87.50      05.43       82.50       06.41
+                                135          20       98.50      00.81       98.00      01.04       98.50       01.17
+                                             30       100.0      00.26       100.0      00.40       100.0       00.48
+                                             10       82.50      08.74       91.00      02.90       78.50       09.86
+                                150          20       94.00      02.92       100.0      00.55       92.50       02.60
+                                             30       99.00      00.55       100.0      00.29       99.50       00.38
+                                             10       92.00      02.87       91.00      03.02       77.50       09.77
+                                165          20       99.50      00.91       99.50      01.01       97.00       01.41
+                                             30       100.0      00.53       99.50      00.68       100.0       00.59
+                                             10       76.50      05.84       81.50      05.99       82.00       09.24
+                                180          20       92.50      02.37       99.00      01.02       97.50       01.61
+                                             30       100.0      00.72       100.0      00.45       100.0       01.12
+                                             10       87.38      04.55       86.00      06.02       79.04       09.06
+                             Average         20       97.92      01.18       98.46      01.18       96.69       01.64
+                                             30       98.85      00.48       99.85      00.46       99.73       00.59
+
+
+                              Table 11 shows the average Acc and MAE of the proposed model for angle and
+                         distance estimation in real acoustic environments, where SNR = 10 dB, 20 dB, and 30 dB,
+                         and RT60 = 0.16 s, 0.36 s, and 0.61 s, respectively. In a real acoustic environment, the angle
+                         estimation accuracy increases and the error decreases as SNR increases and RT60 decreases.
+                         Moreover, when the SNR is greater than 20 dB, the accuracy obtained is higher than 96%,
+                         and the MAE is less than 1.7°. The accuracy of distance estimation is also improved with
+Sensors 2021, 21, 8031                                                                                                         14 of 17
+
+
+
+
+                                 the increase in SNR. Overall, the accuracy is higher than 95% when SNR = 20 dB and 30 dB.
+                                 The Acc. and MAE of each RT60 are stable when SNR is greater than 20 dB. Table 12 shows
+                                 the accuracy of CNN-R for angle and distance estimation compared to other methods based
+                                 on the multi-channel impulse response database [38].
+
+                                 Table 11. The average Acc. and MAE of angle and distance estimation by CNN-R in a real acoustic
+                                 environment where SNR = 10 dB, 20 dB, and 30 dB, and RT60 = 0.16 s, 0.36 s, and 0.61 s, respectively.
+
+                                                                Angle                                      Distance
+                                 RT60 (s)      SNR (dB)        Acc. (%)       MAE (°)       SNR (dB)        Acc. (%)       MAE (m)
+                                                   10            87.38         04.55            10            89.15          00.28
+                                    0.16           20            97.92         01.18            20            98.08          00.16
+                                                   30            99.85         00.48            30            99.38          00.14
+                                                   10            86.00         06.02            10            92.38          00.22
+                                    0.36           20            98.46         01.18            20            98.58          00.15
+                                                   30            99.85         00.46            30            99.81          00.13
+                                                   10            79.04         09.60            10            93.42          00.22
+                                    0.61           20            96.69         01.64            20            98.27          00.15
+                                                   30            99.73         00.59            30            99.50          00.14
+
+
+                                 Table 12. Comparative results of angle and distance estimation based on the multi-channel impulse
+                                 response database in a real acoustic environment at SNR = 30 dB and RT60 = 0.16 s.
+
+                                    Method              Average Angle (0–180°) Acc.              Average Distance (1–2 m) Acc.
+                                 CNN-SL [32]                         90.25%                                     88.85%
+                                  CRNN [34]                          87.37%                                     85.64%
+                                  CNN [35]                           98.51%                                     98.09%
+                                 TF-CNN [36]                         95.18%                                     94.66%
+                                   CNN-R                             99.85%                                     99.38%
+
+
+                                      The training–validation loss curves for the proposed CNN-R in a single acoustic
+                                 environment, multiple acoustic environment, and real acoustic environment are shown
+                                 in Figure 10. Unlike the single acoustic environment and multiple acoustic environment,
+                                 the loss in real acoustic environment gradually reduces and slowly converges as the
+                                 number of epochs increases. Moreover, note in Figure 10c that the training loss curve and
+                                 validation loss curve behave similarly, which implies that the proposed CNN-R model can
+                                 be generalized and does not suffer from overfitting.
+
+              Single Acoustic Environment           Multiple Acoustic Environment               Real Acoustic Environment
+
+
+
+
+                         (a)                                       (b)                                       (c)
+      Figure 10. The training–validation loss curves of CNN-R, where (a) is the performance of CNN-R in a single acoustic
+      environment. (b) is the performance of CNN-R in a multiple acoustic environment. (c) is the performance of CNN-R in a
+      real acoustic environment.
+Sensors 2021, 21, 8031                                                                                           15 of 17
+
+
+
+
+                         4. Discussion
+                              This research aims to establish a general sound localization model. The results of a
+                         single acoustic environment in Experiment 1 show that under different room conditions,
+                         the test model can still effectively estimate the angle and distance in a single acoustic
+                         environment, and it will be more accurate as the SNR increases. In the multiple acoustic
+                         environments, good estimation performance can also be obtained under different room
+                         conditions. When RT60 = 0.61 s, the accuracy is relatively insufficient. However, as the SNR
+                         increases, the accuracy can be effectively improved. The model proposed in this research
+                         has the best performance in the simulated room where the RT60 is less than 0.36 s and the
+                         SNR is greater than 20 dB. In addition, in the real acoustic environment of Experiment 2,
+                         the overall accuracy is enhanced significantly, verifying the practicability of our proposed
+                         model in a real acoustic environment. The experimental results show that the MAE of the
+                         model for the angle estimation is smaller than the distance estimation, which means that
+                         the error between the predicted value and the actual value is small. Nonetheless, the RMSE
+                         of the model for angle estimation is greater than the distance estimation, which means
+                         that a small number of predicted values has large variations; hence, the model for angle
+                         estimation has high accuracy. However, the precision is low. On the other hand, the model
+                         performance for distance estimation has high accuracy and high precision.
+                              Comparing the results of the proposed CNN-R in the multiple acoustic environment in
+                         Experiment 1 with the results in the real acoustic environment in Experiment 2, it can clearly
+                         be seen that under the same environmental acoustic parameters, the accuracy of the model
+                         trained in the real environment is higher than that of the simulated acoustic environment.
+                         The reason for this result is that when generating simulated room sound effects, the only
+                         parameters we can adjust are SNR and RT60. However, in the real environment, the
+                         parameters that affect sound propagation are more complex. Therefore, the model trained
+                         with the simulation dataset has insufficient features, which affects the learning of the model,
+                         resulting in a decrease in accuracy. The experimental results show that the accuracy of the
+                         distance estimation is better than that of the angle estimation. The reason is that there are
+                         13 target values for the angle estimation and only 2 target values for the distance estimation,
+                         which increases the complexity of the angle estimation model weight training and makes
+                         the weight distribution uneven.
+                              Taking Tables 3 and 4 as an example, when SNR = 10 dB, the accuracy of the angle
+                         estimation is between 71% and 100%. The accuracy close to 90° is higher, and the accuracy
+                         close to 0° or 180° decreases on both sides. The accuracy of the distance estimation is
+                         distributed between 87.08% and 94.15%, and the distribution of the accuracy of the distance
+                         estimation is more concentrated than that of the angle estimation. Moreover, the Acc. is
+                         low and MAE is high due to the small number of training samples in the single acoustic
+                         environment compared to the multiple acoustic environment. Additionally, in general, the
+                         accuracy drops significantly when the value of RT60 increases, except when the angle is
+                         90 degrees in the multiple acoustic environment. One limitation of the proposed model
+                         might be the offline design. Future work will focus on improving the proposed model for
+                         real-time positioning. Additionally, the proposed model still needs further enhancement
+                         for multiple sound source localization.
+
+                         5. Conclusions and Future Works
+                              In this paper, an original sound source localization model was developed by combin-
+                         ing a convolutional neural network and a regression model (CNN-R). Simulated and real
+                         sound datasets were generated to perform the experiments. Initially, the sound signals
+                         were transformed into time-frequency signals through STFT, and then IPD feature maps
+                         were calculated from the time-frequency signals. These were then fed into the CNN-R
+                         model for a series of experiments. The evaluation metrics of Acc., MAE, and RMSE were
+                         used to evaluate the performance of the proposed model. The experimental results in the
+                         simulated acoustic scenarios showed that the proposed model can effectively estimate the
+                         angles and distances in a single or multiple acoustic environments under different spatial
+Sensors 2021, 21, 8031                                                                                                          16 of 17
+
+
+
+
+                                  conditions. When SNR is greater than 10 dB and RT60 is less than 0.61s, the accuracy of
+                                  the angle and distance estimations can reach, on average, more than 95%. Additionally,
+                                  when SNR = 30 dB and RT60 = 0.16 s, the accuracies of the angle and distance estimations
+                                  can reach 98.96% and 98.31%, respectively. On the other hand, the experimental results in
+                                  the real acoustic scenarios showed that when the SNR is greater than 20 dB, the accuracy
+                                  of the angle and distance estimation exceeds 96%. Furthermore, when SNR = 30 dB and
+                                  RT60 = 0.16 s, the accuracies of the angle and distance estimations reach 99.85% and 99.38%,
+                                  respectively. In comparison to the existing methods, the experimental results also showed
+                                  that the proposed CNN-R outperforms the existing methods in terms of the angle and
+                                  distance estimation accuracies. Future work will study the combination of other acoustic
+                                  features, such as ILD, to make the features richer. Moreover, the impact of more acoustic
+                                  environments on the accuracy will also be investigated.
+
+                                  Author Contributions: Conceptualization, T.-H.T., Y.-T.L. and Y.-L.C.; methodology, Y.-L.C. and
+                                  Y.-T.L.; software, Y.-T.L.; validation, M.A., T.-H.T. and Y.-L.C.; formal analysis, Y.-L.C. and M.A.;
+                                  investigation, Y.-T.L. and M.A.; data curation, Y.-T.L.; writing—review and editing, T.-H.T., M.A. and
+                                  Y.-L.C.; supervision, T.-H.T. and M.A. All authors have read and agreed to the published version of
+                                  the manuscript.
+                                  Funding: This work was funded by the Ministry of Science and Technology, Taiwan, No. MOST
+                                  110-2221-E-027-089.
+                                  Conflicts of Interest: The authors declare no conflict of interest.
+
+References
+1.    Morar, A.; Moldoveanu, A.; Mocanu, I.; Moldoveanu, F.; Radoi, I.E.; Asavei, V.; Gradinaru, A.; Butean, A. A comprehensive
+      survey of indoor localization methods based on computer vision. Sensors 2020, 20, 2641. [CrossRef]
+2.    Bai, Y.; Lu, L.; Cheng, J.; Liu, J.; Chen, Y.; Yu, J. Acoustic-based sensing and applications: A survey. Comput. Netw. 2020,
+      181, 107447. [CrossRef]
+3.    Zhu, R.; Wang, Y.; Cao, H.; Yu, B.; Gan, X.; Huang, L.; Zhang, H.; Li, S.; Jia, H.; Chen, J. RTK/pseudolite/LAHDE/IMU-PDR
+      integrated pedestrian navigation system for urban and indoor environments. Sensors 2020, 20, 1791. [CrossRef] [PubMed]
+4.    Cengiz, K. Comprehensive Analysis on Least-Squares Lateration for Indoor Positioning Systems. IEEE Internet Things J. 2020,
+      8, 2842–2856. [CrossRef]
+5.    Uzun, A.; Ghani, F.A.; Ahmadi Najafabadi, A.M.; Yenigün, H.; Tekin, İ. Indoor Positioning System Based on Global Positioning
+      System Signals with Down-and Up-Converters in 433 MHz ISM Band. Sensors 2021, 21, 4338. [CrossRef] [PubMed]
+6.    Bhat, S.J.; Venkata, S.K. An optimization based localization with area minimization for heterogeneous wireless sensor networks
+      in anisotropic fields. Comput. Netw. 2020, 179, 107371. [CrossRef]
+7.    Zhu, X.; Qu, W.; Qiu, T.; Zhao, L.; Atiquzzaman, M.; Wu, D.O. Indoor intelligent fingerprint-based localization: Principles,
+      approaches and challenges. IEEE Commun. Surv. Tutor. 2020, 22, 2634–2657. [CrossRef]
+8.    Jo, H.J.; Kim, S. Indoor smartphone localization based on LOS and NLOS identification. Sensors 2018, 18, 3987. [CrossRef]
+      [PubMed]
+9.    Gu, Y.; Lo, A.; Niemegeers, I. A survey of indoor positioning systems for wireless personal networks. IEEE Commun. Surv. Tutor.
+      2009, 11, 13–32. [CrossRef]
+10.   Ye, T. Algorithms for Indoor Localization Based on IEEE 802.15. 4-2011 UWB and Inertial Sensors. Ph.D. Thesis, University
+      College Cork, Cork, Ireland, 2015.
+11.   Li, W.; Su, Z.; Zhang, K.; Benslimane, A.; Fang, D. Defending malicious check-in using big data analysis of indoor positioning
+      system: An access point selection approach. IEEE Trans. Netw. Sci. Eng. 2020, 7, 2642–2655. [CrossRef]
+12.   Maheepala, M.; Kouzani, A.Z.; Joordens, M.A. Light-based indoor positioning systems: A review. IEEE Sens. J. 2020, 20, 3971–3995.
+      [CrossRef]
+13.   Mirowski, P.; Ho, T.K.; Yi, S.; MacDonald, M. SignalSLAM: Simultaneous localization and mapping with mixed WiFi, Bluetooth,
+      LTE and magnetic signals. In Proceedings of the International Conference on Indoor Positioning and Indoor Navigation, IEEE,
+      Montbeliard, France, 28–31 October 2013; pp. 1–10.
+14.   Chen, X.; Sun, H.; Zhang, H. A new method of simultaneous localization and mapping for mobile robots using acoustic
+      landmarks. Appl. Sci. 2019, 9, 1352. [CrossRef]
+15.   Yang, K.; Wang, K.; Bergasa, L.M.; Romera, E.; Hu, W.; Sun, D.; Sun, J.; Cheng, R.; Chen, T.; López, E. Unifying terrain awareness
+      for the visually impaired through real-time semantic segmentation. Sensors 2018, 18, 1506. [CrossRef] [PubMed]
+16.   Sun, Y.; Chen, J.; Yuen, C.; Rahardja, S. Indoor sound source localization with probabilistic neural network. IEEE Trans. Ind.
+      Electron. 2017, 65, 6403–6413. [CrossRef]
+Sensors 2021, 21, 8031                                                                                                            17 of 17
+
+
+
+
+17.   Rahamanand, A.; Kim, B. Sound source localization in 2D using a pair of bio–inspired MEMS directional microphones. IEEE
+      Sens. J. 2020, 21, 1369–1377. [CrossRef]
+18.   Park, Y.; Choi, A.; Kim, K. Single-Channel Multiple-Receiver Sound Source Localization System with Homomorphic Deconvolu-
+      tion and Linear Regression. Sensors 2021, 21, 760. [CrossRef]
+19.   Zohourian, M.; Enzner, G.; Martin, R. Binaural speaker localization integrated into an adaptive beamformer for hearing aids.
+      IEEE ACM Trans. Audio Speech Lang. Process. 2017, 26, 515–528. [CrossRef]
+20.   Amini, J.; Hendriks, R.C.; Heusdens, R.; Guo, M.; Jensen, J. Asymmetric coding for rate-constrained noise reduction in binaural
+      hearing aids. IEEE ACM Trans. Audio Speech Lang. Process. 2018, 27, 154–167. [CrossRef]
+21.   Koutrouvelis, A.I.; Hendriks, R.C.; Heusdens, R.; Jensen, J. A convex approximation of the relaxed binaural beamforming
+      optimization problem. IEEE ACM Trans. Audio Speech Lang. Process. 2018, 27, 321–331. [CrossRef]
+22.   Koutrouvelis, A.I.; Hendriks, R.C.; Heusdens, R.; Jensen, J. Relaxed binaural LCMV beamforming. IEEE ACM Trans. Audio Speech
+      Lang. Process. 2016, 25, 137–152. [CrossRef]
+23.   Jeffet, M.; Shabtai, N.R.; Rafaely, B. Theory and perceptual evaluation of the binaural reproduction and beamforming tradeoff in
+      the generalized spherical array beamformer. IEEE ACM Trans. Audio Speech Lang. Process. 2016, 24, 708–718. [CrossRef]
+24.   Marquardt, D.; Hohmann, V.; Doclo, S. Interaural coherence preservation in multi-channel Wiener filtering-based noise reduction
+      for binaural hearing aids. IEEE ACM Trans. Audio Speech Lang. Process. 2015, 23, 2162–2176. [CrossRef]
+25.   Rascon, C.; Meza, I. Localization of sound sources in robotics: A review. Robot. Auton. Syst. 2017, 96, 184–210. [CrossRef]
+26.   Cobos, M.; Antonacci, F.; Alexandridis, A.; Mouchtaris, A.; Lee, B. A survey of sound source localization methods in wireless
+      acoustic sensor networks. Wirel. Commun. Mob. Comput. 2017, 2017. [CrossRef]
+27.   Argentieri, S.; Danes, P.; Souères, P. A survey on sound source localization in robotics: From binaural to array processing methods.
+      Comput. Speech Lang. 2015, 34, 87–112. [CrossRef]
+28.   Pak, J.; Shin, J.W. Sound localization based on phase difference enhancement using deep neural networks. IEEE ACM Trans.
+      Audio Speech Lang. Process. 2019, 27, 1335–1345. [CrossRef]
+29.   Scheuing, J.; Yang, B. Disambiguation of TDOA estimation for multiple sources in reverberant environments. IEEE Trans. Audio
+      Speech Lang. Process. 2008, 16, 1479–1489. [CrossRef]
+30.   Farmani, M. Informed Sound Source Localization for Hearing Aid Applications. Ph.D. Thesis, Aalborg University, Aalborg,
+      Denmark, 2017.
+31.   Youssef, K.; Argentieri, S.; Zarader, J.L. A learning-based approach to robust binaural sound localization. In Proceedings
+      of the 2013 IEEE/RSJ International Conference on Intelligent Robots and Systems, IEEE, Tokyo, Japan, 3–7 November 2013;
+      pp. 2927–2932.
+32.   Chakrabarty, S.; Habets, E.A. Multi-speaker DOA estimation using deep convolutional networks trained with noise signals. IEEE
+      J. Sel. Top. Signal Process. 2019, 13, 8–21. [CrossRef]
+33.   Hu, Y.; Samarasinghe, P.N.; Gannot, S.; Abhayapala, T.D. Semi-supervised multiple source localization using relative harmonic
+      coefficients under noisy and reverberant environments. IEEE ACM Trans. Audio Speech Lang. Process. 2020, 28, 3108–3123.
+      [CrossRef]
+34.   Yiwere, M.; Rhee, E.J. Sound source distance estimation using deep learning: an image classification approach. Sensors 2020,
+      20, 172. [CrossRef] [PubMed]
+35.   Zhang, X.; Sun, H.; Wang, S.; Xu, J. A new regional localization method for indoor sound source based on convolutional neural
+      networks. IEEE Access 2018, 6, 72073–72082. [CrossRef]
+36.   Pang, C.; Liu, H.; Li, X. Multitask learning of time-frequency CNN for sound source localization. IEEE Access 2019, 7, 40725–40737.
+      [CrossRef]
+37.   Scheibler, R.; Bezzam, E.; Dokmanić, I. Pyroomacoustics: A python package for audio room simulation and array processing
+      algorithms. In Proceedings of the 2018 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP),
+      Calgary, AB, Canada, 15–20 April 2018; pp. 351–355.
+38.   Hadad, E.; Heese, F.; Vary, P.; Gannot, S. Multichannel audio database in various acoustic environments. In Proceedings of the
+      2014 14th International Workshop on Acoustic Signal Enhancement (IWAENC), IEEE, Juan les Pins, France, 8–11 September 2014;
+      pp. 313–317.
+39.   Kominek, J.; Black, A.W.; Ver, V. CMU ARCTIC databases for speech synthesis. In Proceedings of the Fifth ISCA ITRW on Speech
+      Synthesis, Pittsburgh, PA, USA, 14–16 June 2004; pp. 223–224.
+40.   Chollet, F. Deep Learning with Python; Simon and Schuster: Shelter Island, NY, USA, 2021.
+

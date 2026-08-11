@@ -1,0 +1,20 @@
+{
+  "generated": true,
+  "figures": [
+    {
+      "id": "fig1",
+      "stem": "fig1_method_overview",
+      "purpose": "Method architecture and covariance-reconstruction training logic."
+    },
+    {
+      "id": "fig3",
+      "stem": "fig3_locata_strata",
+      "purpose": "LOCATA OSPA variation across evaluation arrays and tasks."
+    },
+    {
+      "id": "fig4",
+      "stem": "fig4_ablation_stress",
+      "purpose": "Ablation confidence intervals and synthetic stress robustness."
+    }
+  ]
+}

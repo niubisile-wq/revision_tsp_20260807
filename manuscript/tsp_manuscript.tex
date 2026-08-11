@@ -1,0 +1,115 @@
+\documentclass[10pt,journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{url}
+
+\title{Geometry-Conditioned Covariance Reconstruction for Variable-Cardinality Direction-of-Arrival Estimation}
+
+\author{Authors withheld until submission package assembly}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Learned direction-of-arrival estimators often assume a fixed array geometry and a fixed number of sources, which limits their use when sensor layouts or acoustic scenes change. This paper introduces GCPR-DOA, a geometry-conditioned physics-reconstruction estimator for broadband direction-of-arrival estimation with one to three sources. The model encodes sensor-pair geometry, aggregates pair features with masked symmetric pooling, predicts a set of three-dimensional source directions, and reconstructs cross-spectral matrices from predicted directions, source powers, and noise. The formal claims are generated from the locked five-seed simulation and LOCATA evaluations in the audited result appendix. The supported scope is limited to the evaluated array sizes, source counts, frequency range, and LOCATA acoustic conditions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Direction-of-arrival estimation, microphone arrays, covariance reconstruction, geometry conditioning, LOCATA, set prediction.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Direction-of-arrival (DOA) estimation is a core operation in microphone-array signal processing, spatial audio, robot audition, and acoustic scene analysis. Classical estimators such as SRP-PHAT, MUSIC, and sparse Bayesian learning use explicit array models, but they can degrade under low signal-to-noise ratio, reverberation, source-count uncertainty, and broadband speech dynamics. Learned estimators can absorb parts of this complexity from data, but many are trained for a fixed sensor layout and a fixed output cardinality.
+
+The limitation is not only a data-efficiency issue. A network that treats a covariance matrix as an image can entangle source evidence with the arbitrary ordering and spacing of sensors. A fixed output head further assumes that the number of active sources is known or constant. These assumptions are hard to defend for reconfigurable arrays, missing sensors, or recordings whose active source count changes over time.
+
+This paper tests a geometry-conditioned alternative. GCPR-DOA takes cross-spectral matrices, sensor coordinates, frequencies, and masks as input. It predicts a variable-cardinality set of three-dimensional unit directions and uses the predicted directions to reconstruct the observed covariance structure. The design separates sensor geometry from source evidence, and it gives the loss function a physical target beyond direct angular supervision.
+
+The contributions are:
+\begin{itemize}
+    \item A sensor-pair encoder with masked symmetric pooling for permutation-invariant geometry-conditioned DOA estimation.
+    \item A set-valued output head for one to three three-dimensional source directions with explicit source-existence probabilities.
+    \item A positive-semidefinite covariance reconstruction objective with source-power and noise estimates.
+    \item A locked evaluation protocol covering multi-geometry simulation, LOCATA measurement data, classical baselines, learned baselines, ablations, and recording-level uncertainty.
+\end{itemize}
+
+\section{Signal Model and Method}
+
+\subsection{Broadband array model}
+
+Let $p_m \in \mathbb{R}^3$ denote the position of sensor $m$, $u_k \in \mathbb{R}^3$ a unit-norm far-field source direction, $f$ a frequency bin, and $c$ the speed of sound. The steering response is
+\begin{equation}
+    a_m(u_k, f) = \exp\left(-j 2 \pi f p_m^\top u_k / c\right).
+\end{equation}
+For each frequency, the observed cross-spectral matrix (CSM) is modeled as
+\begin{equation}
+    R_f \approx A_f(U) \operatorname{diag}(q_f) A_f(U)^{H} + \sigma_f^2 I,
+\end{equation}
+where $U$ is the set of active source directions, $q_f$ are nonnegative source powers, and $\sigma_f^2$ is the noise power.
+
+\subsection{Geometry-conditioned set estimator}
+
+The estimator builds features from sensor pairs rather than from a fixed matrix grid. Pair features combine CSM entries with relative sensor coordinates and frequency information. A shared encoder maps all valid sensor pairs into latent features, and masked symmetric pooling produces a representation that is invariant to sensor indexing. A fixed number of source queries then predicts candidate unit directions, source-existence logits, source powers, and noise terms.
+
+\subsection{Training objective}
+
+The training loss combines three terms. A set-matching angular loss compares predicted and target directions using a Hungarian assignment. A binary existence loss supervises the source-count head. A reconstruction loss compares the predicted positive-semidefinite covariance with the observed CSM. The exact weights are locked in \texttt{configs/tsp\_protocol.yaml}.
+
+\subsection{Inference refinement}
+
+At inference, the model output can be refined by three fixed backtracked steps that reduce the covariance reconstruction error with respect to source directions. Results must report both zero-step and three-step outputs.
+
+\section{Experimental Protocol}
+
+\subsection{Simulation}
+
+The synthetic protocol evaluates variable sensor counts, variable source counts, multiple geometries, broadband snapshots, and low-SNR conditions. Training geometries and held-out evaluation geometries are defined in the locked configuration. In addition to the nominal synthetic setting, the locked evaluation includes stress scenarios with reduced snapshots, sensor-position perturbation, sensor dropout, and coherent sources. These stress scenarios are evaluated without using their outcomes to tune the model. No smoke result may be cited as scientific evidence.
+
+\subsection{LOCATA}
+
+LOCATA development recordings are used only for training and validation splits, and LOCATA evaluation recordings are reserved for final testing. The protocol uses whole-recording splits rather than random frame splits. The final LOCATA accounting is generated from the verified \texttt{dataset\_manifest.json}.
+
+\subsection{Baselines and metrics}
+
+Classical baselines include SRP-PHAT, MUSIC, NormMUSIC, and sparse Bayesian learning. Each classical baseline is reported in both oracle source-count and estimated source-count modes, and the two modes are not mixed in a single ranking. Learned baselines are pinned externally and must be reported only when their adaptation and license boundaries are documented. The primary metric is OSPA in degrees. Secondary metrics include source-count exact accuracy, precision, recall, F1, ACC5, ACC10, calibration, tail angular error, and latency.
+
+\section{Results}
+
+\subsection{Main synthetic and LOCATA results}
+
+\IfFileExists{manuscript/generated_results_text.tex}{\input{manuscript/generated_results_text.tex}}{}
+
+\IfFileExists{manuscript/generated_results_tables.tex}{\input{manuscript/generated_results_tables.tex}}{}
+
+\subsection{Synthetic stress tests}
+
+Synthetic stress-test interpretation is generated from the locked formal outputs and summarized in Table~\ref{tab:synthetic-stress}.
+
+\subsection{Ablation study}
+
+Paired ablation evidence is generated from the locked formal outputs and summarized in Table~\ref{tab:ablations}.
+
+\subsection{Failure analysis and efficiency}
+
+Failure modes, source-count errors, tail errors, stress-test weaknesses, and latency measurements are reported only from the audited formal artifacts.
+
+\section{Discussion}
+
+The interpretation must separate the effects of geometry conditioning, covariance reconstruction, measurement fine-tuning, and inference refinement. This section should report adverse or neutral ablation outcomes if they occur. Claims must remain bounded to the evaluated sensor counts, source counts, frequency range, and LOCATA conditions.
+
+\section{Conclusion}
+
+GCPR-DOA is designed to test whether geometry-conditioned covariance reconstruction can make learned DOA estimation less tied to a fixed sensor layout and fixed source count. The final conclusion is bounded by the audited result tables and excludes smoke outputs.
+
+\section*{Acknowledgment}
+
+Funding and conflict-of-interest statements are supplied in the final DSP submission package.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

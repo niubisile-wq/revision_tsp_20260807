@@ -1,0 +1,105 @@
+﻿doi.org/10.3390/s24092701                     In military, civilian, and anti-terrorism sectors, precise detection of micro-UAV lo-
+                                         cations is crucial, yet traditional detection methods are costly and complex to operate.
+Academic Editor: Jingjing Wang
+                                         Passive acoustic detection systems, especially those employing the Time Difference of
+Received: 22 March 2024                  Arrival (TDOA) algorithm, offer a low-cost and efficient solution to this challenge [1].
+Revised: 14 April 2024                   However, there are three major obstacles in practical applications: accuracy issues in low
+Accepted: 20 April 2024                  signal-to-noise ratio (SNR) environments, difficulties in solving nonlinear equation systems,
+Published: 24 April 2024                 and limitations in long-range detection.
+                                              To address the low SNR problem, this paper introduces the Robust Empirical Mode
+                                         Decomposition (REMD) algorithm. It incorporates robustness criteria or regularization
+                                         terms, such as the Self-Adaptive Sifting Stopping Criterion (SSSC). By improving the
+Copyright: 漏 2024 by the authors.
+                                         endpoint effects of traditional EMD [2], REMD significantly enhances the stability and
+Licensee MDPI, Basel, Switzerland.
+                                         accuracy of signal processing, especially in complex and noise-mixed signal environments.
+This article is an open access article
+                                         The REMD method can adapt to various complex signal characteristics and effectively
+distributed under the terms and
+conditions of the Creative Commons
+                                         avoid noise interference and outlier influences, resulting in more accurate and reliable
+Attribution (CC BY) license (https://
+                                         reconstructed signals. This solves the defect of EMD, which performs well in processing
+creativecommons.org/licenses/by/         nonlinear and non-stationary signals but may be affected when facing complex signals or
+4.0/).                                   noise.
+
+
+
+
+Sensors 2024, 24, 2701. https://doi.org/10.3390/s24092701                                                   https://www.mdpi.com/journal/sensors
+Sensors 2024, 24, x FOR PEER REVIEW                                                                                                    2 of 27
+
+
+
+ Sensors 2024, 24, 2701                                                                                                                    2 of 25
+                                 nonlinear and non-stationary signals but may be a铿€ected when facing complex signals or
+                                 noise.
+                                        To address the di铿僣ulty in solving nonlinear equation systems, we combine the ad-
+                                          To address the difficulty in solving nonlinear equation systems, we combine the
+                                 vantages of the Chan algorithm and the Taylor algorithm, proposing a novel Chan鈥揟aylor
+                                   advantages of the Chan algorithm and the Taylor algorithm, proposing a novel Chan鈥?
+                                 fusion algorithm [3]. This approach not only reduces the di铿僣ulty of localization but also
+                                   Taylor fusion algorithm [3]. This approach not only reduces the difficulty of localization
+                                 significantly improves localization accuracy, especially in noisy environments. To expand
+                                   but also significantly improves localization accuracy, especially in noisy environments.
+                                 the detection range and increase the significance of time delay di铿€erences, we adopt a
+                                   To expand the detection range and increase the significance of time delay differences, we
+                                 three-element discrete distributed array. By pre-measuring the specific coordinates of the
+                                   adopt a three-element discrete distributed array. By pre-measuring the specific coordinates
+                                 sensors and combining them with the time delay estimation values obtained through
+                                   of the sensors and combining them with the time delay estimation values obtained through
+                                 REMD processing, we can accurately determine the target location using the Chan鈥揟aylor
+                                   REMD processing, we can accurately determine the target location using the Chan鈥揟aylor
+                                 fusion
+                                   fusion algorithm.
+                                            algorithm.
+                                        The
+                                          Thestructure
+                                               structure       thispaper
+                                                        ofofthis     paperisisarranged
+                                                                                arranged asasfollows:
+                                                                                               follows: Firstly,
+                                                                                                          Firstly,we     introducethe
+                                                                                                                    weintroduce      thedivision
+                                                                                                                                          division
+                                    farfar
+                                 ofof    and  near  sound    fields  and   the sound   source    localization   model     of
+                                           and near sound fields and the sound source localization model of the three-elementthe three-element
+                                 discrete
+                                   discrete array.   Secondly,we
+                                              array.Secondly,      weelaborate
+                                                                       elaborateononthetheREMD
+                                                                                            REMDtime        delayanalysis
+                                                                                                     timedelay      analysismethod
+                                                                                                                               method  and
+                                                                                                                                         andthen
+                                                                                                                                              then
+                                 we   delve   into the  specific    mathematical      methods     of the  Chan鈥揟aylor
+                                   we delve into the specific mathematical methods of the Chan鈥揟aylor fusion algorithm.      fusion  algorithm.
+                                 Afterward,
+                                   Afterward,   wewepresent
+                                                      present  the
+                                                                 thesimulation
+                                                                      simulation  results
+                                                                                    resultsofofthe REMD
+                                                                                                 the REMD    and
+                                                                                                               andChan鈥揟aylor
+                                                                                                                      Chan鈥揟aylor   algorithms.
+                                                                                                                                      algorithms.
+                                 Finally,  we   summarize      the  full text. Through    this  structured
+                                   Finally, we summarize the full text. Through this structured arrangement,  arrangement,      we  aim     pro-to
+                                                                                                                                       wetoaim
+                                 vide   readers   with a  comprehensive         and  in-depth    understanding       of
+                                   provide readers with a comprehensive and in-depth understanding of the applications   the  applications   and
+                                                                                                                                               and
+                                   advantages of passive acoustic detection systems in micro-UAV localization. Figure is
+                                 advantages     of passive    acoustic   detection   systems    in micro-UAV       localization.   Figure  1    aa
+                                                                                                                                             1 is
+                                 general   flowchart   of our    approach     to the methodology       explained
+                                   general flowchart of our approach to the methodology explained in this paper.     in this  paper.
+
+
+
+
+                                   Figure 1. Positioning flowchart.
+                                 Figure 1. Positioning flowchart.

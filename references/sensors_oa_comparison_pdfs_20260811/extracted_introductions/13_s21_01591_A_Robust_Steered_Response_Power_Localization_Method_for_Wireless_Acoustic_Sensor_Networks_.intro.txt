@@ -1,0 +1,114 @@
+﻿Academic Editor: Raquel                        With the rapid development of communication technology and mobile computing
+Caballero-Aguila                          devices, applications of wireless acoustic sensor networks (WASNs) are becoming pop-
+                                          ular in acoustic signal processing. Particularly, WASN-based sound source localization
+Received: 19 January 2021
+                                          has captured researchers鈥?attention in the last two decades [1鈥?]. The existing methods
+Accepted: 19 February 2021
+                                          available for passive source localization in WASNs include (1) the received energy-based
+Published: 25 February 2021
+                                          approaches [6鈥?]; (2) the direction of arrival (DOA)-based approaches [10,11]; (3) the time
+                                          of arrival (TOA)-based approaches [12]; (4) the time difference of arrival (TDOA)-based
+Publisher鈥檚 Note: MDPI stays neutral
+                                          approaches [13鈥?5] and (5) the steered response power (SRP)-based approaches [16鈥?2].
+with regard to jurisdictional claims in
+                                               Most methods require a pre-processing stage in which specific modalities are mea-
+published maps and institutional affil-
+                                          sured from sensor signals before the location-estimating stage. In contrast, the SRP-based
+iations.
+                                          approaches locate the source position or direction by maximizing the power of spatially
+                                          steered filter and sum beamformer of a group of sensors and contain only one decision step
+                                          in processing sensor signals to estimate location. Without information compression and
+                                          disturbances resulting from partial mistakes in the front-end stage, the SRP-based solutions
+Copyright: 漏 2021 by the authors.
+                                          can usually yield more robust performance in noisy and reverberant acoustic environments.
+Licensee MDPI, Basel, Switzerland.
+                                          Practical implementations commonly use the generalized cross-correlation [23]-based form
+This article is an open access article
+                                          of the SRP function [16] to reduce computation. The methods similar to the GCC-expression
+distributed under the terms and
+                                          of SRP function are also called a 鈥済lobal coherence field (GCF)鈥?in several references [24,25].
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+                                               In practice, the primary constraint of the SRP-based approaches is the time-consuming
+creativecommons.org/licenses/by/
+                                          on-grid searching procedure for finding their global maximums. Hence, it has been a hot
+4.0/).
+                                          issue to reduce the computational cost for the SRP-based approaches. In [17], a stochastic
+
+
+
+
+Sensors 2021, 21, 1591. https://doi.org/10.3390/s21051591                                                    https://www.mdpi.com/journal/sensors
+Sensors 2021, 21, 1591                                                                                          2 of 20
+
+
+
+
+                         region construction (SRC) method is proposed to avoid global grid searching. However,
+                         this strategy also causes information loss. In [26], a geometrically sampled grid set based
+                         on the TDOA gradient is proposed to improve the SRP performances. An alternative
+                         strategy to solve the high-cost searching problem is adopting some adaptive SRP functions
+                         regarding the grid resolution to apply a coarse or a hierarchical searching. In [27], the
+                         authors use the low-frequency component of GCC for coarse grid resolution and the
+                         high-frequency component for fine grids in the SRP-based DOA estimation. In [28], the
+                         authors adopt a Gaussian low-pass filter to the GCC for coarse grids. For full-band signals,
+                         a similar kind of modification is proposed both in microphone arrays [29] and WASNs
+                         [18,19], respectively, in which the spatial spectrum of a given grid is calculated from the
+                         sum of the phase-transform weighted GCCs (GCC-Phase Transform (PHAT)s) within a
+                         time window containing the TDOA values in the volume surrounding the grid, instead of
+                         the original GCC-PHAT in the SRP function.
+                               The SRP-based approaches can provide a robust solution in DOA estimation and
+                         source localization tasks in confined spaces. However, they could lose their robustness in
+                         an outdoor WASN scenario due to the synthetic effect of the following factors. (1) Grid
+                         size, since the monitoring area in outdoor cases may become much more extensive than
+                         the area of indoor applications, and the proper searching grids would be much coarser (e.g.,
+                         meter-level grids outdoors compared with centimeter-level grids indoors). (2) Steering
+                         time delay uncertainty; in the classical SRP-based localization frame, the steering time
+                         delay at a given position is generated from an ideal propagation model and is always
+                         assumed to be entirely right. However, the steering time delay to the source position is
+                         different from the actual propagation time. Such a difference becomes no more negligible
+                         in the outdoor environment and causes a defocus effect, even though the WASN system
+                         is well synchronized. (3) Signal passband; when processing the acoustic data collected
+                         in outdoor environments, high-pass or band-pass filtering is indispensable because the
+                         environmental noise is intense in the low-frequency range, and the source signals in the
+                         real world often possess the band-pass characteristic. The synthetic effect of these three
+                         factors would make it difficult to achieve stable localization results. The Modified-SRP
+                         functional (MSRP) method introduced in [18,19] provides an elegant solution for scalable
+                         grids but it is not suitable for band-pass signals. In [21], the authors elaborate on the SRP
+                         in band-pass situations and use the GCC-PHAT envelope or frequency-shifted GCC-PHAT
+                         to enhance the robustness in such situations. Nevertheless, the above two methods hardly
+                         consider the other two factors (the grid and the steering time uncertainty). In [30], the
+                         authors propose a Frequency-Sliding GCC (FSGCC) method, which uses singular value
+                         decomposition (SVD) or weighted SVD (WSVD) on the FSGCC matrix and can intelligently
+                         extract time delay information of the source signal from multiple sub-band GCCs. The
+                         authors adopt the WSVD-FSGCC to the MSRP functional for source localization. This
+                         solution can provide excellent localization performance in the band-pass situation with
+                         scalable grids. However, in outdoor applications, the high computation cost of the SVD of
+                         giant matrices is inevitable due to the long GCC range.
+                               Previously, several common acoustic source placements have been proposed in
+                         outdoor scenarios. They mostly focus on localizing the source from TDOA [31] and
+                         DOA [32,33] measurements. Some uncertainties are then introduced by the estimation
+                         error of TDOA or DOA estimating algorithms. Moreover, some useful information is also
+                         compressed, which results in unstable performance. In this direction, in this paper, a robust
+                         SRP-based outdoor source localization problem is discussed.
+                               In this paper, a modified SRP-based method is proposed, in which the systematic
+                         influence of the above inevitable factors in outdoor WASNs scenarios is considered. The
+                         localization performance is analyzed using the normalized contribution of the signal
+                         components in the SRP function. A sufficient condition dependent on the GCC waveform
+                         function for robust on-grid SRP-based source localization is derived by geometrical analysis.
+                         The SRP function using GCCs satisfying this condition can suppress the disturbances
+                         induced by the grid distance and the uncertain steering time delay. A GCC refinement
+Sensors 2021, 21, 1591                                                                                             3 of 20
+
+
+
+
+                         procedure for band-pass GCCs is then designed, which uses the complex wavelet functions
+                         in multiple sub-bands to filter the GCC and averages the envelopes of the filtered GCCs
+                         as the equivalent GCC to match the sufficient condition. Simulation results and field
+                         experiments demonstrate the excellent performance of the proposed method against the
+                         existing SRP-based methods.
+                              The rest of this paper is organized as follows. In Section 2, the outdoor SRP-based
+                         source localization problem is formulated. Section 3 gives the sufficient condition in brief
+                         and introduces the GCC refinement procedure. The results of the simulation and the field
+                         experiment are presented in Section 4. Conclusions are given in Section 5.

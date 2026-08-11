@@ -1,0 +1,81 @@
+﻿The rapid development of computationally efficient and technological improvements
+Received: 21 June 2024
+                                          has led to the current status of acoustic cameras (ACs) as the state-of-the-art microphone
+Revised: 12 July 2024
+                                          array evolution. These devices comprise numerous microphones that work in unison to
+Accepted: 18 July 2024
+                                          capture sound signals simultaneously along with a video camera and a computational unit
+Published: 19 July 2024
+                                          that analyzes the arrival angle of the waves. This final operation is carried out through the
+                                          use of algorithms based on beamforming techniques. New instruments can now rapidly
+                                          process large quantities of data, enabling real-time applications of beamforming to the
+Copyright: 漏 2024 by the authors.         acquired signal. The combination of a video camera and a microphone array allows the
+Licensee MDPI, Basel, Switzerland.        beamforming to visualize the origin of a sound in a video acquisition or static frame [1鈥?].
+This article is an open access article         In recent years, ACs have been used for investigating the sound emissions of different
+distributed under the terms and           sources: trains [5,6], cars [6,7], aircrafts [8] and helicopters [3,9鈥?1], Unmanned Aerial
+conditions of the Creative Commons        Vehicles (UAVs) [12,13] , wind turbines [14,15], ports and ships [16,17]. Other applications
+Attribution (CC BY) license (https://     are in the automotive sector [18,19] or inside yachts [20] to identify sound leakages and
+creativecommons.org/licenses/by/          then improve the acoustic comfort.
+4.0/).
+
+
+
+
+Sensors 2024, 24, 4696. https://doi.org/10.3390/s24144696                                                         https://www.mdpi.com/journal/sensors
+Sensors 2024, 24, 4696                                                                                           2 of 16
+
+
+
+                               The increase in applications and the consequent commercialization of ACs has led
+                         to the development of different models and brands. However, all ACs create a sound
+                         map with the acquired signals according to the incident angle and overlap it with an
+                         image simultaneously taken with the video camera. The detection of a source emerging
+                         over the background implies a main lobe in the sound map due to the direct sound wave
+                         from the source. In the presence of more or less reflective surfaces along the propagation,
+                         sound waves other than the direct one are generated due to reflections and diffraction. The
+                         detection of those waves can lead to the generation of secondary lobes on the sound maps,
+                         corresponding to fake sources (also known as ghost sources). These artifacts increase the
+                         complexity of the estimation of the direction of arrival of the signals. After the first Delay
+                         and Sum (DAS) [21,22], different researchers or manufacturers have then investigated
+                         and elaborated increasingly sophisticated algorithms in order to distinguish real and fake
+                         sources. Commercial development has then led several manufacturers or research groups to
+                         work independently and produce proprietary and closed algorithms [23]. Technicians who
+                         use ACs for field measurements at present must face technical difficulties such choosing
+                         which algorithm to apply independently in different scenarios. This is a crucial step to
+                         ensure the highest reliability and optimize AC applications, as applying different algorithms
+                         to the same AC acquisition can result in varying source locations [16]. To date, there have
+                         been few comparisons between algorithms in the literature with the majority of studies
+                         conducted under test conditions. This leaves room for further research.
+                               A method allowing the verification of the effectiveness of source localization would
+                         therefore be necessary. In the literature, few works investigated a performance evaluation
+                         procedure for ACs and different beamforming algorithms [24] or evaluate through Monte
+                         Carlo simulations [25,26], while others focused on performance evaluation on specific
+                         experimental setups [27,28]. However, all the studies were based on the availability of raw
+                         data from the AC, which are only few times available due to the manufacturers鈥?choice.
+                               In fact, to the authors鈥?knowledge, most ACs have different proprietary software for
+                         the analysis of acquired signals. Most of the time, the outputs are not the 2D matrix of
+                         sound pressure data but rather only the sound maps as images. The absence of values
+                         represents a difficulty for those who wish to carry out comparisons and analysis of an
+                         analytical kind.
+                               The present study seeks a solution to this limitation by providing a methodology for
+                         extracting features from sound maps, thus passing from a simple visualization of images to
+                         numerical values that can be analyzed or used for comparisons. The objective is reached
+                         starting from measurements carried out on a test site with an omnidirectional white source,
+                         where the origin of the sound signals is then known. The features extraction algorithm,
+                         applied to any AC鈥檚 sound map, returns the difference between the location of the posi-
+                         tioned measurement point on the image plane and the true position of the source as well as
+                         the associated uncertainty. Other visual parameters are also developed in order to better
+                         support the evaluation of beamforming algorithms not originating symmetrical maps.
+                         The authors expect the work to have great utility because, in addition to defining specific
+                         parameters for evaluating efficiency, a method is proposed for extracting analytical infor-
+                         mation from sound maps obtained with any AC, especially for those that do not provide
+                         numerical results. The proposed features extraction algorithm would then be applicable
+                         independently from the hardware product and, in most cases, would spare computational
+                         time and facilitate sharing/transfer of data. Moreover, it would allow correlating and
+                         comparing data from different origins, thus acting as a basis for the subsequent evaluation
+                         of the effectiveness of different algorithms or ACs in various conditions.
+                               The rest of the paper is organized as follows: in Section 2, Materials and Methods, the
+                         experimental setup is described; in Section 3, the developed feature extraction algorithm is
+                         described in detail; in Section 4, the effects of the tunable parameters on the results of the
+                         procedure are discussed. Conclusions are finally reported in Section 5.
+Sensors 2024, 24, 4696                                                                                          3 of 16

@@ -1,0 +1,130 @@
+﻿Since its introduction, beamforming has established itself as the leading technique for
+                                          acoustic measurements on moving sources, above all because of the rapidity of measure-
+                                          ment. As Michel recalled in [1], as soon as the measurement hardware was improved and
+                                          enabled the use of higher sampling frequency and a greater number of microphones, micro-
+                                          phone arrays started to be applied to measure the acoustic field produced by high-speed
+Received: 27 November 2024                moving sources, and the measurement uncertainty [2] significantly decreased. Already
+Revised: 5 January 2025
+                                          in 1977, King and Bechert [3] demonstrated the capability of beamforming to identify the
+Accepted: 6 January 2025
+Published: 9 January 2025
+                                          acoustic sources on trains at speeds up to 70 ms鈭? . In the papers following this, the atten-
+                                          tion was focused on different aspects, sush as finding the best array shape for those kinds
+Citation: Sopranzetti, F.; Caputo, A.;
+Castellini, P. Virtualized Microphone
+                                          of applications [4], or evaluating source powers by deconvolution methods [5].
+Array for Moving Sources Mapping.               Analogously, the power of beamforming as an instrument for the understanding of
+Sensors 2025, 25, 362. https://doi.org/   flight data was soon discovered by Howell in 1986 [6], who initiated the exploitation of
+10.3390/s25020362                         this technique in fly-over measurements. In the last 25 years, this field, together with the
+Copyright: 漏 2025 by the authors.         more general field of aeroacoustics, has been where the major innovations in beamforming,
+Licensee MDPI, Basel, Switzerland.        in terms of array shape and design [7], deconvolution techniques [8], and quantification of
+This article is an open access article    absolute levels, have been made [9].
+distributed under the terms and                 Meanwhile, in the last decade, the increasing interest in the acoustic characterization
+conditions of the Creative Commons
+                                          of wind turbines has started steering attention to the noise emission of rotating systems.
+Attribution (CC BY) license
+(https://creativecommons.org/
+                                          One of the first experiments on a wind turbine rotor was performed by Sijstsma [10],
+licenses/by/4.0/).                        who developed the ROSI technique to de-Dopplerize signals coming from noisy rotating
+
+
+Sensors 2025, 25, 362                                                                                              https://doi.org/10.3390/s25020362
+Sensors 2025, 25, 362                                                                                            2 of 20
+
+
+
+                        blades. Recently, new techniques have been introduced to overcome the main drawbacks
+                        of the time-domain beamforming formulation needed for these applications; in particular,
+                        Camargo [11] proposed a frequency-domain technique to localize moving sources.
+                              Apart from accounting for moving sources, all these applications have the analysis of
+                        high-frequency sounds in common. Thus, microphones constituting the array should be
+                        close enough to achieve the highest suppression of side lobes and obtain an optimal level
+                        of Signal-to-Noise Ratio (SNR), and there is also a need for large aperture arrays to obtain a
+                        resolution high enough to distinguish individual sources. In fact, according to the Rayleigh
+                        criterion [12] and considering the formulation introduced, among others, by Johnson [13],
+                        Mueller [14] and Christensen and Hald [15], the resolution for a phased microphone array
+                        can be expressed as
+                                                                        a      z
+                                                            R(胃 ) =              位,                                (1)
+                                                                     cos3 (胃 ) D
+                        where a is a parameter depending on the number and arrangement of microphones, z is the
+                        off-axis distance between the array and the source, 胃 is the angle of incidence of the sound
+                        wave on the array plane, D is the array aperture, and 位 is the emission wavelength of the
+                        source. Thus, with the source emission frequency fixed, a better resolution in a specific
+                        angle of sight can be obtained only by increasing the aperture. However, in practical
+                        applications, the number of microphones is limited, and a large aperture leads to widely
+                        spaced microphones, with consequences to the maximum analysis frequency. In fact,
+                        always referring to [15], results with high SNR are obtained only for frequencies below the
+                        limit
+                                                                       c      c
+                                                              f max =      =                                      (2)
+                                                                      位min   2d
+                        where d is the minimum spacing between array microphones.
+                               As the number of microphones is usually a fixed constraint, if the array aperture is
+                        determined, the minimum microphone spacing is consistently limited; in this way, a larger
+                        array aperture is associated with a wider microphone spacing. In other words, favoring
+                        resolution hinders the maximum frequency.
+                               Therefore, the spatial resolution induced by the size of the microphone array is one of
+                        the key factors for the goodness of beamforming results and has always been investigated.
+                        At first, solutions focused on finding the best geometry for the array [16]. In the last decade,
+                        however, new algorithms working on the correction of the spatial filtering performed by
+                        the array itself have been introduced. Among these, the most important are Brook鈥檚 and
+                        Humphrey鈥檚 DAMAS [17], Dougherty鈥檚 DAMAS2 [18], and Sijstma鈥檚 CLEAN-SC [19], all
+                        operating on the beamforming output. Fleury and Bult茅 extended those techniques to
+                        applications with moving sources [20].
+                               More recently, different solutions were found for stationary cases by Castellini and
+                        Sassaroli in [21,22]. The authors first introduced the concept of average beamforming. They
+                        then suggested to perform multiple acquisitions with the same array by moving it each
+                        time to a different location within the volume under investigation. They acquired the
+                        signal of a fixed reference microphone simultaneously and used it to perform the phase
+                        realignment of the array data set to obtain a global cross-spectral matrix. In this way,
+                        the single array acquisitions were joined together as if they were acquired simultaneously,
+                        i.e., as if a unique global array resulting from the combination of the single ones was used.
+                        Being the extension of the global array larger, the overall resolution increased.
+                               In [23], a hybrid beamforming method is presented for application to moving sources
+                        with a short pass-by window. This method, based on a combination of features of time-
+                        and frequency-domain methods, is applied to railway pass-by measurements.
+                               Differently, Bryden in [24] and Cigada et al in [25] suggested using a moving micro-
+                        phone array approach instead of the multistep one characteristic of the average beam-
+Sensors 2025, 25, 362                                                                                            3 of 20
+
+
+
+                        forming. Their idea was to increase the number of measurement points by actuating,
+                        with continuous motion, the frame supporting the array during the acquisition process.
+                        Due to the array鈥檚 movement, each pressure value was sampled at different positions along
+                        the trajectory described by each microphone, making it possible to increase the number
+                        of microphones in a fictitious way. Then, the authors removed the motion effect from
+                        the array signals by applying time-domain beamforming. Since they actually performed
+                        beamforming, they needed to sample the sound field with a microphone array. Similarly,
+                        Comesana [26] adopted the so-called Scan&Paint technique, where a single PU-intensity
+                        probe is moved, scanning the area of interest, while two microphones are fixed in the far
+                        field for the phase realignment. However, the movement of the array can add difficulties
+                        to the experimental setup鈥檚 design because of the cables and the movement system. All
+                        things considered, the array should consist of hundreds of microphones, but that would
+                        lead to a several drawbacks, such as higher costs, higher performance requirements for the
+                        acquisition system, and increasing technical difficulties, for instance, in the management of
+                        all the cables.
+                              From this perspective, the technique proposed in this paper makes it possible to origi-
+                        nally bypass the hurdles mentioned above. In fact, it uses knowledge of the object trajectory
+                        to virtually extend the beamforming array used in the direction of the object鈥檚 motion: for
+                        instance, if a 1D array is used for a pass-by measurement, the array is virtually expanded
+                        to become a 2D array. At the limit, a single microphone can also be virtualized to a 1D
+                        array. It is evident hereinafter that the source motion is an essential factor for the proposed
+                        method to succeed. This aspect is a fundamental difference when compared to the other
+                        state-of-the-art techniques which need to remove the source motion, with this being only a
+                        necessary measurement condition for the phenomenon under investigation to occur: for
+                        example, an airplane must be in flight for the sound to be detected in operating conditions.
+                              In [27], the idea of a mobile antenna for the evaluation and performance improvement
+                        of Direction of Arrival (DoA) is discussed. The tensor decomposition-based method for
+                        estimating the parameters of multi-path channel components is applied on a non-acoustic
+                        case (Wi-Fi transmitting and receiving).
+                              For the state of the art, the idea of mathematically enhancing a microphone array has
+                        been introduced in direction of arrival (DOA) problems [28鈥?0]. Doblinger [31] extended
+                        the idea of an interpolated array to acoustic beamforming applications. Practically, he
+                        operates on the cross-spectral matrix acquired by means of an appropriate transformation
+                        that makes it possible to obtain a desired Point Spread Function (PSF). However, this
+                        technique is applicable only in the case of static sources and requires a complete microphone
+                        array. On the contrary, the idea proposed hereinafter is to exploit the source motion and
+                        can work also for a single microphone acquisition, thus opening a new scenario in pass-by
+                        and fly-over measurements.

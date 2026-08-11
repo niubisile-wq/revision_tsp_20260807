@@ -1,0 +1,528 @@
+﻿of penalty factors to scale the contribution of noisy arrays, is given by
+
+                                                                                     K
+                                                  arg min J weight (s) = arg min 鈭?qk Jk (s, 蠎k ).                    (7)
+                                                         s                      s
+                                                                                    k =1
+
+                         This more general problem formulation leads to different solutions compared to the un-
+                         weighted problem in (5). The solutions of these two optimization problems coincide only if
+                         the qk terms are equal or if the local costs are minimized at the same location [30]. How-
+                         ever, in the SSL framework under consideration, this is not the case. From the theory of
+                         adaptive networks, we know that the solution of (7) can be interpreted as a Pareto-optimal
+                         solution [40]. Different choices of the scaling factors qk will lead to different Pareto-optimal
+                         solutions. From now on, we denote a Pareto-optimal solution with s鈭?, which we also
+                         call the network鈥檚 limit point. It is important to emphasize that the limit point s鈭?does not
+                         necessarily correspond to the actual position of the source, since in real scenarios biases of
+                         DoA estimations lead to different solutions.
+                               For the solution of (7), we here consider a centralized approach based on stochastic
+                         gradient descent (SGD) and characterized by the following iteration:
+
+                                                                          K
+                                                         si = si鈭? 鈭?鈭?qk 鈭噑 Jk (si鈭? , 蠎k,i )                        (8)
+                                                                         k =1
+
+                         where 鈭噑 denotes the gradient operator with respect to s. Unlike in Equation (6), here the
+                         instantaneous DoA measurements at each node are replaced by DoA streams, i.e., 蠎k = 蠎k,i ,
+                         which endows the approach with learning and adaptation capabilities. Note also that the
+                         use of DoA streams leads to perturbations during descent to a Pareto-optimal solution s鈭?.
+                         These perturbations are inherent in SGD-based approaches, as the local costs and thus the
+                         global cost function are evaluated with noisy DoA measures. As a result, the network never
+                         fully reaches s鈭?, but continues to orbit around this solution after an initial transient.
+                              Without loss of generality, we express qk as qk = 碌k pk (W), where 碌k is an array-specific
+                         parameter, while pk (W) depends on the network topology. This leads to the following
+                         centralized approach:
+
+                                                                   K
+                                                   si = si鈭? 鈭?鈭?碌k pk (W)鈭噑 Jk (si鈭? , 蠎k,i ).                       (9)
+                                                                  k =1
+Sensors 2025, 25, 2078                                                                                                  7 of 23
+
+
+
+                         Here, 碌k > 0 is a step-size parameter, and is used to determine the adaptation speed for each
+                         array. Instead, pk (W) is set as the kth entry of the Perron eigenvector of the combination
+                         matrix W. Since we constrain W to be left-stochastic and primitive, the existence of the
+                         Perron eigenvector is guaranteed by the Perron鈥揊robenius theorem [41]. More precisely,
+                         the eigenvector satisfies
+
+                                                     Wp = p,         1 T p = 1,   pk > 0,      k = 1, . . . , K.          (10)
+
+                         This specific choice of pk (W) aligns with the goal of obtaining the equivalent centralized
+                         implementation of the distributed diffusion ATC approach described in [38], which con-
+                         siders only fully connected networks. Specifically, this choice ensures that the centralized
+                         SGD approach of (9) yields the same iterates si of the corresponding fully connected dis-
+                         tributed implementation, having as its combination matrix W [39]. The process of setting
+                         the combination weights in W in order to scale noisy arrays is described in Section 4.2.
+
+                         4. ATC Diffusion Sound Source Localization
+                              In this section, we extend the computationally distributed approach of [38] to solve
+                         the problem in (7). First, we revisit the ATC diffusion-based 3D SSL approach of [38]. Then,
+                         we introduce novel cooperation strategies and propose two metrics to evaluate distributed
+                         approaches for SSL.
+
+                         4.1. ATC SSL Algorithm
+                              According to [38], a computationally distributed solution to (7) can be found by employing
+                         a distributed version of the SGD, called Adapt-Then-Combine (ATC) diffusion [30]. The ATC
+                         diffusion method consists of two steps. In the adapt step, a local SGD step is performed by
+                         each node. In the combine step, each node combines the results of its neighbors. Applying
+                         ATC diffusion to the problem in Equation (7) leads to the following recursion, defined for
+                         each agent k:               铮?
+                                                               k,i 鈭? 鈭?碌k 鈭噑 Jk ( sk,i 鈭? , 蠎k,i )
+                                                     铮蚕?= s
+                                                        k,i
+                                                                                                    .                (11)
+                                                     铮硈k,i = 鈭?
+                                                               l 鈭圢k wlk 蠄l,i
+
+                         As each local cost function in (5) is a quadratic term, its gradient can be expressed as
+
+                                                           鈭噑 Jk (s, 蠎k ) = 2ek (s, 蠎k )鈭噑 ek (s, 蠎k ).                   (12)
+
+                         Therefore, we can rewrite (11) as
+                                           铮?
+                                                      k,i 鈭? 鈭?2碌k ek ( sk,i 鈭? , 蠎k,i )鈭噑 ek ( sk,i 鈭? , 蠎k,i )
+                                           铮蚕?= s
+                                              k,i
+                                                                                                                          (13)
+                                           铮硈k,i = 鈭?        wlk,i 蠄
+                                                             l 鈭圢k         l,i
+
+
+                         where                               铮?                                                     铮?
+                                                              鈭?ak ( Qk 螛k,x 鈭?vk,x Pk ) + bk ( Pk 螛k,x + vk,x Qk )
+                                           鈭噑 ek (s, 蠎k ) = 铮?鈭?ak ( Qk 螛k,y 鈭?vk,y Pk ) + bk ( Pk 螛k,y + vk,y Qk ) 铮?    (14)
+                                                            铮?                                                      铮?
+                                                              鈭?ak ( Qk 螛k,z 鈭?vk,z Pk ) + bk ( Pk 螛k,z + vk,z Qk )
+                         and
+                                                                 s j 鈭?mk,j 鈭?vk,j Ck
+                                                       螛k,j =         q                  with j = x, y, z.                (15)
+                                                                        Dk 鈭?Ck2
+
+                         It is worth noting that the quantities ak and bk depend on the instantaneous DoA measures
+                         蠎k,i , while the quantities Ck and Dk depend on the previous array position estimate sk,i鈭? ,
+                         but such dependencies have been omitted for the sake of readability.
+Sensors 2025, 25, 2078                                                                                               8 of 23
+
+
+
+                              From Equation (13), we also note that there are two sets of tunable parameters that
+                         can influence the dynamics of the ATC diffusion recursion, namely, the step-size parameter
+                         碌k and the combination weights wlk . Both parameters influence the solution of the problem
+                         in Equation (7), leading to different Pareto-optimal solutions s鈭?[40]. From this point on,
+                         we assume a uniform step-size parameter 碌k = 碌 across all nodes, so that it no longer
+                         influences the attained solutions s鈭?. Instead, combination weights wlk are set to achieve
+                         different limit point solutions s鈭?[30,39], and we refer to the policies for determining these
+                         coefficients as combination policies. In the context of SSL, it is desirable to adjust these
+                         coefficients to obtain limit point solutions s鈭?that are closer to the actual sound source,
+                         thereby increasing localization accuracy.
+                              In the case where the network is fully connected, and thus no non-zero weights are
+                         present in the combination matrix W, it is worth noting that each node could potentially
+                         compute the centralized implementation discussed in Section 3.2. This implementation
+                         is characterized by the same localization accuracy and convergence behavior as the dis-
+                         tributed, fully connected implementation.
+
+                         4.2. Adaptive Combination Policies
+                              We now discuss how combination policies can be used to improve the localization
+                         accuracy of the proposed distributed SSL method. In general, we can distinguish two
+                         classes of combination policies: one where the combination coefficients are kept constant
+                         and one where they change from iteration to iteration [30]. In this paper, we focus on the
+                         latter case and thus refer to the resulting combination strategies as adaptive combination
+                         strategies. The main idea is to adaptively adjust the combination weights in the matrix
+                         W to penalize arrays that have the most detrimental effect on localization accuracy by
+                         assigning them small combination weights. To achieve this goal, at each iteration i, each
+                         agent k assigns a penalty term 纬l,i , with l 鈭?Nk , to its neighbors as
+
+                                                             纬l,i = (1 鈭?味 )纬l,i鈭? + 味 蠁l,i ,                          (16)
+
+                         where 蠁l,i is an arbitrary penalty factor for the current iteration and 0 鈮?味 鈮?1 is a forget
+                         rate that smooths the penalty factors. Then, the combination weights assigned by node k to
+                         its neighbors are calculated as follows:
+                                                             铮?                      鈭?
+                                                             铮?1
+                                                               纬l,i   鈭憀 鈭圢k 纬1l,i          ,   if l 鈭?Nk
+                                                   wlk,i =                                                             (17)
+                                                             铮?,      otherwise
+
+                         where we normalize the weights so that the resulting combination matrix is left-stochastic.
+                         Penalty factors can be chosen in several ways. Below, we propose three different combina-
+                         tion policies aimed at increasing the localization accuracy of ATC diffusion SSL and discuss
+                         their applicability.
+
+                         4.2.1. Error Penalty Factor
+                              The first penalty factor we propose utilizes the fitting errors of neighboring nodes. At
+                         each iteration, each agent k penalizes its neighbors based on |el (sl,i鈭? , 蠎l,i )|, where l 鈭?Nk .
+                         This penalty factor represents the absolute value of the fitting error between the source
+                         position estimate and the data measurements from the neighboring nodes. Thus, the
+                         penalty factor is calculated as follows:
+
+                                                                蠁l,i = |el (sl,i鈭? , 蠎l,i )|,                          (18)
+
+                         and then smoothed according to Equation (16).
+Sensors 2025, 25, 2078                                                                                             9 of 23
+
+
+
+                         4.2.2. Cost Penalty Factor
+                              Another option is to utilize the values of the cost functions associated with the neigh-
+                         bors of each node as a penalty factor. As the cost function is defined as a quadratic error,
+                         each agent can employ the following penalty factor for its neighbors:
+
+                                                      蠁l,i = Jl (sl,i鈭? , 蠎l,i ) = e2l (sl,i鈭? , 蠎l,i ).             (19)
+
+                         Furthermore, assuming a uniform step size among all nodes, i.e., 碌l = 碌k = 碌, and a
+                         fully connected network topology, it is possible to verify that the policy resulting from
+                         the employment of this penalty factor corresponds to the well-known neighbor-centered
+                         adaptive relative variance combination policy [30] from adaptive networks theory.
+
+                         4.2.3. Distance Penalty Factor
+                              As a last option, we propose to use the distance between each array and the predicted
+                         position of the sound source as the penalty factor. This is because, especially in reverberant
+                         environments, distant sources are expected to impair the DoA estimation methods more
+                         than nearby sources. Furthermore, distant arrays impair the localization more than nearby
+                         arrays for the same DoA error. Therefore, we may use the following penalty factor:
+
+                                                               蠁l,i = 鈭l 鈭?sl,i鈭? 鈭? .                              (20)
+
+                               Regardless of which approach is used to determine the combination weights, each
+                         of the proposed policies requires the exchange of additional parameters between agents.
+                         Without any combination policies, nodes only exchange their estimates for the position
+                         of the sound source during the combine step of the ATC diffusion iteration. Similarly,
+                         the distance penalty does not require any additional data exchange if we assume that
+                         self-localization is performed once before SSL, allowing each node to know the positions of
+                         all its neighbors. Instead, when using either the error penalty in Equation (18) or the cost
+                         penalty in Equation (19), an additional parameter, namely, el (sl,i鈭? , 蠎l,i ), must be exchanged
+                         between neighboring nodes. However, even if the additional parameter el (sl,i鈭? , 蠎l,i ) is
+                         exchanged, the communication bandwidth of each agent remains small unless data are
+                         exchanged very frequently.
+                               To summarize the proposed approach, Algorithm 1 provides the pseudocode for each
+                         agent, detailing the iterative application of diffusion-based SSL and the combination policy.
+                         Complementing this, Figure 3 presents the corresponding block scheme.
+
+                         Algorithm 1 Diffusion-Based SSL With Linear Arrays
+                           %For each array, at each new iteration i, do
+                           %Adapt Step
+                           蠄k,i = sk,i鈭? 鈭?2碌k ek (sk,i鈭? , 蠎k,i )鈭噑 ek (sk,i鈭? , 蠎k,i )
+                           %Select Combination Strategy
+                           for each neighbor l 鈭?Nk do
+                              %Compute Penalty Factor 蠁l,i according to (18)鈥?20)
+                              纬l,i = (1 鈭?味 )纬l,i鈭? + 味 蠁l,i
+                                                        鈭?
+                              wlk,i = 纬1 鈭憀 鈭圢k 纬1           , if l 鈭?Nk
+                                        l,i         l,i
+                           end for
+                           %Combine Step
+                           sk,i = 鈭憀 鈭圢k wlk,i 蠄l,i
+Sensors 2025, 25, 2078                                                                                              10 of 23
+
+
+
+
+                         Figure 3. Schematic of the ATC diffusion-based SSL for node k in an example topology. Each
+                         node updates its local estimate (adapt step) and then merges intermediate estimates from neighbors
+                         (combine step) using an adaptive combination policy.
+
+                         4.3. Metrics
+                              To evaluate the performance of distributed SSL and the effectiveness of the different
+                         combination strategies, we introduce two metrics, namely, the mean absolute error (MAE)
+                         and the mean squared deviation (MSD). Both metrics are used to describe the steady-
+                         state behavior of the network and are calculated for each sensor node. An averaged
+                         version of these metrics across all nodes can be used to evaluate the global performance of
+                         the network.
+
+                         4.3.1. Mean Absolute Error
+                             The MAE evaluates localization accuracy by evaluating the error between the predicted
+                         source position and the actual position of the sound source, which we define as sGT .
+                         Mathematically, we define the node and the network MAE as
+
+                                                           MAEk 鈮?lim E鈭k,i 鈭?sGT 鈭?
+                                                                   鈫掆垶
+                                                                  i鈭?
+
+                                                                      1 K                                              (21)
+                                                                      K k鈭?
+                                                         MAEavg 鈮?          MAEk ,
+                                                                         =1
+
+                         respectively. In practice, we cannot use the theoretical definitions of the MAE as in
+                         Equation (21) because these require averaging over an infinite number of iterations. There-
+                         fore, in this paper, we estimate the MAE by stopping the diffusion-based SSL algorithm after
+Sensors 2025, 25, 2078                                                                                         11 of 23
+
+
+
+                         Imax >> 1 iterations to ensure that the network has reached a steady state and estimate the
+                         node and network MAE as
+                                                                   Imax
+                                                      [k 鈮?1
+                                                           Nit i= I 鈭戔垝 N k,i
+                                                      MAE               鈭 鈭?sGT 鈭?
+                                                                         max       it
+                                                                                                                  (22)
+                                                                     K
+                                                    [ avg 鈮?1 鈭?MAE
+                                                    MAE            [k
+                                                            K k =1
+
+                         where Nit denotes the number of steady-state iterations.
+
+                         4.3.2. Mean Square Deviation
+                             MSD evaluates the stability properties of diffusion methods [30] by quantifying the
+                         mean squared error (MSE) between each node鈥檚 iteration at steady state and the estimated
+                         network limit point. We define the MSD of each node and that of the entire network as
+
+                                                          MSDk 鈮?lim E鈭k,i 鈭?s鈭?鈭?
+                                                                  鈫掆垶
+                                                                 i鈭?
+
+                                                                      1 K                                         (23)
+                                                                      K k鈭?
+                                                        MSDavg 鈮?           MSDk .
+                                                                         =1
+
+                         Similarly to before, we cannot use the theoretical definitions of MSD as in Equation (21)
+                         because we do not know the limit point of the network s鈭?and the definitions are averages
+                         over an infinite number of iterations. Moreover, it is often more interesting to show 鈥渋n-
+                         stantaneous鈥?values of the MSD, which show how the deviations of the iterates around the
+                         reached network limit points evolve over time. In this sense, we define the 鈥渋nstantaneous鈥?
+                         MSD as
+                                                           [ k (i ) 鈮?鈭k,i 鈭?s虃鈭?鈭?
+                                                           MSD
+                                                                               K                                  (24)
+                                                         [ avg (i ) 鈮?1 鈭?MSD
+                                                         MSD                 [k .
+                                                                      K k =1
+
+                         where the network limit point is estimated as
+
+                                                                              Imax
+                                                                  1 K
+                                                                      鈭?
+                                                                 KNit k=1 i= I 鈭戔垝 N k,i
+                                                         s虃鈭?鈮?                     s .                           (25)
+                                                                               max      it
+
+
+                         5. Testing the Localization Accuracy
+                              In this section, we evaluate the localization accuracy of the proposed diffusion-based
+                         SSL method using both DoA stream models and an acoustic simulation. The evaluation
+                         is performed under a fully connected network topology, establishing a clear baseline
+                         for assessing the impact of combination policies without the complexities introduced by
+                         sparser connectivity. The influence of partial network connectivity is explored in Section 7.
+                         Throughout this section, we consider a room of size 4 m 脳 3 m 脳 3 m, with eight microphone
+                         arrays placed near the room edges, with reference positions mk and orientations vk set
+                         according to Table 1. We also consider different candidate sound source positions sGT
+                         placed on a uniformly distributed 2D grid of 23 脳 23 points for two different planes:
+                         z = 0.45 and z = 1.5. As for the diffusion-based SSL method, we consider a uniform step
+                         size across all nodes 碌k = 碌 = 0.1. Sound sources are assumed to be stationary in this set
+                         of experiments.
+Sensors 2025, 25, 2078                                                                                               12 of 23
+
+
+
+                         Table 1. Reference points and orientations of microphone arrays used in Section 5.
+
+                                    ID                            mk [m]                              (伪k , 尾 k )
+                                     1                       [0.25, 0.25, 0.25] T                   (鈭?35鈼?, 45鈼?)
+                                     2                       [3.75, 0.25, 0.25] T                     (45鈼?, 45鈼?)
+                                     3                       [3.75, 2.75, 0.25] T                      (45鈼?, 0鈼?)
+                                     4                       [0.25, 2.75, 0.25] T                     (225鈼?, 0鈼?)
+                                     5                       [0.25, 0.25, 2.75] T                    (鈭?5鈼?, 0鈼?)
+                                     6                       [3.75, 0.25, 2.75] T                    (135鈼?, 45鈼?)
+                                     7                       [3.75, 2.75, 2.75] T                     (135鈼?, 0鈼?)
+                                     8                       [0.25, 2.75, 2.75] T                     (45鈼?, 45鈼?)
+
+
+                         5.1. DoA Stream Models
+                              We begin by evaluating the accuracy of the proposed ATC diffusion SSL method
+                         using different DoA stream models. These models represent the combined effects that
+                         room acoustics and the DoA estimators used in each array have on the generation of DoA
+                         streams. This approach allows us to test the accuracy of the method in controlled, simplified
+                         scenarios and to investigate how localization accuracy is affected by factors such as biases
+                         in DoA estimation.
+                              We employ three different DoA stream models. Each of them is a perturbed version of
+                         the actual DoA 胃kGT , which we define as
+                                                                                       !
+                                                       GT              vkT (sGT 鈭?mk )
+                                                      胃k = arccos                        .                        (26)
+                                                                        鈭GT 鈭?mk 鈭?
+
+                              The simplest DoA stream model is based on the assumption that DoAs measured by
+                         each array are drawn from the following distribution:
+
+                                                                  胃k,i 鈭?G(胃kGT , 蟽 ),                                  (27)
+
+                          where G(谓, 蠔 ) is a normal distribution with mean 谓 and variance 蠔. Hence, it is assumed
+                         that each agent measures unbiased DoAs with the same variance 蟽. We will refer to this
+                         DoA measurement distribution as model I. This was the only case considered in [38].
+                              A more complex DoA stream model also considers a different DoA measurement
+                         variance for each array, i.e., DoAs are generated from the distribution
+
+                                                                 胃k,i 鈭?G(胃kGT , 蟽k ).                                  (28)
+
+                          We refer to this DoA stream distribution as model II, according to which each agent has
+                         its own variance 蟽k 鈭?L(谓, 蠔 ), and L denotes a log-normal distribution with mean 谓 and
+                         variance 蠔.
+                              However, in real acoustic scenarios DoA estimates are often biased, due to reverbera-
+                         tion and a low SNR. Therefore, a more realistic DoA stream model, which we refer to as
+                         model III, considers biased agents, each with its own measurement bias. The distribution
+                         for model III is given by
+                                                               胃k,i 鈭?G(谓k , 蟽k ),                             (29)
+
+                         where 谓k 鈭?G(胃kGT , 蟽b ) and 蟽b models the variance of the measurement bias, and where 蟽k
+                         has the same distribution as model II.
+                               We now compare the localization accuracy of the proposed diffusion-based SSL with
+                         the various DoA stream models discussed above. In particular, we evaluate the accuracy
+                         by computing the localization error \ MAEavg according to Equation (22) and we perform
+                         Ntrials Monte Carlo simulations for each possible source position in the grid to average the
+                         effect of the different DoA stream realizations.
+Sensors 2025, 25, 2078                                                                                            13 of 23
+
+
+
+                                The results are shown in Figure 4, where the metric MAE
+                                                                                     [ avg is shown at each possible
+                         source position for all different DoA stream models. In particular, top to bottom, Figure 4
+                         depicts the accuracy of the proposed approach using DoA streams drawn from models
+                         I, II, and III, while different columns show different combination policies. The leftmost
+                         column shows the results when no adaptive combination policy is used and therefore all
+                         combination coefficients are set to wlk,i = wlk = 1/Q. The other three columns, in order
+                         from left to right, in Figure 4 show the results obtained when the combination coefficients
+                         are set according to the distance penalty factor in Equation (20), the error penalty factor in
+                         Equation (18), and the cost penalty factor in Equation (19), respectively. For this analysis, we
+                         set Ntrials = 50, Nit = 100, and Imax = 500. These values were selected to ensure that, from
+                         iteration Imax 鈭?Nit onward, all subsequent iterations corresponded to steady-state behavior.
+                         DoA streams generated with model I were obtained by setting 蟽 = 10鈼?, streams generated
+                         with model II were obtained by setting 蟽k 鈭?L(1.9鈼?, 0.6鈼?), and those generated with model
+                         III were obtained by using the same 蟽k distribution and setting 谓k 鈭?G(胃kGT , 0.8). We verify
+                         that DoA measurement biases negatively impact the accuracy of the proposed method.
+                         More interestingly, we observe that the error-based policies (i.e., the ones using either the
+                         error or the cost as penalty factors) have higher accuracy when the DoA measurements on
+                         each array are unbiased (i.e., for DoA stream models I and II). This is to be expected since
+                         these policies penalize arrays with higher costs, and for unbiased DoA streams, higher
+                         costs are associated with less accurate estimates of the sound source position. However,
+                         this is no longer the case for DoA streams generated according to model III, where arrays
+                         are characterized by biased DoA estimates. Indeed, the local costs of each array may have
+                         minima at positions far from each other and from the actual source position sGT . In this
+                         scenario, the adaptive distance policy shows better accuracy, as distant arrays have on
+                         average the worst estimates of DoA and thus of source position. Therefore, depending on
+                         the specific DoA estimation procedure, which in turn leads to different DoA streams, it
+                         may be appropriate to choose the combination policy for diffusion-based SSL accordingly.
+
+                         5.2. Acoustic Simulations
+                               We now evaluate the localization performance of diffusion-based SSL in a simulated
+                         reverberant environment. To simulate the acoustic environment, microphone signals are
+                         generated using the image source method [42]. In particular, this method is used to generate
+                         all room impulse responses (RIRs) from all the candidate source positions in the 3D grid to
+                         all microphones. Then, we convolve the sound source signal with the simulated RIRs and
+                         corrupt the resulting signals with an additive Gaussian white noise with a signal-to-noise
+                         ratio (SNR) of 20 dB to obtain the simulated microphone signals. As a sound source, we
+                         used a 30-second male speech from the TIMIT database with a sampling frequency of
+                         Fs = 16 kHz. It is also assumed that the sound source is omnidirectional.
+                               Let us again consider K = 8 uniform linear arrays (ULAs) of microphones whose
+                         reference points and orientations are set again according to Table 1. Also, each array is
+                         composed of Nmic = 6 elements with an inter-element distance of 未 = 2 cm. Therefore, the
+                         3D coordinates of the nth microphone in array k can be defined as
+                                                                            
+                                                                         N +1
+                                                     mk,n = mk + vk 未 n 鈭?mic                                        (30)
+                                                                            2
+
+                         where mk,n denotes the nth microphone position within the kth array, and n = 1, . . . , Nmic .
+                         To obtain a DoA stream, we divide the simulated microphone signals into frames of length
+                         2048 samples, each of which represents the data measurement at iteration step i. In each
+                         frame, microphone arrays estimate an 鈥渋nstantaneous鈥?DoA using a beamforming tech-
+                         nique. Specifically, we transform the received microphone signals into the time鈥揻requency
+Sensors 2025, 25, 2078                                                                                                                                                                                                          14 of 23
+
+
+
+                         domain using the short-time Fourier transform (STFT) with a Hamming analysis window
+                         of length 256 samples overlapped by 50%. This results in a total of W = 15 time windows
+                         per frame.
+
+
+                             0.45                                            0.45                                                0.45                                        0.45
+                                                                      0.2                                            0.2                                              0.2                                            0.2
+                             0.83                                            0.83                                                0.83                                        0.83
+                                                                      0.15                                           0.15                                             0.15                                           0.15
+                             1.21                                            1.21                                                1.21                                        1.21
+
+                              1.6                                     0.1    1.6                                     0.1         1.6                                  0.1    1.6                                     0.1
+
+                             1.98                                            1.98                                                1.98                                        1.98
+                                                                      0.05                                           0.05                                             0.05                                           0.05
+                             2.36                                            2.36                                                2.36                                        2.36
+                                                                      0                                              0                                                0                                              0
+                                    45
+
+                                          01
+
+                                                58
+
+                                                      14
+
+
+
+                                                                 27
+
+
+
+
+                                                                                   45
+
+                                                                                         01
+
+                                                                                               58
+
+                                                                                                     14
+
+
+
+                                                                                                                27
+
+
+
+
+                                                                                                                                       45
+
+                                                                                                                                             01
+
+                                                                                                                                                   58
+
+                                                                                                                                                         14
+
+
+
+                                                                                                                                                                 27
+
+
+
+
+                                                                                                                                                                                   45
+
+                                                                                                                                                                                         01
+
+                                                                                                                                                                                               58
+
+                                                                                                                                                                                                     14
+
+
+
+                                                                                                                                                                                                                27
+                                                            7
+
+
+
+
+                                                                                                           7
+
+
+
+
+                                                                                                                                                                 7
+
+
+
+
+                                                                                                                                                                                                           7

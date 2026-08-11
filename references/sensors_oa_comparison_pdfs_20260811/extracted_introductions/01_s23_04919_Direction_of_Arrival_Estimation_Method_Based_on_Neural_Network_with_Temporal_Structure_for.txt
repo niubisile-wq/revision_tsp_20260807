@@ -1,0 +1,1776 @@
+             sensors
+Article
+Direction-of-Arrival Estimation Method based on Neural
+Network with Temporal Structure for Underwater Acoustic
+Vector Sensor Array
+Yangyang Xie * and Biao Wang
+
+
+                                         School of Naval Architecture and Ocean Engineering, Jiangsu University of Science and Technology,
+                                         Zhenjiang 212100, China
+                                         * Correspondence: xieyangyang011@126.com
+
+
+                                         Abstract: Acoustic vector sensor (AVS) is a kind of sensor widely used in underwater detection. Tra-
+                                         ditional methods use the covariance matrix of the received signal to estimate the direction-of-arrival
+                                         (DOA), which not only loses the timing structure of the signal but also has the problem of weak
+                                         anti-noise ability. Therefore, this paper proposes two DOA estimation methods for underwater AVS
+                                         arrays, one based on a long short-term memory network and attention mechanism (LSTM-ATT),
+                                         and the other based on Transformer. These two methods can capture the contextual information of
+                                         sequence signals and extract features with important semantic information. The simulation results
+                                         show that the two proposed methods perform much better than the multiple signal classification
+                                         (MUSIC) method, especially in the case of low signal-to-noise ratio (SNR), the DOA estimation accu-
+                                         racy has been greatly improved. The accuracy of the DOA estimation method based on Transformer
+                                         is comparable to that of the DOA estimation method based on LSTM-ATT, but the computational
+                                         efficiency is obviously better than that of the DOA estimation method based on LSTM-ATT. Therefore,
+                                         the DOA estimation method based on Transformer proposed in this paper can provide a reference for
+                                         fast and effective DOA estimation under low SNR.
+
+                                         Keywords: underwater acoustic vector sensor array; signal processing; DOA estimation; long and
+                                         short memory network; transformer
+Citation: Xie, Y.; Wang, B.
+Direction-of-Arrival Estimation
+Method based on Neural Network
+with Temporal Structure for              1. Introduction
+Underwater Acoustic Vector Sensor              Direction-of-arrival (DOA), as one of the important applications in the field of array
+Array. Sensors 2023, 23, 4919.           signal processing, has always been the research frontier and hotspot in the field of signal
+https://doi.org/10.3390/s23104919        processing. With the development of science and technology, the rapid increase of human
+Academic Editor: Andrea Trucco           underwater activities has led to the rise of underwater noise levels. At the same time, the
+                                         manufacturing process of submarines and surface ships has improved, which weakens the
+Received: 4 March 2023                   target signal strength and further reduces the underwater signal-to-noise ratio (SNR) [1].
+Revised: 17 May 2023
+                                         How to estimate the DOA quickly and efficiently under the condition of low SNR is the core
+Accepted: 17 May 2023
+                                         task of underwater array signal processing. With the improvement of underwater target
+Published: 19 May 2023
+                                         positioning requirements and underwater research equipment, acoustic vector sensor (AVS)
+                                         has gradually come into the public’s view, providing a more solid foundation for accurate
+                                         underwater target positioning. Compared with the traditional DOA estimation method
+Copyright: © 2023 by the authors.
+                                         based on acoustic pressure sensor array, the DOA estimation method based on AVS array
+Licensee MDPI, Basel, Switzerland.       is more diverse and has better performance. It has become one of the research hotspots in
+This article is an open access article   the field of array signal processing and marine positioning and recognition [2–4].
+distributed under the terms and                The main research task of DOA estimation is how to estimate the DOA of communi-
+conditions of the Creative Commons       cation signals efficiently and quickly so that the DOA algorithm has real-time estimation
+Attribution (CC BY) license (https://    ability and anti-noise ability in large array environments. Some traditional DOA estimation
+creativecommons.org/licenses/by/         methods have some shortcomings. The traditional beamforming algorithm is affected
+4.0/).                                   by large side-lobe fluctuations [5]. While the MUSIC method has a strong dependence
+
+
+
+Sensors 2023, 23, 4919. https://doi.org/10.3390/s23104919                                                   https://www.mdpi.com/journal/sensors
+Sensors 2023, 23, 4919                                                                                          2 of 15
+
+
+
+
+                         on the estimation accuracy of the array output covariance matrix and noise subspace, its
+                         performance seriously degrades in the case of low SNR and an insufficient number of
+                         snapshots [6–8]. Although many improved algorithms can alleviate the problem to some
+                         extent and make it more robust, they cannot eliminate the limitations caused by subspace
+                         decomposition in essence.
+                               In recent years, DOA estimation methods based on deep learning [9–21] have become
+                         another research hotspot in the direction-finding field. This kind of method does not need
+                         to build a parameter model, but directly learns the nonlinear relationship between the
+                         array output and the incoming wave direction from the data set, so as to realize DOA
+                         estimation. Therefore, it is also called a data-based method. At the same time, although
+                         the DOA estimation method based on deep learning takes a lot of time in the offline
+                         training process, once the network training is completed, it is almost real-time to use it
+                         for DOA estimation. To further improve the estimation performance of DOA estimation
+                         methods based on deep learning, researchers mainly focus on constructing suitable feature
+                         extraction methods and designing reasonable network structures. At present, most DOA
+                         estimation methods based on deep learning take the array output covariance matrix and
+                         its variants as feature extraction methods. For example, the upper right matrix of the
+                         array output covariance matrix (excluding diagonal elements) is reconstructed into a
+                         vector form as the input feature [10]. With the diagonal elements unchanged, the real
+                         part of the upper triangle and the imaginary part of the lower triangle of the covariance
+                         matrix are taken to form the characteristic matrix [15]. The phase feature of the covariance
+                         matrix is taken as the input of the network [16]. In terms of network structure design, the
+                         existing DOA estimation methods based on deep learning adopt various neural network
+                         structures [10,12–17]. Among them, the convolutional neural network can greatly reduce
+                         the number of network parameters and simplify the network structure on the premise of
+                         ensuring the learning performance of the network due to its local receptive field and weight-
+                         sharing characteristics. Therefore, most DOA estimation methods based on deep learning
+                         adopt the convolutional neural network structure [12,14–17]. The main distinction between
+                         neural network methods and conventional methods lies in their underlying principles
+                         and approaches. The proposed methods learn nonlinear relationships between inputs and
+                         outputs using large amounts of training data, enabling them to capture complex patterns
+                         and improve estimation accuracy. On the other hand, conventional methods such as
+                         MUSIC rely on the decomposition of the covariance matrix and the separation of signal and
+                         noise subspaces. Meanwhile, the training phase in the neural network methods involves
+                         optimizing the network parameters based on a specific objective. This process is not directly
+                         compatible with the calculations involved in the MUSIC algorithm, such as covariance
+                         matrix estimation and eigenvalue decomposition.
+                               Most of the above DOA estimation methods based on deep learning are about acoustic
+                         pressure sensor, while deep learning for AVS arrays is rarely applied. At the same time,
+                         the covariance matrix used in the above method is for the calculation of the mathematical
+                         expectation, which loses the time-series structure of the data and leads to the loss of some
+                         information. Therefore, this paper proposes a DOA estimation method that combines long
+                         short-term memory (LSTM) and attention mechanism (LSTM-ATT) firstly for AVS arrays.
+                         This method directly processes the time-series signal data and retains the information in
+                         the original signal as much as possible. However, this method takes a long time to model
+                         because the sequence structure can only run serially, and a single attention mechanism
+                         may have the risk of model overfitting. On this basis, in order to improve the calculation
+                         efficiency and estimation accuracy of this DOA estimation method, a DOA estimation
+                         method based on Transformer is established. Transformer divides the time-series signal
+                         data into multiple segments and sends them to multiple subspaces. Then, the self-attention
+                         mechanism in each subspace calculates the influence and, finally, combines to calculate
+                         the attention weight. Experimental results show that the DOA estimation method based
+                         on LSTM-ATT and the DOA estimation method based on Transformer are superior to
+                         the MUSIC method in accuracy and RMSE, and the computational efficiency of the DOA
+Sensors 2023, 23, x FOR PEER REVIEW                                                                                                                                           3 of 15
+
+
+
+
+                                 to the MUSIC method in accuracy and RMSE, and the computational efficiency of the
+ Sensors 2023, 23, 4919                                                                                         of 15
+                                 DOA estimation method based on Transformer is greatly improved compared with 3the
+                                 DOA estimation method based on LSTM-ATT.
+
+                                 2.estimation method
+                                    Basic Principle              Transformer
+                                                       based onVector
+                                                    of Acoustic                 greatly improved compared with the DOA
+                                                                       SensorisArray
+                                   estimation method   based
+                                 2.1. Array Receiving Model  on LSTM-ATT.
+                                       As shown
+                                   2. Basic       in Figure
+                                            Principle         1, a uniform
+                                                       of Acoustic   Vector linear
+                                                                               Sensorarray    Arraycomposed of M-ary two-dimensional
+                                 vector  sensors is considered,
+                                   2.1. Array Receiving Model     and the    distance        between      adjacent elements is half the wave-
+                                 length d =  / 2 . It is assumed that the received signal meets the narrowband condition,
+                                        As shown in Figure 1, a uniform linear array composed of M-ary two-dimensional
+                                 and the signal is a far-field signal. For a two-dimensional underwater AVS, if the angle of
+                                   vector sensors is considered, and the distance between adjacent elements is half the wave-
+                                 the vibration velocity direction relative to the x-axis is defined as θ, the output of a single
+                                   length d = λ/2. It is assumed that the received signal meets the narrowband condition,
+                                 vector sensor can be expressed as follows:
+                                   and the signal is a far-field signal. For a two-dimensional underwater AVS, if the angle of
+                                   the vibration velocity direction relative    pto( t the
+                                                                                         )  x-axis
+                                                                                                s (is   t ) defined
+                                                                                                                    as θ, the output of a single
+                                   vector sensor can be expressed as follows:                               
+                                                                     x ( t ) =  vx ( t )  =  s ( t ) cos  ,                             (1)
+                                                                               pv(y t()t )   s ( t )ssin
+                                                                                                        (t) 
+                                                                                                             
+                                                                                            
+                                                                   x(t) = v x (t) = s(t) cos θ ,                                           (1)
+                                 where s ( t ) represents the time domain       vysignal
+                                                                                    (t)           s(t)incident
+                                                                                               of the     sin θ     wave. The unit amplitude
+                                 response of a single AVS array element can be defined as follows:
+                                  where s(t) represents the time domain signal of the incident wave. The unit amplitude
+                                                                             1 cos
+                                                                     h( ) =can be   sin  as, follows:
+                                                                                            T
+                                   response of a single AVS array element           defined                         (2)
+
+                                 where  
+                                                  T                                                 T
+                                                                            h(θ ) =of[1the
+                                                      represents the transposition       cosθ         ,
+                                                                                              sinθ ]According
+                                                                                           matrix.                                   (2)
+                                                                                                              to the wave path differ-
+                                 ence, the spatial phase delay vector expression of the linear AVS array can be obtained as
+                                  where [·] T represents the transposition of the matrix. According to the wave path difference,
+                                 follows:
+                                   the spatial phase delay vector expression of the linear AVS array can be obtained as follows:
+                                                                                                                                                               T
+                                                               a p (h ) = 1, e j (2 /  ) d cos( ) , e j 2(2 /  ) d cos( ) , , e j ( M −1)(2 /  ) d cos( )  iT      (3)
+                                                      a p (θ ) = 1, e j(2π/λ)d cos(θ ) , e j2(2π/λ)d cos(θ ) , · · · , e j( M−1)(2π/λ)d cos(θ )                                    (3)
+
+
+
+
+                                             
+
+                                           d                  ••••••
+
+
+                                      x1         x2      x3              xM
+
+                                 Figure                 the
+                                             Modelofofthe
+                                  Figure1.1.Model                array.
+                                                            AVSarray.
+                                                          AVS
+
+                                                   theAVS
+                                            Then,the
+                                           Then,           arrayguidance
+                                                       AVSarray           vectorisisasasfollows:
+                                                                 guidancevector           follows:
+
+                                                                                              aa((θ)) =
+                                                                                                       = aapp((θ ) 
+                                                                                                                    ⊗hh((θ)),                                                     (4)
+                                                                                                                                                                                 (4)
+                                   where⊗ is
+                                 where        is expressed as a Kronecker product.           UnderJJsnapshots,
+                                                                                    product. Under      snapshots,the      theoutput        dataofofthis
+                                                                                                                                    outputdata       this
+                                   far-field narrowband    signal     incident     on the uniform   linear AVS
+                                 far-field narrowband signal incident on the uniform linear AVS array is as follows:array        is  as follows:
+
+                                                                     xx11((tt)) 
+                                                                               
+                                                                               
+                                                        XX(t()t )== ...  ==AA((θ))S((tt)) +
+                                                                                            + N ((tt)) t =t =t1t,1·, · · ,,ttJJ ,                    (5)
+                                                                                
+                                                                                                                                                     (5)
+                                                                                 xxM
+                                                                                     M (
+                                                                                       ( t
+                                                                                         t )
+                                                                                           ) 
+
+                                  where xm (t), m = 1, · · · , M represents the time-domain output of the m-th array ele-
+                                  ment, and X(t) ∈ C3M× J represents the received data of 3M channels of the AVS array;
+                                  S(t) ∈ C1× J represents the time domain sampling of one group of far-field narrowband
+                                  incident plane waves; A(θ ) = a(θ ) ∈ C3M×1 is called the space flow pattern matrix of the
+                                  vector matrix; and N(t) ∈ C3M× J indicates the additive noise received by each channel.
+                         and X ( t )  C 3M  J represents the received data of 3M channels of the AVS array;
+                          S ( t )  C1 J represents the time domain sampling of one group of far-field narrowband
+                         incident plane waves; A ( ) = a ( )  C 3M 1 is called the space flow pattern matrix of the
+
+Sensors 2023, 23, 4919   vector matrix; and N ( t )  C 3M  J indicates the additive noise received by each channel.
+                                                                                                                 4 of 15
+
+                         2.2. Array Data Analysis and Processing
+                                    Datasound
+                               Because
+                         2.2. Array                andcontains
+                                                wave
+                                          Analysis     Processing  two parts of information, amplitude and phase angle,
+                          the received  data obtained  by   the  AVS   array have complex values. Because complex data
+                               Because sound wave contains two parts of information, amplitude and phase angle,
+                          cannot
+                         the      be directly
+                              received        processedby
+                                        data obtained    in the    training
+                                                               the AVS      process
+                                                                               have of
+                                                                         array          a deep learning
+                                                                                      complex             network,complex
+                                                                                                 values. Because     it is nec-
+                          essary to carry out corresponding     mathematical   processing  on the  received data.
+                         data cannot be directly processed in the training process of a deep learning network,    For      out-
+                                                                                                                      the it is
+                          put data of the AVS  array,  X ( t )  can  be divided into two  parts, the real part
+                         necessary to carry out corresponding mathematical processing on the received data. Forand the  imagi-
+                          nary
+                         the   part, so
+                             output     thatofitthe
+                                      data       is asAVS
+                                                       follows:
+                                                           array, X(t) can be divided into two parts, the real part and the
+                         imaginary part, so that it is as follows:
+                                                                        Q = Re  X ( t )
+                                                                
+                                                                 Q P
+                                                                    = Re{X(t)} ,                                  (6)
+                                                                   = Im  X ( t ),                            (6)
+                                                                 P = Im{X(t)}
+                          where Re   represents the real part of the complex number, and Im  represents the
+                         where Re{·} represents the real part of the complex number, and Im{·} represents the
+                          imaginary part
+                         imaginary   part of  the complex
+                                          of the           number. Two
+                                                  complex number.   Two independent   real-valued matrices,
+                                                                                                  matrices, Q
+                                                                         independent real-valued              and P,
+                                                                                                            Q and  P,
+                          are used as the input  data of the neural network.
+                         are used as the input data of the neural network.
+
+                          3. DOA
+                         3.   DOA Estimation       Method Based
+                                     Estimation Method         Basedon      TimeSeries
+                                                                        onTime     Series
+                                The output
+                               The             data XX(t()t )of of
+                                      output data               thethe
+                                                                     AVSAVS   arrayhas
+                                                                           array           timinginformation,
+                                                                                     hastiming      information,but     thecovariance
+                                                                                                                    butthe  covariance
+                          matrix loses
+                         matrix           the timing
+                                   loses the           structure, which
+                                               timing structure,       which leads
+                                                                               leads to
+                                                                                      to the
+                                                                                          theloss
+                                                                                               lossof   somefeatures.
+                                                                                                     ofsome               Therefore, in
+                                                                                                               features. Therefore,   in
+                          ordertotomeet
+                         order       meethe theactual needs,
+                                                 actual  needs,  this  paper
+                                                                    this paperproposes
+                                                                                 proposes to use  temporal
+                                                                                              to use         series
+                                                                                                       temporal      datadata
+                                                                                                                          to build
+                                                                                                                  series           two
+                                                                                                                               to build
+                         DOA    estimation
+                          two DOA             methods
+                                       estimation        basedbased
+                                                    methods        on theonneural  network
+                                                                             the neural        for thefor
+                                                                                           network        thearray.
+                                                                                                        AVS   AVS The    overall
+                                                                                                                     array.      frame
+                                                                                                                            The overall
+                             shown
+                         isframe     in Figure   2. The  DOA      estimation    model   with    temporal   structure
+                                  is shown in Figure 2. The DOA estimation model with temporal structure neural        neural network
+                          networkincludes
+                         mainly      mainly the     DOAthe
+                                               includes     estimation     model based
+                                                                DOA estimation       modelonbasedLSTM-ATT       and DOA
+                                                                                                      on LSTM-ATT       andestimation
+                                                                                                                             DOA esti-
+                          mation model based on Transformer. This section will further elaborate on the twoaround
+                         model   based   on  Transformer.      This   section  will further   elaborate   on the  two  models   models
+                         the        the twofstages
+                              two stages
+                          around               modelofconstruction       and model
+                                                         model construction         andverification.
+                                                                                          model verification.
+
+                           model building      model validation
+
+                              training set      time series signals
+
+
+                                                 data processing
+                            data processing
+                                                     DOA
+                                                estimation model
+                             time series
+                            model training       angle estimation
+
+
+                         Figure2.2.Framework
+                         Figure     FrameworkofofDOA   estimation
+                                                  DOAestimation   method
+                                                                method   based
+                                                                       based on on a neural
+                                                                                a neural    network
+                                                                                         network withwith temporal
+                                                                                                      temporal     struc-
+                                                                                                               structure.
+                         ture.
+                         3.1. Model Construction
+                          3.1. Model Construction
+                                The model construction mainly completes data processing and model training; the
+                                The modelprocess
+                         data processing     construction   seen in completes
+                                                     can be mainly    Section 2, anddatathe two modeland
+                                                                                          processing      modelprocesses
+                                                                                                      training   training;will
+                                                                                                                             the
+                          data
+                         be      processing
+                             introduced      process
+                                          in the       can besections.
+                                                 following     seen in Section 2, and the two model training processes
+                          will be introduced in the following sections.
+                         3.1.1. DOA Estimation Model Based on LSTM-ATT
+                                 DOA
+                          3.1.1.The DOAEstimation
+                                           estimationModel  Based
+                                                        model        on LSTM-ATT
+                                                               is based   on the LSTM network, which can better capture
+                         the temporal
+                                The DOA series          modelOn
+                                                information.
+                                           estimation               this basis,
+                                                                is based   on the    attention
+                                                                                 theLSTM        mechanism
+                                                                                            network,       is added
+                                                                                                                bettertocapture
+                                                                                                     which can            make
+                          themethod
+                         the   temporalselectively  focus on the
+                                         series information.    Onmore    important
+                                                                     this basis,       content of
+                                                                                  the attention   the DOA estimation
+                                                                                                mechanism   is added toin   the
+                                                                                                                          make
+                         sequence, which can further improve the accuracy of the DOA estimation. As shown in
+                         Figure 3, the network structure of the proposed model contains four layers: input layer,
+                         LSTM layer, attention layer, and output layer.
+                         the method selectively focus on the more important content of the DOA estimation in the
+                         sequence, which can further improve the accuracy of the DOA estimation. As shown in
+                         the    3, theselectively
+                             method
+                         Figure                   focus on the
+                                        network structure       more
+                                                            of the    important
+                                                                    proposed    content
+                                                                             model      of thefour
+                                                                                     contains  DOA   estimation
+                                                                                                   layers: input in the
+                                                                                                                 layer,
+                         sequence,  which   can further  improve   the
+                         LSTM layer, attention layer, and output layer.accuracy of the DOA   estimation. As  shown    in
+Sensors 2023, 23, 4919                                                                                           5 of 15
+                         Figure 3, the network structure of the proposed model contains four layers: input layer,
+                         LSTM layer, attention
+                                             y   layer, and output layer.
+                                                                                            Output
+                                                                                            Layer
+
+                                                          Σ
+                                                          y                                Output
+                                                                                            Layer
+                                                                                           Attention
+                                     r1              r2   Σ        r3       ...     rT       Layer
+                            α1             α2             α3             ... αT
+                                                                                           Attention
+                                    rh1           rh2             rh3       ...
+                                                                             ...    rhTT    Layer
+                                       1             2               3
+                            α 1            α 2            α   3          ... αT
+
+                                    hh11          hh22            hh33     ...      hhTT
+                                                                                           Bi-LSTM
+                                                                                             Layer
+                                    hh11          hh22            hh33              hhTT
+                                                                                           Bi-LSTM
+                                                                                             Layer
+                                    hh11          hh22            hh33              hhTT
+
+                                                                                             Input
+                                   X
+                                   h11            X
+                                                  h22             X
+                                                                  h33       ...     X
+                                                                                    hTT      Layer
+
+                                                                                             Input
+                               X13. Network
+                          Figure                 X3 diagram
+                                        X2 structure ...        the DOA estimation model based on LSTM-ATT.
+                                                          XT of Layer
+
+
+                                 3. Input
+                         Figure(1)
+                         Figure 3.  Network
+                                    Network  structure
+                                             structure
+                                          layer:       diagram
+                                                       diagram
+                                                 This is       ofreceive
+                                                               of
+                                                         used to   the DOA
+                                                                  the  DOA estimation
+                                                                                data model
+                                                                           estimation
+                                                                         signal       modelanalysis
+                                                                                      after basedon
+                                                                                            based    LSTM-ATT.
+                                                                                                  onand
+                                                                                                     LSTM-ATT.
+                                                                                                        processing.
+                                 (2) LSTM layer: This completes the extraction of context signals. As shown in Figure
+                                       Input layer:
+                                (1) Input                     This is is used     to
+                                                                                   to receive        signal     data after
+                                                                                                               data                analysis and              processing.
+                          4, the(1)internal       layer:
+                                                   structure of          usedLSTM
+                                                                         the            receive
+                                                                                             unit is signal
+                                                                                                         composed           of aanalysis
+                                                                                                                         after         forgetting      andgateprocessing.
+                                                                                                                                                                     f (included
+                                (2)    LSTM layer:
+                                (2) LSTM            layer:This            completes
+                                                                  Thiscompletes            thethe     extraction
+                                                                                                 extraction              of context
+                                                                                                                   of context            signals.  signals.
+                                                                                                                                                         As shown  Ast shown
+                                                                                                                                                                           in Figure  in
+                          weight4,parameter
+                         Figure           the internal         Wxfstructure
+                                                                    , Whf , Wcf of  , b fthe), updating
+                                                                                               LSTM         unitgate         i (included
+                                                                                                                     is composed                   of a weight
+                                                                                                                                                           forgetting    parameter
+                                                                                                                                                                              gate f t
+                          4, the internal          structure        of the LSTM              unit   is composed             oft a forgetting               gate      ft (included
+                         (included
+                          weight        Wweight         parameter
+                                           ci , bi ), output
+                          Wxi , Whi ,parameter                       WhfW
+                                                               Wxf ,gate    xoft , ,W
+                                                                           ,W          h f , Wc f , weight
+                                                                                    (included         b f ), updating
+                                                                                cf b f ), updating gate it
+                                                                                                                   parameter  gate itW(included
+                                                                                                                                    (included              , Wcoweight
+                                                                                                                                                 xo , Who weight
+                                                                                                                                                                             parame-
+                                                                                                                                                                  , bo ),parameter
+                                                                                                                                                                            and     data
+                         ter  W  xi ,
+                          combination W   hi ,  W  ci ,  b i ), output     gate      o
+                                                  g t (included weight parameter Wxc , Whc , Wcc , bc ). We let the
+                                                                                       t  (included        weight        parameter                W   xo , W     ,  W
+                                                                                                                                                              ho unit state, re-
+                                                                                                                                                                       co ,  b o ), and
+                          Wxi , W
+                         data     hi , Wci , bi ), output
+                                combination                         gate oweight
+                                                         gt (included         t (included             weightWparameter
+                                                                                              parameter             xc , Whc , Wcc , xo
+                                                                                                                                           W bc,).WWe  ho , W  co ,the
+                                                                                                                                                             let    bo ),unit
+                                                                                                                                                                            andstate,
+                                                                                                                                                                                    data
+                          ceived input, and unit output of the current neuron be ct , xt , ht , respectively, and the
+                          combination
+                         received       input,gand  t
+                                                        (included
+                                                             unit output  weightof he   parameter
+                                                                                            current neuron  Wxc , Wbe       ct ,ccx, tb, ch).t , We
+                                                                                                                       hc , W                          let the unit
+                                                                                                                                                 respectively,        andstate,      re-
+                                                                                                                                                                              the cell
+                          cell state
+                         state  and      and output
+                                         output       of   the  oflast   lastbe
+                                                                   thecell      cellc   be andct −1 hand, respectively.
+                                                                                                              ht −1 , respectively.   The          The function
+                                                                                                                                                 function      and      and mech-
+                                                                                                                                                                      mechanism
+                          ceived input, and unit output of the                        t−1 current     t−neuron
+                                                                                                         1             be ct , xt , ht , respectively, and the
+                          anism
+                         of  each   of   each door
+                                      door                    are as follows:
+                          cell state     andare       as follows:
+                                                 output         of the last cell be ct −1 and ht −1 , respectively. The function and mech-
+                          anism of each doorupdate           are asgatefollows:                  h        t
+
+
+
+                                  ct −1                          
+                                                          update gate                                    ht        ct
+                                                                                           tanh
+                         forgetting
+                              c
+                            gatet −1                                    
+                                                                         
+                                                                                                               output
+                                                                                                                ct
+                                                                                            
+                                                                                           tanh
+                                                                                                                gate
+                         forgetting
+                                                                        
+                                                                         tanh                                 output
+                            gate                                                                               gate
+                                  ht −1
+                                                                       tanh                                     ht
+
+                                  ht −1     xt                                                                     ht
+
+                         Figure       xt
+                         Figure4.4. Schematic
+                                    Schematic         ofthe
+                                              diagramof
+                                              diagram            internalstructure.
+                                                            LSTMinternal
+                                                         theLSTM          structure.
+
+                         Figure
+                             The4. Schematic
+                              The   forgettingdiagram
+                                   forgetting   gate mainly
+                                               gate   of the controls
+                                                     mainly  LSTM  internal
+                                                             controls       structure.
+                                                                      whether
+                                                                       whether   to forget
+                                                                                to          theforgetting
+                                                                                     forgetthe  forgetting degree
+                                                                                                           degreeof
+                                                                                                                  ofsignal
+                                                                                                                     signal
+                          informationin
+                         information         theprevious
+                                         inthe   previousunit.        Thecurrent
+                                                              unit. The     currenttime-step
+                                                                                        time-stepsignal  signaland andthe         hiddenstate
+                                                                                                                           thehidden        stateofofthe
+                                                                                                                                                      the
+                                     forgetting
+                                The unit
+                         previous
+                          previous        is input,
+                                          is      gate
+                                              input,    mainly
+                                                       matrix
+                                                      matrix        controls whether
+                                                                multiplication
+                                                               multiplication      is is       to forget
+                                                                                          performed,
+                                                                                      performed,          and the
+                                                                                                              andanforgetting
+                                                                                                                    an output
+                                                                                                                    output        in degree
+                                                                                                                                       in range
+                                                                                                                                      he      ofofsignal
+                                                                                                                                          the range [0,of
+                                                                                                                                                        1]
+                         information
+                         [0, 1] after    in the
+                                       sigmoid   previous
+                                                  activation  unit.
+                                                                is    The  current
+                                                                     obtained.     In  time-step
+                                                                                        the    forgetting
+                          after sigmoid activation is obtained. In the forgetting gate, ft is multiplied signal    and
+                                                                                                                 gate,    fthe
+                                                                                                                            t  is hidden    state
+                                                                                                                                   multiplied   byof  the
+                                                                                                                                                     the
+                                                                                                                                          by the corre-
+                         previous unit is elements
+                         corresponding       input, matrixthe multiplication          performed,
+                                                                               theis previous            andsoanasoutput                 range
+                                                                                                                                 in thethe      of [0, 1]
+                          sponding elements of theofsignal          of theof
+                                                                  signal     previous       unit sounit as to          to control
+                                                                                                                 control      the forgettingforgetting
+                                                                                                                                                 degree
+                         after sigmoid
+                         degree   of  the  activation
+                                          signal        is obtained.
+                                                   information       of   In the
+                                                                         the       forgetting
+                                                                              previous         unit.gate,
+                                                                                                        The     ft is multiplied
+                                                                                                               closer     f   is   to 0,  by
+                                                                                                                                         the the
+                                                                                                                                              morecorre-
+                                                                                                                                                     the
+                          of the signal information of the previous unit. The closer ft is to t0, the more the infor-
+                         sponding     elements    of  the signal    of the  previous       unit    so   as  to   control
+                         information of the previous unit needs to be forgotten; otherwise, the information of the            the   forgetting  degree
+                          mation of the previous unit needs to be forgotten; otherwise, the information of the pre-
+                                    unit information
+                         of the signal
+                         previous                         of the previous unit. The closer ft is to 0, the more the infor-
+                                          needs to be retained.
+                          vious unit needs to be retained.
+                         mation of the previous unitneeds to be forgotten; otherwise, the information                                      of the pre-
+                                                              (                                 )
+                                                                                                                          
+                                                    f  =
+                         vious unit needs to betretained. σ ft = xf Wtxf  xt +h fWhf t−h1t −1 + Wccff  ctt−
+                                                              W      · x  +  W      · h        +  W      · c
+                                                                                                              −1 + b f
+                                                                                                                1 +  b  f                             (7)
+                                                                                                                                                       (7)
+
+                                                        f =
+                                  The update gate is used     (W  xthe+ Wmerging
+                                                          tocontrol         h +of
+                                                                                t W the     + b ) time signal input with
+                                                                                       c current
+                                                                                            xf       t        hf      (7)
+                                                                                                                        t −1   cf   t −1   f
+                         the signal information of the last unit. It first contains a structure it similar to forgetting,
+                         which is used to select the signal information of the current unit.
+
+                                                                  it = σ (Wxi · xt + Whi · ht−1 + Wci · ct−1 + bi )                                                               (8)
+Sensors 2023, 23, 4919                                                                                                 6 of 15
+
+
+
+
+                              Secondly, the signal information of the previous unit and the signal input of the current
+                         unit are used to form the signal information gt of the current unit to be selected.
+
+                                                gt = tanh(Wxc · xt + Whc · ht−1 + Wcc · ct−1 + bc )                       (9)
+
+                              Finally, the signal information f t and it are used to screen the signal information of the
+                         previous unit and the current unit, respectively, then the signal information of the current
+                         unit is generated.
+                                                                 c t = i t g t + f t c t −1                          (10)
+                             In regards to the output gate, an output ot with a value range in [0, 1] is obtained by
+                         sigmoid activation to control the flow of information in the hidden state.
+
+                                                 ot = σ (Wxo · xt + Who · ht−1 + Wco · ct−1 + bo )                      (11)
+
+                                                                  ht = ot tanh(ct )                                     (12)
+                              Since the signal data may have large noise, three LSTM layers are used in this paper to
+                         extract the data on the upper layers further, respectively.
+                              (3) Attention layer: This layer receives the output of the LSTM layer to generate
+                         weights for the signal features at each time step and performs a weighted sum to output
+                         the final features. We let the output of the LSTM layer be H = [h1 , h2 , . . . . . ., hn ], and the
+                         attention weight parameter be w. The attention layer generates the final feature through
+                         the following process:
+                                                                 M = tanh( H )                                           (13)
+
+                                                                    exp w T M
+                                                                              
+                                                              α=                                                         (14)
+                                                                   ∑ exp(w T M )
+                                                                               
+                                                              hsen = tanh Hα T                                           (15)
+
+                              (4) Output layer: The output layer has the following structures according to
+                         different tasks:
+                              For the probability prediction of incident angle, the output layer consists of a fully
+                         connected layer with multiple neurons, the number of which is equal to the number of
+                         incident angle categories. This layer receives the features of the attention layer and predicts
+                         the probability distribution using softmax output. The model uses an Adam optimizer and
+                         multi-class cross-entropy loss. The loss calculation formula is as follows;
+                                                                        n
+                                                             loss = − ∑ p̂i × log( pi ),                                (16)
+                                                                       i =1
+
+                         where p is the actual label probability distribution, p̂ is the predictive label probability
+                         distribution, and n is the number of samples.
+                              For direct prediction of incident angle, the output layer consists of a fully connected
+                         layer with a neuron. This layer does not use any activation function, it directly outputs
+                         the data obtained from the neurons, and the Adam optimizer is adopted to adjust the
+                         parameters according to the mean square error loss (MSE). The loss calculation formula is
+                         as follows:
+                                                                     1 n
+                                                           lossMSE = ∑ (ŷi − yi )2                              (17)
+                                                                     n i =1
+                         where y is the true angle of arrival, and ŷ is the predicted angle of arrival.
+
+                         3.1.2. Transformer-Based DOA Estimation Model
+                             The DOA estimation model based on LSTM-ATT in Section 3.1.1 screens the data
+                         multiple times, which can retain important signal information and improve the DOA esti-
+                                                                        lossMSE =          ( yˆ − y )
+                                                                                     n i =1
+                                                                                               i    i                                         (17)
+
+                         where y is the true angle of arrival, and ŷ is the predicted angle of arrival.
+
+
+Sensors 2023, 23, 4919   3.1.2. Transformer-Based DOA Estimation Model                                                                       7 of 15
+                               The DOA estimation model based on LSTM-ATT in Section 3.1.1 screens the data
+                         multiple times, which can retain important signal information and improve the DOA es-
+                         timation    accuracy.However,
+                         mation accuracy.           However,the        disadvantagethat
+                                                                  thedisadvantage       thatthe    sequence structure
+                                                                                              thesequence       structure can can only
+                                                                                                                                    only runrun inin
+                         series leads to a long modeling time for LSTM, and a single attention mechanism may run
+                         series  leads   to  a  long   modeling      time for  LSTM,    and   a single   attention    mechanism         may     run
+                         the risk
+                         the        of model
+                              risk of              overfitting. Therefore,
+                                        model overfitting.         Therefore, inin order
+                                                                                   order to    improve the
+                                                                                           to improve           computational efficiency
+                                                                                                           the computational           efficiency
+                         of the DOA estimation model, a DOA estimation model based on the
+                         of the  DOA      estimation      model,    a  DOA   estimation     model     based   on        Transformer [22]
+                                                                                                                   the Transformer          [22] isis
+                         established. Transformer
+                         established.                         abandons the
+                                           Transformer abandons            the sequence
+                                                                                sequence model
+                                                                                             model and and no    longer inputs
+                                                                                                             no longer     inputs the the signal
+                                                                                                                                            signal
+                         according to
+                         according      to time
+                                            timesteps
+                                                    stepsbut           whole.Moreover,
+                                                            butasasaawhole.     Moreover,   the
+                                                                                              theinput
+                                                                                                    inputsignal
+                                                                                                            signalis divided
+                                                                                                                     is divided  into   multiple
+                                                                                                                                     into   multi-
+                         segments,      which     are  sent   to multiple   subspaces,     respectively,     and
+                         ple segments, which are sent to multiple subspaces, respectively, and then the influence  then   the   influence      cal-
+                         culation    is performed        by  the  self-attention   machine     in  each   subspace,
+                         calculation is performed by the self-attention machine in each subspace, and, finally, the     and,   finally,    the   at-
+                         tention   weight     is  combined      and   calculated.   Although     this   method
+                         attention weight is combined and calculated. Although this method abandons the sequence  abandons       the   sequence
+                         structure and       weakensthe
+                                      and weakens         theconnection
+                                                                connectionbefore
+                                                                              beforeand      after
+                                                                                       andafter   thethe time
+                                                                                                       time     step,
+                                                                                                             step,  thethe   large-scale
+                                                                                                                         large-scale           par-
+                                                                                                                                          parallel
+                         allel computing
+                         computing               efficiency
+                                         efficiency            far exceeds
+                                                        far exceeds     that that
+                                                                              of he   the sequence
+                                                                                   of sequence           model,
+                                                                                                    model,    whichwhich     greatly
+                                                                                                                        greatly          reduces
+                                                                                                                                   reduces      the
+                         the
+                         timetime   required
+                                required      forfor   modeling,
+                                                   modeling,         and
+                                                                   and    multi-headattention
+                                                                        multi-head       attentioncan canbebe regarded
+                                                                                                              regarded as self-attention.
+                                                                                                                                self-attention.
+                         The integration not only improves the performance of the attention mechanism                  mechanism but also
+                         reduces the risk of model overfitting.
+                                               estimation model
+                               The DOA estimation                       based on
+                                                               model based      on Transformer is mainly composed   composed of an input
+                                    Transformer layer,
+                         layer, a Transformer          layer,andandan anoutput
+                                                                         outputlayer.
+                                                                                  layer.Its
+                                                                                          Itsnetwork       structureisishown
+                                                                                              networkstructure              shownininFigureFigure5.
+                         The
+                         5. Thesequence
+                                  sequence   signal   data
+                                                 signal      is received
+                                                          data            by the
+                                                                 is received   by input    layerlayer
+                                                                                    the input      and transmitted
+                                                                                                         and transmitted to thetoTransformer
+                                                                                                                                     the Trans-
+                                   for extraction
+                             feature
+                         former                        to find the
+                                        feature extraction        to DOA   in the
+                                                                     find the  DOA sequence.    More important
+                                                                                      in the sequence.                signals aresignals
+                                                                                                                                      estimated;
+                                                                                                             More important                     are
+                         the high-level
+                         estimated;     the information        extracted byextracted
+                                              high-level information          the Transformer        layer is finally
+                                                                                          by the Transformer            input
+                                                                                                                      layer   is to  the output
+                                                                                                                                  finally    input
+                            thetoutput
+                         layer
+                         to         completelayerthe to DOA
+                                                        completeestimation
+                                                                     the DOA task.
+                                                                                 estimation task.
+
+
+                                              Add&Norm
+
+
+                                             Feed Forward
+                         Input layer
+                            Inputs            Add&Norm               Outputs
+                                                                  Output layer
+                                              Multi-Head
+                                              Attention
+                                                     Encoder
+
+                                            Transformer layer
+
+                         Figure 5. Transformer-based
+                                   Transformer-based DOA estimation model network structure.
+
+                              (1) Input
+                              (1) Input layer:  Considering that
+                                         layer: Considering          the input
+                                                               that the   input signal    is numerically
+                                                                                             numerically small,
+                                                                                  signal is                         adding posi-
+                                                                                                            small, adding   posi-
+                         tional encoding   will cause  the original   signal  to be  overwritten,     so the model
+                         tional encoding will cause the original signal to be overwritten, so the model used in this used in this
+                                does not
+                         paper does
+                         paper            use positional
+                                      not use  positional encoding.
+                                                          encoding.
+                              (2) Transformer    layer: Since
+                              (2) Transformer layer: Since thethe DOA      recognition task
+                                                                  DOA recognition                   relativelysingle,
+                                                                                          taskisis relatively          theTrans-
+                                                                                                               single,the Trans-
+                         former   used in this paper  does  not consider     the decoder,    but only   uses  the
+                         former used in this paper does not consider the decoder, but only uses the encoder. Afterencoder. After
+                         one encoder,  the forward   conduction   formula     of the  signal  context   representation
+                         one encoder, the forward conduction formula of the signal context representation ob-           obtained
+                         by the by
+                         tained  Transformer   layer can
+                                    the Transformer       be expressed
+                                                       layer               as follows:
+                                                             can be expressed       as follows:
+
+                                                                         1 = Norm  x + MHA ( x ) 
+                                                                     x1 x=  Norm[ x + MH A( x )]                                              (18)
+                                                                                                                                            (18)
+
+                                                                      x2x==Norm
+                                                                         2             1FF( x( x1 )])
+                                                                           Norm[ x1x ++ FF          1   
+                                                                                                            (19)
+                                                                                                            (19)
+                         where, MH A and FF represent the multi-head attention layer and the forward propagation
+                         layer, respectively, and Norm represents the layer regularization.
+                              The MH A layer consists of multiple self-attention machines. For a self-attention
+                         machine, the forward propagation formula is as follows:
+
+                                                                               Q = w Q x + bQ                                                  (20)
+
+                                                                               K = w K x + bK                                                  (21)
+                                                                               V = wV x + bV                                                   (22)
+  Sensors 2023, 23, 4919                                                                                                          8 of 15
+
+
+
+
+                                                                                                    QK T
+                                                                                                           
+                                                                    Attention ( Q, K, V ) = softmax √      V                        (23)
+                                                                                                      dk
+
+                                        Q, K, V is the built-in parameter of the self-attention machine, wQ , wK , wV is the
+                                  weight matrix, bQ , bK , bV is the bias term, K T is the transpose of the matrix K, and dk
+                                  is the length of the signal feature. First, self-attention tries to find the influence of each
+                                  element in the sequence on other elements. The magnitude of this influence is obtained by
+                                  applying a vector dot product
+                                                           √      between two elements, that is, QK T in the formula; secondly,
+                                  the data is divided by dk to scale the data so that the gradient of the network is more
+                                  stable; again, through the softmax function, the influence between elements is converted
+                                  into a weight vector and finally multiplied by V to get the final output. In MH A, several
+                                  self-attention machines operate independently and in parallel, are respectively responsible
+                                  for extracting the information of specific positions in the signal, and, finally, perform the
+                                  same weight calculation in the softmax layer. This structure can be regarded as the result of
+                                  the integration of multiple self-attentions, which not only improves the signal estimation
+                                  effect and reduces the possibility of model overfitting, but also improves the computational
+                                  efficiency and reduces the modeling and prediction time.
+                                        The FF layer consists of two fully connected layers. The activation function of the first
+                                  layer is Relu, and the second layer has no activation function.
+                                        The Norm layer regularizes the data to reduce the risk of overfitting, the formula is
+                                  as follows:
+                                                                                    ( x − µ)
+                                                                   Norm( x ) = γ × √         +β                              (24)
+                                                                                       σ+ε
+                                          Among them, µ is the average value of the input, σ is the variance of the input, and ε
+                                    is a very small disturbance to prevent the variance from being 0; γ and β are the weight
+                                    parameters of the model, and the initial values are 1 and 0, respectively.
+                                          (3) Output layer: This consists of a Flatten layer, a fully connected layer, and the final
+                                    output layer, as shown in Figure 6. The data loses its temporal structure in the Flatten layer
+                                    and is converted into one dimension in order to complete the angle prediction task; the
+                                    fully connected layer is used to complete the angle prediction task. Depending on the task,
+Sensors 2023, 23, x FOR PEER REVIEW                                                                                          of 15
+                                    the final output layer can output the probability distribution of the angle or directly9 output
+                                    the angle itself.
+
+
+
+
+                                    temporal                                                  ...     final output
+                                                                               ...
+                                   series data   flatten                                                 layer
+                                                           one-dimensional
+                                                                 data
+                                                                             fully connected layers
+
+                                  Figure
+                                Figure 6. 6. Output
+                                          Output    layer
+                                                 layer    structure.
+                                                       structure.
+
+                                     The The model
+                                           model   is is parameterized
+                                                      parameterized        using
+                                                                        using    the
+                                                                               the    Adam
+                                                                                   Adam      optimizer
+                                                                                           optimizer     according
+                                                                                                      according   to to the
+                                                                                                                      the    multi-class
+                                                                                                                          multi-class
+                                  cross-entropy     loss  (angle probability    distribution) or the  MSE   loss (prediction
+                                cross-entropy loss (angle probability distribution) or the MSE loss (prediction angle itself).  angle it-
+                                  self).
+                                The      The multi-class
+                                     multi-class            cross-entropy
+                                                  cross-entropy             loss probability
+                                                                    loss (angle  (angle probability   distribution)
+                                                                                              distribution)  and theandMSEtheloss
+                                                                                                                               MSE  loss
+                                                                                                                                  cal-
+                                  calculation   formula    are shown    in the following.   The calculation  formulas    of
+                                culation formula are shown in the following. The calculation formulas of multi-class cross-  multi-class
+                                          loss andloss
+                                  cross-entropy
+                                entropy              MSE and MSE
+                                                           loss areloss are shown
+                                                                    shown            in Equation
+                                                                             in Equation         (16)
+                                                                                          (16) and    and Equation
+                                                                                                    Equation          (17), respectively.
+                                                                                                              (17), respectively.
+                                  3.2. Model Validation
+                                3.2. Model Validation
+                                       For a signal to be predicted that does not participate in training, this paper firstly
+                                     For a signal to be predicted that does not participate in training, this paper firstly
+                                  analyzes and processes the data, inputs the processed data into the two DOA estimation
+                                analyzes and processes the data, inputs the processed data into the two DOA estimation
+                                models obtained in Section 3.1, and then completes the probability or direct prediction of
+                                the incident angle.
+
+                                4. Simulation Experiment and Verification
+Sensors 2023, 23, 4919                                                                                            9 of 15
+
+
+
+
+                         models obtained in Section 3.1, and then completes the probability or direct prediction of
+                         the incident angle.
+
+                         4. Simulation Experiment and Verification
+                         4.1. Data Set
+                              In order to verify the performance of the proposed DOA estimation method based on
+                         LSTM-ATT and Transformer, simulation experiments are conducted for a uniform linear
+                         AVS array. The uniform linear array is composed of three AVSs, and the array element
+                         spacing is half a wavelength. The incidence angle range is [0◦ , 180◦ ], one sample is taken
+                         every 1◦ , the number of snapshots is 100, and 1000 samples are taken for each angle. For
+                         each incident angle, seven sets of sample data with different SNRs (−15 dB, −10 dB, −5 dB,
+                         0 dB, 5 dB, 10 dB, and 15 dB) were generated. In this paper, taking 1◦ as the grid density, the
+                         problem is likened to a 181-classification problem, that is, 181,000 data are collected as the
+                         training data of the neural network under each set of SNR, and the corresponding labels
+                         are well marked. The data set is randomly divided into a training set and a verification set
+                         according to the ratio of 9:1 for model training and parameter adjustment, and different
+                         samples are generated as test sets for verification according to the way that the search angle
+                         range is [0◦ , 180◦ ], and the search interval is 1◦ . The experiment is conducted 20 times to
+                         confirm the results and the average result is reported to avoid randomness.
+
+                         4.2. Parameter Setting
+                              (1) Other parameters of the DOA estimation method based on LSTM-ATT are set
+                         as follows:
+                         Adam optimizer is selected;
+                         the learning rate is 1e-4;
+                         and the input batch size is 32.
+                              (2) For the DOA estimation model based on Transformer:
+                         Adam optimizer is selected;
+                         the learning rate is 1e-4;
+                         and the input batch size is 32.
+                              The fully connected layer in the output layer is composed of two dense layers with
+                         512 and 256 neurons, respectively. Relu is used as the activation function.
+                              In order to conduct the simulations, the Pycharm libraries have been used on a
+                         computer with Gen Intel(R) core(TM) i7-11700k CPU @ 3.60 GHz and NVIDIA GeForce
+                         RTX 3060 GPU.
+
+                         4.3. DOA Estimation Model Performance Analysis
+                              To analyze the estimation performance of the method proposed in this paper, the
+                         accuracy of the DOA estimation methods based on LSTM-ATT and Transformer for AVS
+                         array under different signal-to-noise ratios is calculated and compared with the MUSIC
+                         method, as shown in Figure 7. In this paper, ACC is measured from the perspective
+                         of classification, that is, all possible directions are discretization into some fixed angle
+                         values. For example, if there is an angle value every 1 degree, these angle values are the
+                         classification labels. Under this classification framework, the calculation formula of ACC is
+                         as follows:
+                                                                         Nexact
+                                                                ACC =                                              (25)
+                                                                         Ntotal
+                                                                                                    Nexact
+                                                                                          ACC =                                                      (25)
+                                                                                                    Ntotal
+
+                                           In Equation (25), N total is the total number of tests, and N exact is the number of cor-
+Sensors 2023, 23, 4919                                                                                                           10 of 15
+                                      rectly classified data points in the test data, that is, the number of correctly classified data
+                                      points.
+
+
+
+
+                                                               eachmethod
+                                                  Accuracyofofeach
+                                       Figure7.7.Accuracy
+                                      Figure                              underdifferent
+                                                                   methodunder            SNRs.
+                                                                                differentSNRs.
+
+                                        ItIncan  be seen(25),
+                                              Equation      fromNtotal is the
+                                                                   Figure     totalthe
+                                                                            7 that   number
+                                                                                          accuracy of tests,   and N
+                                                                                                          of DOA       exact is the methods
+                                                                                                                                    number ofbased
+                                                                                                                      estimation                 correctly
+                                                                                                                                                        on
+                                   classified   data   points   in the test  data,  that   is, the    number
+                                  LSTM-ATT and Transformer are basically the same under different SNRs. With the   of correctly   classified data   points.
+                                                                                                                                                        in-
+                                  creaseItofcan   be seen
+                                               SNR,          from Figure
+                                                       the accuracy          7 that
+                                                                        of each      the accuracy
+                                                                                   method      gradually    of DOA     estimation
+                                                                                                                improves.     Whenmethods
+                                                                                                                                      the SNR based
+                                                                                                                                                 is equalon
+                                   LSTM-ATT       and    Transformer     are basically    the   same      under    different
+                                  to 15 dB, the accuracy of each algorithm is over 96%. However, when the SNR is −15 dB        SNRs.   With  the  increase
+                                      SNR,
+                                   of10
+                                  to      dB, the    accuracy
+                                               the DOA           of eachmethods
+                                                             estimation     method basedgradually         improves. and
+                                                                                                   on LSTM-ATT           When      the SNR isboth
+                                                                                                                               Transformer       equalper-to
+                                   15 dB,    the accuracy     of each   algorithm     is over     96%.      However,
+                                  form better than the MUSIC method. It indicates that the DOA estimation methods based  when     the SNR   is −  15 dB   to
+                                      dB, the DOAand
+                                   10 LSTM-ATT
+                                  on                     estimation    methods
+                                                              Transformer      not based
+                                                                                    only haveon LSTM-ATT             and Transformer
+                                                                                                       a strong anti-noise         ability both  perform
+                                                                                                                                           but also    can
+                                   better   than   the  MUSIC
+                                  greatly improve the accuracy.    method.     It indicates     that     the  DOA     estimation     methods    based    on
+                                   LSTM-ATT and Transformer not only have a strong anti-noise ability but also can greatly
+                                   improve
+                                        Figure the8 accuracy.
+                                                     is the relationship curve between the root mean square error (RMSE) of the
+                                         Figure
+                                  DOA estimation    8 is and
+                                                          the relationship
+                                                               the SNR of each  curve    between
+                                                                                    method.        Thethe      root mean
+                                                                                                           calculation        squareoferror
+                                                                                                                          formula        RMSE(RMSE)
+                                                                                                                                                is as fol-of
+                                   the DOA estimation and the SNR of each method. The calculation formula of RMSE is
+                                  lows:
+                                   as follows:
+                                                                                         s1 n
+                                                                                RMSE= 1          n ˆ
+                                                                                                      ( yi − yi )22                                   (26)
+Sensors 2023, 23, x FOR PEER REVIEW
+                                                                             RMSE = n ∑          i =1 ( ŷi − yi )
+                                                                                                                                                   11 of 15
+                                                                                                                                                       (26)
+                                                                                             n i=   1
+
+
+
+
+                                       Figure8.8.RMSE
+                                      Figure     RMSEof
+                                                      ofeach
+                                                         eachmethod
+                                                             methodunder differentSNR.
+                                                                    underdifferent SNR.
+
+                                                  can be
+                                            ItIt can      analyzed that
+                                                       be analyzed          whenthe
+                                                                      that when    theSNR
+                                                                                        SNRisis less
+                                                                                                 less than      dB, the
+                                                                                                       than 55 dB,       DOA estimation
+                                                                                                                     the DOA     estimation errors
+                                                                                                                                               errors
+                                       basedon
+                                      based          LSTM-ATTand
+                                                onLSTM-ATT              Transformerare
+                                                                  andTransformer       areboth
+                                                                                            bothsignificantly
+                                                                                                  significantlysmaller      thanthose
+                                                                                                                  smallerthan      thoseofofMUSIC,
+                                                                                                                                             MUSIC,
+                                       and the
+                                      and          differencein
+                                            the difference         estimationerrors
+                                                               in estimation     errorsisismore
+                                                                                            moreobvious
+                                                                                                   obviouswithwiththe    decreaseof
+                                                                                                                     thedecrease         theSNR.
+                                                                                                                                      ofthe   SNR.ItIt
+                                       shows that
+                                      shows            the DOA
+                                                 that the  DOA estimation methods based   based onon LSTM-ATT
+                                                                                                     LSTM-ATTand          Transformerhave
+                                                                                                                     andTransformer              bet-
+                                                                                                                                           havebetter
+                                       robustness
+                                      ter robustness   in harsh environments
+                                                          in harsh  environments       also
+                                                                                  andand     proves
+                                                                                           also       thethe
+                                                                                                 proves    importance
+                                                                                                              importance  of time-series
+                                                                                                                              of time-seriesstructure
+                                                                                                                                               struc-
+                                       in DOA
+                                      ture in DOA  estimation.  It can
+                                                        estimation.   It also be seen
+                                                                         can also      fromfrom
+                                                                                   be seen    the right  figure
+                                                                                                   the right     that the
+                                                                                                               figure  thatDOA     estimation
+                                                                                                                             the DOA             error
+                                                                                                                                         estimation
+                                       basedbased
+                                      error     on Transformer     is significantly
+                                                       on Transformer                smaller
+                                                                          is significantly     than that
+                                                                                            smaller  thanbased    on LSTM-ATT,
+                                                                                                            that based   on LSTM-ATT,indicating   that
+                                                                                                                                             indicat-
+                                           DOA
+                                       thethat
+                                      ing         theestimation  method
+                                                      DOA estimation        based based
+                                                                          method   on Transformer       has higher
+                                                                                           on Transformer             prediction
+                                                                                                              has higher           accuracy.
+                                                                                                                           prediction    accuracy.
+
+                                       4.4.Effect
+                                      4.4. Effectofofthe  IncidenceAngle
+                                                      theIncidence   Angleononthe  Performanceofofthe
+                                                                                                   theDOA
+                                                                               thePerformance                EstimationMethod
+                                                                                                       DOAEstimation    Method
+                                                       algorithmperforms
+                                            MUSIC algorithm
+                                            MUSIC                    performspoorly
+                                                                                poorlyat edge  angle.
+                                                                                          at edge     This section
+                                                                                                    angle.          mainly mainly
+                                                                                                                           studies whether
+                                                                                                            This section            studies
+                                       various    DOA    estimation    methods    proposed     can  effectively
+                                      whether various DOA estimation methods proposed can effectively estimate   estimate  all angles  from
+                                                                                                                                 all angles
+                                       0 to 180
+                                      from   0 todegrees,           so explore
+                                                              so as to
+                                                   180 degrees,                 the influence
+                                                                        as to explore           of source
+                                                                                        the influence   of incident  angle onangle
+                                                                                                                               the method.
+                                                                                                            source incident          on the
+                                       When    the  SNR    is − 15 dB,  − 5 dB,  and  5 dB,  a set of signal data  with incident
+                                      method. When the SNR is −15 dB, −5 dB, and 5 dB, a set of signal data with incident         angles  of
+                                                                                                                                     angles
+                                      of 0°–180° are generated, respectively, and then sent to different methods for estimation.
+                                      The estimation results are shown in Figures 9–11.
+
+               180                                              180                                              180
+
+               150                                              150                                              150
+           )
+
+
+
+
+                                                            )
+
+
+
+
+                                                                                                             )
+                                                         error based on Transformer is significantly smaller than that based on LSTM-ATT, indicat-
+                                                         ing that
+                                                         ing      the DOA
+                                                             that the     estimation method
+                                                                      DOA estimation method based
+                                                                                             based on
+                                                                                                    on Transformer  has higher
+                                                                                                       Transformer has         prediction accuracy.
+                                                                                                                        higher prediction accuracy.
+
+                                                         4.4. Effect
+                                                         4.4.         of the
+                                                              Effect of      Incidence Angle
+                                                                         the Incidence  Angle onon the
+                                                                                                   the Performance
+                                                                                                       Performance of   the DOA
+                                                                                                                     of the        Estimation Method
+                                                                                                                            DOA Estimation     Method
+                                                                MUSIC algorithm performs poorly at edge angle. This section mainly
+                                                               MUSIC       algorithm    performs     poorly   at  edge    angle.   This  section  mainly studies
+                                                                                                                                                           studies
+   Sensors 2023, 23, 4919
+                                                         whether various DOA estimation methods proposed can effectively estimate all
+                                                         whether     various   DOA    estimation     methods   proposed      can  effectively estimate  all angles
+                                                                                                                                                                11 of 15
+                                                                                                                                                            angles
+                                                         from 00 to
+                                                         from          180 degrees,
+                                                                   to 180    degrees, soso asas to
+                                                                                                to explore
+                                                                                                    explore the
+                                                                                                             the influence
+                                                                                                                  influence of    source incident
+                                                                                                                               of source             angle on
+                                                                                                                                           incident angle   on the
+                                                                                                                                                               the
+                                                         method. When the SNR is −15 dB, −5 dB, and 5 dB, a set of signal data with incident angles
+                                                         method.    When     the SNR   is −15  dB,  −5 dB, and  5 dB,  a set of signal data  with incident  angles
+                                                         of 0°–180°
+                                                         of   0◦ –180◦are
+                                                            0°–180°          generated,respectively,
+                                                                         aregenerated,
+                                                                       are  generated,     respectively, and
+                                                                                          respectively,   and then  sent to
+                                                                                                              then sent    to different
+                                                                                                                              differentmethods
+                                                                                                                           to different  methods
+                                                                                                                                         methodsforfor estimation.
+                                                                                                                                                   forestimation.
+                                                                                                                                                       estimation.The
+                                                         The   estimation
+                                                         Theestimation       results
+                                                               estimationresults     are
+                                                                             resultsare
+                                                                                     areshown
+                                                                                           shown   in  Figures
+                                                                                           shownininFigures    9–11.
+                                                                                                       Figures9–11.
+                                                                                                               9–11.
+                               180                                                               180                                                              180
+                               180                                                               180                                                              180
+                               150                                                               150                                                              150
+                      DOA(°)
+
+
+
+
+                                                                                        DOA(°)
+
+
+
+
+                                                                                                                                                         DOA(°)
+                               150                                                               150                                                              150
+           PredictionDOA(°)
+
+
+
+
+                                                                             PredictionDOA(°)
+
+
+
+
+                                                                                                                                              PredictionDOA(°)
+                               120                                                               120                                                              120
+                               120                                                               120                                                              120
+                               90                                                                90                                                               90
+                               90                                                                90                                                               90
+          Prediction
+
+
+
+
+                                                                            Prediction
+
+
+
+
+                                                                                                                                             Prediction
+                               60                                                                60                                                               60
+                               60                                                                60                                                               60
+                               30                                                                30                                                               30
+                               30                                                                30                                                               30
+                                0                                                                 0                                                                0
+                                0                                                                 0                                                                0
+                                     0   30   60    90    120   150   180                              0   30   60    90   120   150   180                              0   30   60    90   120   150   180
+                                     0   30   60    90    120   150   180                              0   30   60    90   120   150   180                              0   30   60    90   120   150   180
+                                              True
+                                              True DOA(°)
+                                                   DOA(°)                                                       True
+                                                                                                                True DOA(°)
+                                                                                                                     DOA(°)                                                      True
+                                                                                                                                                                                 True DOA(°)
+                                                                                                                                                                                      DOA(°)
+                                                 (a)
+                                                 (a)                                                               (b)
+                                                                                                                   (b)                                                              (c)
+                                                                                                                                                                                    (c)
+                                                         Figure 9.
+                                                         Figure    Prediction results
+                                                                9. Prediction         of the
+                                                                              results of      MUSIC method.
+                                                                                         the MUSIC   method. (a)
+                                                                                                             (a) SNR
+                                                                                                                 SNR == −15 dB; (b)
+                                                                                                                        −15 dB;     SNR == −5
+                                                                                                                                (b) SNR       dB; (c)
+                                                                                                                                           −5 dB;     SNR == 55
+                                                                                                                                                  (c) SNR
+                                                         dB. Figure 9. Prediction results of the MUSIC method. (a) SNR = −15 dB; (b) SNR = −5 dB; (c) SNR = 5 dB.
+                                                         dB.
+
+                               180                                                               180                                                              180
+                               180                                                               180                                                              180
+                      DOA(°)
+
+
+
+
+                                                                                        DOA(°)
+
+
+
+
+                                                                                                                                                         DOA(°)
+                               150                                                               150                                                              150
+           PredictionDOA(°)
+
+
+
+
+                                                                             PredictionDOA(°)
+
+
+
+
+                                                                                                                                              PredictionDOA(°)
+                               150                                                               150                                                              150
+                               120                                                               120                                                              120
+                               120                                                               120                                                              120
+                               90                                                                90                                                               90
+          Prediction
+
+
+
+
+                                                                            Prediction
+
+
+
+
+                                                                                                                                             Prediction
+                               90                                                                90                                                               90
+                               60                                                                60                                                               60
+                               60                                                                60                                                               60
+                               30                                                                30                                                               30
+                               30                                                                30                                                               30
+                                0                                                                 0                                                                0
+                                0                                                                 0                                                                0
+                   0   30   60  90 120                          150   180                              0   30   60    90   120   150   180                              0   30   60    90   120   150 180
+                        PEER60REVIEW
+Sensors 2023, 23, x0FOR30        90 120                         150   180                              0   30   60    90   120   150   180                              0   30   60    90   120   15012 180
+                                                                                                                                                                                                        of 15
+                                              True DOA(°)
+                                              True DOA(°)                                                       True DOA(°)
+                                                                                                                True DOA(°)                                                      True DOA(°)
+                                                                                                                                                                                 True DOA(°)
+                                                 (a)
+                                                 (a)                                                              (b)
+                                                                                                                   (b)                                                              (c)
+                                                                                                                                                                                    (c)
+                                                             Figure
+                                                         Figure      10. Prediction
+                                                                 10. Prediction      results
+                                                                                 results     of DOA
+                                                                                         of the the DOA  estimation
+                                                                                                     estimation     method
+                                                                                                                method     based
+                                                                                                                        based    on LSTM-ATT.
+                                                                                                                              on LSTM-ATT. (a) (a)
+                                                                                                                                               SNR SNR =−
+                                                                                                                                                    = −15  15 dB;
+                                                                                                                                                          dB;
+                                                             (b) SNR  =  − 5 dB; (c) SNR
+                                                         (b) SNR = −5 dB; (c) SNR = 5 dB. =  5 dB.
+
+                               180                                                               180                                                              180
+           Prediction DOA(°)
+
+
+
+
+                                                                             Prediction DOA(°)
+
+
+
+
+                                                                                                                                              Prediction DOA(°)
+
+
+
+
+                               150                                                               150                                                              150
+
+                               120                                                               120                                                              120
+
+                                90                                                                90                                                               90
+
+                                60                                                                60                                                               60
+
+                                30                                                                30                                                               30
+
+                                 0                                                                 0                                                                0
+                                     0   30    60   90    120   150   180                              0   30    60   90   120   150   180                              0   30    60   90   120   150   180
+                                              True DOA(°)                                                       True DOA(°)                                                      True DOA(°)
+                                                 (a)                                                              (b)                                                               (c)
+                                                         Figure 11. Prediction results of the DOA estimation method based on Transformer. (a) SNR = −15
+                                                             Figure 11. Prediction results of the DOA estimation method based on Transformer. (a) SNR = −15 dB;
+                                                         dB; (b) SNR = −5 dB; (c) SNR = 5 dB.
+                                                             (b) SNR = −5 dB; (c) SNR = 5 dB.
+
+                                                               In Figure  9, the
+                                                                   In Figure   9, distribution  of points
+                                                                                  the distribution         at low
+                                                                                                     of points   atSNR
+                                                                                                                    low is
+                                                                                                                         SNRveryisscattered,   that is,that
+                                                                                                                                                        the estima-
+                                                                                                                                   very scattered,          is, the esti-
+                                                              accuracy
+                                                         tionmation       of the  MUSIC    method   at low  SNR    is very low,   and the  incidence
+                                                                       accuracy of the MUSIC method at low SNR is very low, and the incidence            angle can-
+                                                                                                                                                                  angle
+                                                              be effectively
+                                                         not cannot           estimated.
+                                                                       be effectively       With theWith
+                                                                                        estimated.          the of
+                                                                                                      increase      SNR, the
+                                                                                                                 increase   of distribution     points are points
+                                                                                                                                SNR, the distribution        gradu- are
+                                                              concentrated,
+                                                         allygradually         indicating
+                                                                         concentrated,      that the estimation
+                                                                                          indicating               accuracyaccuracy
+                                                                                                      that the estimation     is gradually    increased
+                                                                                                                                       is gradually        with thewith
+                                                                                                                                                        increased
+                                                         increase   of SNR.ofAs
+                                                             the increase         can As
+                                                                               SNR.   be can
+                                                                                          seenbefrom
+                                                                                                  seenFigure   10, at each
+                                                                                                       from Figure    10, atSNR,
+                                                                                                                             each the
+                                                                                                                                   SNR,distribution     of points
+                                                                                                                                          the distribution         is
+                                                                                                                                                              of points
+                                                         more   concentrated    than   that of the  MUSIC     method,   especially   when    the  SNR
+                                                             is more concentrated than that of the MUSIC method, especially when the SNR is −15 dB,      is −15  dB,
+                                                         indicating that the estimation results of the DOA estimation method based on LSTM-ATT
+                                                         are better than those of the MUSIC method. As can be seen from Figure 11, at SNR −15 dB,
+                                                         the distribution of points is more concentrated than that of the DOA estimation method
+                                                         based on LSTM-ATT. At SNR −5 dB and 5 dB, the distribution of points is comparable to
+                                                         that of the DOA estimation method based on LSTM-ATT, indicating that the estimation
+Sensors 2023, 23, 4919                                                                                                             12 of 15
+
+
+
+
+                                   indicating that the estimation results of the DOA estimation method based on LSTM-ATT
+                                   are better than those of the MUSIC method. As can be seen from Figure 11, at SNR −15 dB,
+                                   the distribution of points is more concentrated than that of the DOA estimation method
+                                   based on LSTM-ATT. At SNR −5 dB and 5 dB, the distribution of points is comparable to
+                                   that of the DOA estimation method based on LSTM-ATT, indicating that the estimation
+                                   result of the DOA estimation method based on Transformer is basically comparable to
+                                   that of the DOA estimation method based on LSTM-ATT. However, the DOA estimation
+                                   method based on Transformer has higher estimation accuracy under the condition of
+                                   low SNR.
+
+                                   4.5. Effect of the Number of Array Elements and Snapshots on the Performance of DOA
+                                   Estimation Method
+                                         When SNR is −15 dB, the accuracy of the LSTM-ATT method and the Transformer
+                                   method is less than 11%, while the accuracy of the MUSIC method is less than 3%. In the
+                                   environment of small SNR, the most effective method to improve the accuracy of DOA
+                                   estimation is to increase the number of array elements and snapshot numbers. Therefore,
+                                   on the basis of Section 4.4, the number of array sources is increased to obtain the accuracy
+                                   of each method. The accuracy of each method under different array elements and snapshot
+                                   numbers is shown in Table 1. In Table 1, the accuracy of each method is significantly
+                                   improved with the increase of array elements at each SNR, especially at low SNR. When
+                                   the SNR is -15dB, the accuracy of the LSTM-ATT-based method and the Transformer-based
+                                   method both exceed 30% when M = 6, while the accuracy of the MUSIC method is less
+                                   than 8%. When the SNR is 15dB, the accuracy of each method is more than 99% when
+                                   M = 6. At each SNR, the accuracy of the LSTM-ATT-based method and the Transformer-
+                                   based method is basically higher than that of the MUSIC method, and the lower the SNR is,
+                                   the more obvious the advantages of the LSTM-ATT-based method and the Transformer-
+                                   based method are. When the SNR is less than or equal to 5dB, the accuracy of the LSTM-
+                                   ATT-based method and the Transformer-based method at M = 6 is at least 20% higher
+                                   than that at M = 3. When the SNR is greater than or equal to 10 dB, the accuracy of the
+                                   LSTM-ATT-based method and the Transformer-based method exceeds 97% when M = 6.
+                                   The impact of the number of snapshots on each DOA estimation method is similar to that
+                                   of the number of array elements, that is, increasing the number of snapshots will increase
+                                   the accuracy of each method, and the LSTM-ATT-based method and the Transformer-
+                                   based method will increase the accuracy more significantly at low SNR. On the whole, the
+                                   accuracy of the DOA estimation method based on neural networks with temporal structure
+                                   is significantly higher than that of the MUSIC method, especially under the condition of
+                                   low SNR. Therefore, under the same number of array elements and snapshots, the temporal
+                                   characteristics of the signal are of great help to improve the accuracy of DOA estimation.
+
+                                   Table 1. Comparison of each method under a different number of array elements and snapshots.
+
+                             M = 3, K = 100                          M = 3, K = 500                          M = 6, K = 100
+     SNR
+     /dB           MUSIC      LSTM-ATT        Transformer   MUSIC     LSTM-ATT        Transformer   MUSIC     LSTM-ATT        Transformer
+     −15            0.0233       0.1088         0.1092      0.0623       0.2235         0.2265      0.0714       0.3079         0.3178
+     −10            0.0817       0.1881         0.1865      0.1902       0.3744         0.3847      0.2616       0.5042         0.5012
+      −5            0.1987       0.3186         0.3183      0.4218       0.5713         0.5708      0.5271       0.7172         0.7228
+       0            0.3869       0.5247         0.5330      0.7102       0.7702         0.7835      0.7714       0.8620         0.8608
+       5            0.6352       0.7439         0.7432      0.9036       0.9121         0.9118      0.9041       0.9324         0.9372
+      10            0.8525       0.8886         0.8801      0.9823       0.9787         0.9772      0.9672       0.9734         0.9762
+      15            0.9618       0.9611         0.9643      0.9993       0.9985         0.9828      0.9948       0.9944         0.9930
+
+
+
+                                   4.6. Time Cost of the Two Estimation Methods Based on Neural Network
+                                       DOA estimation of underwater AVS emphasizes timeliness, so the estimation time
+                                   becomes one of the important criteria to judge the quality of the DOA estimation method.
+Sensors 2023, 23, 4919                                                                                              13 of 15
+
+
+
+
+                         This paper does not compare the proposed methods with the traditional methods because
+                         the traditional methods mostly use covariance data, while the method in this paper uses
+                         time series data. The time required by each method to run DOA estimation 100 times is
+                         counted and recorded. Table 2 shows the computation time and computational complexity
+                         of each method. Compared with the DOA estimation method based on LSTM-ATT, the
+                         DOA estimation method based on Transformer has a significant reduction in time cost,
+                         which is more beneficial to the demand for real-time prediction. In the computational
+                         complexity [22], M is the number of array elements, T is the length of the sequence, and
+                         d is the input dimension. Transformers can be calculated in parallel, thereby accelerating
+                         training speed. LSTM-ATT processes sequences step-by-step, and each time step relies on
+                         the calculation results of the previous time step, making it impossible to perform parallel
+                         calculations and slower the time. MUSIC involves the calculation of covariance matrices
+                         and eigenvalue decomposition, which can be time-consuming with the data.
+
+                         Table 2. Estimation time in different conditions.
+
+                             DOA Estimation                                  Time/s                      Computational
+                               Method               M = 3, L = 100     M = 3, L = 500   M = 6, L = 100    Complexity
+
+                                LSTM-ATT                 0.0094              0.0334        0.0099          O ( M2 · T )
+                               Transformer               0.0022              0.0032        0.0029          O ( M2 · d )
+                                  MUSIC                  0.6719              0.6875        6.2969           O ( M3 )
+
+
+                         5. Conclusions
+                              In this paper, two DOA estimation methods based on neural network are proposed,
+                         both of which are based on the temporal signal data output by the underwater AVS
+                         array. One is a DOA estimation method based on LSTM and attention mechanism, which
+                         constructs a multi-layer LSTM network to learn the context information of temporal signals
+                         and introduces attention mechanism to highlight the features that are important auxiliary to
+                         signal estimation so as to improve the estimation accuracy. The other is the DOA estimation
+                         method based on Transformer, which divides the timing signal into multiple segments and
+                         respectively feeds them into multiple subspaces. Then, the self-attention machine in each
+                         subspace calculates the influence, and, finally, the attention weight is combined to improve
+                         the calculation efficiency. Through the simulation experiment with a small number of array
+                         elements, the following conclusions can be obtained:
+                              (1) Both the DOA estimation method based on LSTM-ATT and the DOA estimation
+                         method based on Transformer can effectively predict the direction of the received signal by
+                         learning the differences between the received timing signals of different incident directions,
+                         and the estimation accuracy is significantly better than that of the MUSIC method, especially
+                         when the SNR is low. The advantage is very obvious, which also proves the importance of
+                         temporal features for DOA estimation in a real environment.
+                              (2) The accuracy of the DOA estimation method based on Transformer is comparable
+                         to that of the DOA estimation method based on LSTM-ATT at each SNR.
+                              (3) The computational efficiency of the vector DOA estimation method based on
+                         Transformer is significantly higher than that based on LSTM-ATT.
+                              In the future, the authors plan to combine the output results of the neural network
+                         with the output results of the MUSIC method to obtain a more accurate DOA estimation.
+                         Specifically, using the output of the neural network as prior knowledge in the MUSIC
+                         method allows for a more refined calculation of the signal subspace. However, further
+                         research and exploration are needed to fully investigate this.
+
+                         Author Contributions: Methodology, formal analysis, writing—original draft preparation, data
+                         curation, Y.X.; writing—review and editing, funding acquisition, B.W. All authors have read and
+                         agreed to the published version of the manuscript.
+Sensors 2023, 23, 4919                                                                                                             14 of 15
+
+
+
+
+                                  Funding: This research was funded by National Natural Science Foundation of China (52071164).
+                                  Institutional Review Board Statement: Not applicable.
+                                  Informed Consent Statement: Not applicable.
+                                  Data Availability Statement: The data presented in this study are available on request from the
+                                  corresponding author.
+                                  Conflicts of Interest: The authors declare no conflict of interest.
+
+References
+1.    Li, J.; Yang, D.; Chen, G.; Li, S.; Zhang, H. Study on the influence of flow on parametric acoustic array modal response in surface
+      fluctuation waveguides. Wave Motion 2022, 112, 102939. [CrossRef]
+2.    Ma, L.; Gulliver, T.A.; Zhao, A.; Zeng, C.; Wang, K. An underwater bistatic positioning system based on an acoustic vector sensor
+      and experimental investigation. Appl. Acoust. 2021, 171, 107558. [CrossRef]
+3.    Xie, Y.; Huang, M.; Zhang, Y.; Duan, T.; Wang, C. Directional Two-Stage Fast DOA Estimation Based on Directional Antennas in
+      Conformal Uniform Circular Array. Sensors 2021, 21, 276. [CrossRef] [PubMed]
+4.    Liang, G.; Shi, Z.; Qiu, L.; Sun, S.; Lan, T. Sparse Bayesian Learning Based Direction-of-Arrival Estimation under Spatially Colored
+      Noise Using AcousticHydrophone Arrays. J. Mar. Sci. Eng. 2021, 9, 127. [CrossRef]
+5.    Wang, W.; Li, X.; Zhang, K.; Shi, J.; Shi, W.; Ali, W. Robust Direction Finding via Acoustic V ector Sensor Array with Axial
+      Deviation under Non-Uniform Noise. J. Mar. Sci. Eng. 2022, 10, 1196. [CrossRef]
+6.    Zhou, C.G.; Haber, F.; Jaggard, D.L. The resolution threshold of MUSIC with unknown spatially colored noise. IEEE Trans. Signal
+      Process. 1993, 41, 511–516. [CrossRef]
+7.    Thomas, J.K.; Scharf, L.L.; Tufts, D.W. The probability of a subspace swap in the SVD. IEEE Trans. Signal Process. 1995, 43, 730–736.
+      [CrossRef]
+8.    Smith, S.T. Statistical resolution limits and the complexified Cramer-Rao bound. IEEE Trans. Signal Process. 2005, 53, 1597–1609.
+      [CrossRef]
+9.    Gotsis, K.A.; Siakavara, K.; Sahalos, J.N. On the direction of arrival (DoA) estimation for a switchedbeam antenna system using
+      neural networks. IEEE Trans. Antennas Propag. 2009, 57, 1399–1411. [CrossRef]
+10.   Liu, Z.M.; Zhang, C.; Yu, P.S. Direction-of-Arrival Estimation Based on Deep Neural Networks with Robustness to Array
+      Imperfections. IEEE Trans. Antennas Propag. 2018, 66, 7315–7327. [CrossRef]
+11.   Tarkowski, M.; Kulas, L. RSS-based DoA Estimation for ESPAR Antennas Using Support Vector Machine. IEEE Antennas Wirel.
+      Propag. Lett. 2019, 18, 561–565. [CrossRef]
+12.   Wu, L.; Liu, Z.M.; Huang, Z.T. Deep Convolution Network for Direction of Arrival Estimation with Sparse Prior. IEEE Signal
+      Process. Lett. 2019, 26, 1688–1692. [CrossRef]
+13.   Ozanich, E.; Gerstoft, P.; Niu, H. A Deep Network for Single-Snapshot Direction of Arrival Estimation. In Proceedings of the 2019
+      IEEE 29th International Workshop on Machine Learning for Signal Processing (MLSP), Pittsburgh, PA, USA, 13 October 2019.
+14.   Chakrabarty, S.; Habets, E.P. Multi-speaker DOA estimation using deep convolutional networks trained with noise signals. IEEE
+      J. Sel. Top. Signal Process. 2019, 13, 8–21. [CrossRef]
+15.   Liu, W.; Xin, J.; Zuo, W.; Li, J.; Zheng, N.; Sano, A. Deep Learning Based Localization of Near-Field Sources with Exact
+      Spherical Wavefront Model. In Proceedings of the 2019 27th European Signal Processing Conference (EUSIPCO), Coruna, Spain,
+      2–6 September 2019.
+16.   Xiang, H.; Chen, B.; Yang, T.; Liu, D. Improved De-Multipath Neural Network Models with Self-Paced Feature-to-Feature
+      Learning for DOA Estimation in Multipath Environment. IEEE Trans. Veh. Technol. 2020, 69, 5068–5078. [CrossRef]
+17.   Liu, Y.J.; Chen, H.X.; Wang, B. DOA estimation based on CNN for underwater acoustic array. Appl. Acoust. 2021, 172, 107594.
+      [CrossRef]
+18.   Yao, Y.Y.; Lei, H.; He, W.J. A-CRNN-Based Method for Coherent DOA Estimation with Unknown Source Number. Sensors 2020,
+      20, 2296. [CrossRef] [PubMed]
+19.   Wan, L.; Sun, Y.; Sun, L.; Ning, Z.; Rodrigues, J.J. Deep Learning Based Autonomous Vehicle Super Resolution DOA Estimation
+      for Safety Driving. IEEE Trans. Intell. Transp. Syst. 2021, 22, 4301–4315. [CrossRef]
+20.   Zhang, M.; Pan, X.; Shen, Y.; Qiu, J. Deep learning based direction of arrival estimation for multiple speech sources using a small
+      scale array. Acoust. Soc. Am. 2021, 149, 3841. [CrossRef] [PubMed]
+Sensors 2023, 23, 4919                                                                                                          15 of 15
+
+
+
+
+21.   Subramanian, A.S.; Weng, C.; Watanabe, S.; Yu, M.; Yu, D. Deep learning based multi-source localization with source splitting
+      and its effectiveness in multi-talker speech recognition. Comput. Speech Lang. 2022, 75, 101360. [CrossRef]
+22.   Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones, L.; Gomez, A.N.; Kaiser, Ł.; Polosukhin, I. Attention Is All You Need.
+      In Proceedings of the 31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA, 4–9
+      December 2017.
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+

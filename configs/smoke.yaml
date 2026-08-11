@@ -1,0 +1,27 @@
+protocol_version: "smoke-2026-08-07"
+model: {name: GCPR-DOA, max_sources: 3, hidden_dim: 32, use_geometry: true}
+simulation:
+  batch_size: 2
+  sensors: 6
+  sensor_counts: [6]
+  geometry_kinds: [ula, planar]
+  evaluation_geometry_kinds: [ula, planar]
+  frequencies: 3
+  snapshots: 8
+  max_sources: 3
+  min_snr_db: -5.0
+  max_snr_db: 5.0
+  min_frequency_hz: 500.0
+  max_frequency_hz: 1500.0
+  aperture_m: 0.20
+  propagation_speed_m_s: 343.0
+training:
+  seeds: [20260807]
+  batch_size: 2
+  simulation_epochs: 1
+  steps_per_epoch: 2
+  locata_epochs: 1
+  learning_rate: 0.001
+  weight_decay: 0.0001
+loss_weights: {direction: 1.0, existence: 0.25, reconstruction: 0.5}
+data: {locata_root: null}

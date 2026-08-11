@@ -1,0 +1,1616 @@
+           sensors
+Article
+Wideband Direction of Arrival Estimation in the
+Presence of Unknown Mutual Coupling
+Weixing Li *, Yue Zhang, Jianzhi Lin, Rui Guo and Zengping Chen
+ School of Electronic Science and Engineering, National University of Defense Technology,
+ Changsha 410073, China; zhangyue05@nudt.edu.cn (Y.Z.); jzlingfkd@163.com (J.L.);
+ guorui11@nudt.edu.cn (R.G.); atrchen@sina.com (Z.C.)
+ * Correspondence: weixingli@nudt.edu.cn; Tel.: +86-731-8457-4453
+
+ Academic Editor: Vittorio M. N. Passaro
+ Received: 23 August 2016; Accepted: 13 January 2017; Published: 6 February 2017
+
+ Abstract: This paper investigates a subarray based algorithm for direction of arrival (DOA) estimation
+ of wideband uniform linear array (ULA), under the presence of frequency-dependent mutual coupling
+ effects. Based on the Toeplitz structure of mutual coupling matrices, the whole array is divided into
+ the middle subarray and the auxiliary subarray. Then two-sided correlation transformation is applied
+ to the correlation matrix of the middle subarray instead of the whole array. In this way, the mutual
+ coupling effects can be eliminated. Finally, the multiple signal classification (MUSIC) method is
+ utilized to derive the DOAs. For the condition when the blind angles exist, we refine DOA estimation
+ by using a simple approach based on the frequency-dependent mutual coupling matrixes (MCMs).
+ The proposed method can achieve high estimation accuracy without any calibration sources. It has
+ a low computational complexity because iterative processing is not required. Simulation results
+ validate the effectiveness and feasibility of the proposed algorithm.
+
+ Keywords: wideband; uniform linear array; mutual coupling; direction of arrival
+
+
+
+
+1. Introduction
+     Wideband antenna arrays have attracted tremendous interest in various fields including radar,
+radio astronomy, and wireless communications [1,2]. Most array signal processing algorithms, such as
+direction of arrival (DOA) and digital beamforming (DBF), are sensitive to array errors because they
+rely crucially on the prior knowledge of the array manifold. However, actual array systems are
+inevitably affected by unknown mutual coupling effects between the elements, which may lead to
+substantial performance degradation [3,4].
+     A variety of methods have been proposed to mitigate mutual coupling effects in narrowband
+applications. It is possible to estimate the mutual coupling matrix (MCM) using a network analyzer
+and computational electromagnetic solvers [5,6]. However, the methods are time-consuming and
+essentially impractical once arrays are in operation. In [7,8], an alternating minimization procedure for
+both DOA and mutual coupling parameters was created based on the subspace principle. Procedures
+of this type, however, usually suffer from serious ambiguous problems and have high computational
+complexity due to multidimensional searches in nonlinear optimization. An improved method resulted
+from the application of a group of auxiliary elements on the boundaries of the uniform linear array
+(ULA), and led to the development of a simple and effective DOA estimation algorithm [9–11].
+This algorithm requires no calibration sources or iterations and behaves robustly through mutual
+coupling. A two-dimensional DOA estimation method for an L-shaped sensor array is proposed
+in [12]. This method employs two collocated antennas to reduce the mutual coupling effects.
+     In recent years, wideband signals have been widely used in various applications, such as passive
+radar and sonar, and many wideband DOA estimation algorithms have been proposed [13,14].
+
+
+Sensors 2017, 17, 230; doi:10.3390/s17020230                                    www.mdpi.com/journal/sensors
+Sensors 2017, 17, 230                                                                                  2 of 13
+
+
+
+Compared to the narrowband situations, DOA estimation for wideband ULA in the presence of
+unknown mutual coupling seems to be more difficult, since mutual coupling is a frequency-dependent
+phenomenon [15–17]. In [18], the method of moments (MOM) is employed to quantize and eliminate
+the mutual coupling effects on DOA estimation over a wideband range of frequencies. An improved
+DOA estimation technique for ultra-wideband electromagnetic waves is studied in [19]. The technique
+combines interferometry and a modified multiple signal classification (MUSIC) method to mitigate
+mutual coupling effects. In [20,21], narrowband MCMs at some discrete frequencies are calculated
+firstly based on the receiving mutual impedance method or the element pattern reconstruction method,
+then, utilizing the system identification methods, a wideband calibration matrix is obtained, which can
+be used to compensate the mutual coupling effects at all frequencies. An analysis of wideband DOA
+estimation taking account of mutual coupling effects is presented in [22–24]. The wideband signals
+are decomposed into multiple discrete narrowband components, and the transforming matrices are
+decoupled by the MCMs at the corresponding sub-bands to eliminate mutual coupling.
+      The above wideband DOA estimation algorithms are based on the assumption that the MCMs
+at all frequencies are perfectly known beforehand. In practice, however, the MCMs vary with
+environmental factors such as temperature, humidity and vibration, and have to be recalculated
+when the environment changes. During the operation of array systems, it may be difficult to carry out
+the measurements owing to heavy workloads.
+      In this paper, we are concerned with wideband DOA estimation for ULA in the presence of
+unknown mutual coupling. Based on the property that the MCM at any frequency is a Toeplitz
+matrix, we propose a new wideband DOA estimation algorithm. The algorithm can estimate the
+DOAs accurately without any prior knowledge of mutual coupling. It is computationally efficient and
+feasible for the applications in real-time systems.
+      This paper is organized as follows: In Section 2, the model of wideband ULA with unknown
+mutual coupling is presented; Section 3 illustrates the proposed algorithm to estimate wideband DOA
+without any prior knowledge of mutual coupling; Computer simulations are shown and analyzed in
+Section 4, followed by conclusions in Section 5.
+
+2. Problem Formulation
+     Consider a wideband ULA with an operating frequency band of [ f L , f H ]. The array is composed
+of N omnidirectional elements which are equally spaced. The inner-element distance d is defined as the
+half wavelength of the highest frequency. Assuming that there are M wideband signals s1 (t), · · · , s M (t)
+from different directions θ = [θ1 , · · · , θ M ]T impinging on the array, the output of the ith element can
+be expressed as:
+                                           M
+                                                       (i − 1)d sin θm
+                                                                      
+                             xi ( t ) = ∑ s m t −                        + ni ( t )                       (1)
+                                         m =1
+                                                              c
+
+where ni (t) is white noise with a variance of σ2 , and c is the speed of signal propagation. The Fourier
+transform (FT) of Equation (1) is:
+
+                                          M                   (i −1)d sin θm
+                               Xi ( f ) = ∑ Sm ( f )e−j2π f          c         + Ni ( f )                 (2)
+                                         m =1
+
+        Most wideband DOA estimation algorithms divide the full band into a set of frequency bins using
+discrete Fourier transformation (DFT). Therefore, the array outputs can be written in vector form at
+f1 , · · · , fK :
+                                   X( f k ) = A( f k , θ)S( f k ) + N( f k )                         (3)
+Sensors 2017, 17, 230                                                                                          3 of 13
+
+
+
+where:
+                                             X( f k ) = [ X1 ( f k ), · · · , X N ( f k )]T
+                                             S( f k ) = [S1 ( f k ), · · · , S M ( f k )]T                        (4)
+                                             N( f k ) = [ N1 ( f k ), · · · , NN ( f k )]T
+
+for f L ≤ f k ≤ f H . A( f k , θ) ∈ C N × M is the steering matrix at f k , which is defined as:
+                        
+                         A( f k , θ) = [a( f k , θ1 ), · · · , a( f k , θ M )]
+                                         h                                                                iT      (5)
+                         a( f k , θm ) = 1, e−j2π f k d sin θm /c , · · · , e−j2π f k ( N −1)d sin θm /c
+
+      Taking mutual coupling effects into consideration, the received data may be written as:
+
+                                          X( f k ) = C( f k )A( f k , θ)S( f k ) + N( f k )                       (6)
+
+where C( f k ) ∈ C N × N is the MCM at f k .
+    It has been shown that C( f k ) can be considered as a banded symmetric matrix in the case of
+ULA [7]. Indeed, mutual coupling effects tend to be inversely related to the distance between elements
+and may be negligible for the elements separated by a few wavelengths. Assuming there are P non-zero
+mutual coupling coefficients, C( f k ) can be determined from:
+
+                                                         (k)
+                                       
+                                       
+                                        Ci,j ( f k ) = c|i− j|+1 i, j = 1, · · · , N
+                                       
+                                       
+                                                   (k)            (k)    (k)
+                                         0 < c P < · · · < c2 < c1 = 1                                            (7)
+                                       
+                                       
+                                        (k)
+                                       
+                                         ci = 0                         i>P
+
+          (k)
+where ci is the mutual coupling coefficient between the first and the ith element at f k . The number
+of non-zero mutual coupling coefficients can be obtained by initial measurements using network
+analyzers. Since mutual coupling varies slowly, these measurements may be carried out only once.
+     As can be seen from Equation (6), wideband array outputs are affected by the MCMs at all
+frequencies in the band. If the mutual coupling is unknown, C( f k ) in Equation (6) cannot be obtained.
+In order to compensate Equation (6), measurements using a network analyzer must be carried out
+to calculate mutual coupling coefficients. However, this method is time-consuming. In this paper,
+however, we are concerned with estimating wideband DOA when mutual coupling is unknown.
+
+3. Subarray-Based Wideband DOA Estimation Algorithm
+
+3.1. Derivation of Focusing Matrices
+     A representative solution to wideband DOA estimation is the coherent subspace method (CSM) [13].
+In CSM, the correlation matrices at different frequency bins are aligned by a series of focusing matrices
+to form a narrowband subspace and, subsequently, the MUSIC method can be applied. In this section,
+we construct the focusing matrices in the presence of unknown mutual coupling.
+     Considering the special structure of MCM in Equation (7), we take P − 1 elements on each side of
+the array as auxiliary elements to combat mutual coupling effects. Define a m × k selecting matrix as:
+                                                   h                       i
+                                            Fkm,n = 0m×n , Im , 0m×(k−m−n)                                        (8)
+
+where 0m×n is a m × n zero matrix, and Im is the m × m identity matrix.
+Sensors 2017, 17, 230                                                                                                                                        4 of 13
+
+
+
+     The outputs of the remaining N − 2P + 2 elements, denoted as the middle subarray, can be
+selected from the whole array outputs:
+
+                                                         e ( f k ) = FN
+                                                         X            N0 ,P−1 X( f k )
+                                                                                                                                                                (9)
+                                                                   =Ce ( f k )A( f k )S( f k ) + N
+                                                                                                 e ( fk )
+
+where N0 = N − 2P + 2, and Ne ( f k ) = FN                                                       N
+                                         N0 ,P−1 N( f k ) is a N0 × 1 noise vector. C( f k ) = F N0 ,P−1 C( f k )
+                                                                                    e
+denotes the MCM of the middle subarray at f k , which can be written in the form of:
+                                                                                                                                                  
+                                       (k)                       (k)           (k)                     (k)
+                                      cP           ···          c2       1    c2           ···        cP         0           ···    ···      0
+                                                   (k)                 (k)                 (k)                  (k)                               
+                                      0           cP           ···    c2      1           c2         ···    cP               0     ···      0     
+                   C
+                   e ( fk ) =                                                                                                                                (10)
+                                                                                                                                                   
+                                      ..            ..          ..      ..   ..            ..        ..      ..             ..      ..      ..    
+                              
+                                       .             .           .       .      .             .         .         .            .     .       .    
+                                                                                                                                                   
+                                                                               (k)                     (k)                    (k)            (k)
+                                       0           ···          ···      0    cP           ···        c2         1           c2     · · · cP
+
+                                                                 (k) T
+                             h                                      i
+                               (k)         (k)     (k)
+                       ck = c P , · · · , c2 , 1, c2 , · · · , c P
+        Here we define e                                               ∈ C(2P−1)×1 as the mutual coupling vector
+at f k .
+        As shown in Equation (10), the non-zero mutual coupling coefficients of each element in the
+middle subarray have the same values, differing only in positions. Making use of this property,
+we construct the focusing matrices by the middle array outputs instead of the whole array outputs.
+The intention, therefore, is to eliminate the influence of mutual coupling on wideband DOA estimation.
+        Without loss of generality, we define f 0 ∈ [ f L , f H ] as the focusing frequency. The correlation
+matrix of the middle array outputs at f 0 is given by:
+
+                                                           e H ( f0 )
+                                                h                     i
+                                    e ( f0 ) = E X
+                                    R             e ( f 0 )X
+                                                                                                                                                              (11)
+                                                                                                             H
+                                                e ( f 0 )A( f 0 , θ)Rs ( f 0 )AH ( f 0 , θ)C
+                                               =C                                          e ( f 0 ) + σ2 I N
+                                                                                                        0 0
+
+where E[ · ] denotes the expectation operator,    2
+                                                        i power of noise at f 0 . The superscript H
+                                           h and σ0 is the
+denotes the conjugate transpose. Rs ( f 0 ) = E S( f 0 )SH ( f 0 ) is the correlation matrix of incident signals
+at f 0 .
+        Due to the special structure of C
+                                        e ( f 0 ) in Equation (10), for the signal from θm , we have:
+
+                                             (0)          (0)                 (0)                                (0)                  (0)
+                                                                                                                                                        
+                                         c P + c P−1 β m + · · · + c2 β Pm−2 + β Pm−1 + c2 β Pm + · · · + c P β2Pm
+                                                                                                                   −2
+                                                                                                                                                      
+                                            (0)   (0)                (0)                  (0)                (0)
+                                      β m c P + c P−1 β m + · · · + c2 β Pm−2 + β Pm−1 + c2 β Pm + · · · + c P β2P   −2
+                                                                                                                                                        
+                                                                                                                  m                                     
+       C( f 0 )a( f 0 , θ m ) = 
+                                                                                                                                                        
+                                                                                                 ..
+       e
+                                                                                                                                                              (12)
+                                                                                                                                                         
+                                                                                                  .
+                                                                                                                                                        
+                                                                                                                                                      
+                                      N −1         (0)          (0)                  (0)                               (0)                  (0)
+                                                 c P + c P−1 β m + · · · + c2 β Pm−2 + β Pm−1 + c2 β Pm + · · · + c P β2P −2
+                                                                                                                                                        
+                                    β m0                                                                               m
+
+                           = g( f 0 , ec0 , β m )a
+                                                 e( f 0 , θ m )
+
+                                                                                                                                            (0)    (0)
+where β m = e−j2π f0 d sin θm /c . e                                                  c0 , θm ) = c P + c P−1 β m + · · · +
+                                   c0 is the mutual coupling vector at f 0 . g( f 0 , e
+ (0)                        (0)                           (0)
+c2 β Pm−2 + β Pm−1 + c2 β Pm + · · · + c P β2P
+                                             m
+                                               −2 is a function of the mutual coupling coefficients, frequency
+
+and DOA. a e( f 0 , θm ) ∈ C N0 ×1 is the ideal steering vector of the middle subarray defined as:
+
+                                                                                             N −1 T
+                                                                         h                       i
+                                                          e( f 0 , θm ) = 1, β m , · · · , β m0
+                                                          a                                                                                                   (13)
+
+       From Equation (12), we can obtain:
+
+                          C
+                          e ( f 0 )A( f 0 , θ) = [ g( f 0 , e          e( f 0 , θ1 ), · · · , g ( f 0 , e
+                                                            c0 , θ 1 ) a                                c0 , θ M )a
+                                                                                                                  e( f 0 , θ M )]
+                                                                                                                                                              (14)
+                                               =Ae ( f 0 , θ)D( f 0 , e  c0 , θ)
+Sensors 2017, 17, 230                                                                                              5 of 13
+
+
+
+where
+                               A
+                               e ( f 0 , θ) = [a e( f 0 , θ1 ), · · · , a
+                                                                        e( f 0 , θ M )]
+                                                                                                                    (15)
+                               D( f 0 , ec0 , θ) = diag{ g( f 0 , e   c0 , θ 1 ) , · · · , g ( f 0 , e
+                                                                                                     c0 , θ M )}
+       For simplicity of notation, we suppress the DOA variable and represent A( f 0 , θ) by A( f 0 ) and
+         c0 , θ) by D( f 0 , e
+D( f 0 , e                   c0 ).
+       By Substituting Equation (14) into Equation (11) and subtracting the noise-power matrix, we can
+obtain the focusing noise-free correlation matrix at f 0 :
+
+                                 P
+                                 e ( f0 ) = A                 c0 )Rs ( f 0 )DH ( f 0 , e
+                                            e ( f 0 )D( f 0 , e                            e H ( f0 )
+                                                                                       c0 )A                        (16)
+
+       In the same way, we can derive the          h noise-free     icorrelation matrix at each frequency bin as
+                                                             H
+                        2
+P( f k ) = R( f k ) − σk I N0 , where R( f k ) = E X( f k )X ( f k ) . σk2 denotes the noise power at f k , which can
+e          e                          e             e      e
+be estimated by:
+                                                               N0
+                                                      1                           
+                                             σk2 =             ∑
+                                                   N0 − M i= M+1
+                                                                     λi R e ( fk )                                (17)
+
+                     
+where λi R   e ( f k ) i = M + 1, · · · , N0 denotes the small eigenvalues of R      e ( f k ).
+       Here we aim at transforming the noise-free correlation matrix at each frequency bin to P                 e ( f 0 ).
+Based on the two-sided correlation transformation (TCT) criterion [13], the focusing matrix is selected
+to satisfy Equation (18):
+                                             e ( f k )T H ( f k ) = P
+                                     T( f k )P                      e ( f0 )                       (18)
+
+     Generally, the focusing matrix is constrained to a unitary matrix. Therefore, it can be determined
+by solving the following minimization problem:
+
+                                          min kP                   e ( f k )TH ( f k )k
+                                               e ( f 0 ) − T( f k )P
+                                                                                        F
+                                          T( f k )                                                                  (19)
+                                          subject to T( f k )TH ( f k ) = I N0
+
+for k = 1, 2, · · · , K, where k · k F denotes the Frobenius norm of a matrix.
+     It has been shown in [13] that the optimal solution of Equation (19) is given by:
+
+                                                     T( f k ) = U( f 0 )UH ( f k )                                  (20)
+
+                                                            e ( f 0 ) and P
+where U( f 0 ) and U( f k ) are the eigenvector matrices of P             e ( f k ), respectively.
+     Using Equation (20), we can construct a focusing matrix corresponding to the correlation matrix
+at each frequency bin. Therefore, the general focused correlation matrix is obtained as:
+
+                                                        1 K
+                                                        K k∑
+                                                 P=                   e ( f k ) TH ( f k )
+                                                              T( f k )P                                             (21)
+                                                           =1
+
+      The selection of focusing frequency in Equation (19) is based on the criterion that minimizes the
+fitting error, which is a function of f 0 . Details of the derivation of the optimal f 0 are shown in [13].
+Here we only give the result:
+                                                      M         µ 2
+                                    f 0 = arg min ∑ σi P( f 0 ) − i
+                                                           e                                          (22)
+                                                f 0 i =1            K
+           K                          
+where µi = ∑ σi P               e ( f k ) denotes the singular values of P
+                 e ( f k ) . σi P                                        e ( f k ). M is the number of incident
+               k =1
+signals, and K is the number of frequency bins. By searching f k (k = 1, 2, · · · , K ) in Equation (22),
+the optimal focusing frequency f 0 can be found.
+Sensors 2017, 17, 230                                                                                                         6 of 13
+
+
+
+     If we directly deal with f k (k = 1, 2, · · · , K ), narrowband DOA methods, such as MUSIC, should be
+performed on all of the frequency bins. This kind of wideband DOA method is time-consuming. In this
+manuscript, the correlation matrices at different frequency bins are aligned by a series of transforming
+matrices. Therefore, the MUSIC method can be performed only at the focusing frequency bin, which is
+computationally efficient. Moreover, these transforming matrices contain the information at each
+frequency bin f k (k = 1, 2, · · · , K ). As a result, the DOA estimation can also reach high accuracy.
+
+3.2. DOA Estimation with Unknown Mutual Coupling
+    We have constructed the focusing matrices using the middle array outputs, where the energy of
+wideband signals are condensed at the focusing frequency f 0 . Subsequently, wideband DOA estimation
+problems can be addressed in narrowband.
+    In an ideal case, the noise-free correlation matrices at all frequency bins are transformed to the
+focusing noise-free correlation matrix. Substituting Equations (16) and (18) into Equation (21) yields:
+
+                                                   e ( f 0 )R0s ( f 0 , e
+                                                 P=A                        e H ( f0 )
+                                                                        c0 )A                                                   (23)
+           0
+where Rs ( f 0 , e                 c 0 ) Rs ( f 0 ) D H ( f 0 , e
+                   c0 ) = D( f 0 , e                            c0 ) .
+        On the assumption that g( f 0 , e          c0 , θm ) 6= 0 for m = 1, · · · , M (the situations where g( f 0 , e
+                                                                                                                      c0 , θm ) = 0
+will be discussed further), D( f 0 , e             c0 ) is of full rank. Owing to the diagonal structure of D( f 0 , e           c0 ),
+ 0
+           c0 ) has the same rank as Rs ( f 0 ). Therefore, the general focused correlation matrix in Equation (23)
+Rs ( f 0 , e
+may be eigen-decomposed as:
+                                                         P = Es Λ s EH s + En Λ n En
+                                                                                     H
+                                                                                                                                (24)
+
+where Es and En represent the signal subspace and the noise subspace, respectively. Λ s is a diagonal
+matrix formed by the M principle eigenvalues, and Λ n is formed from the remaining N0 − M
+eigenvalues. Most DOA estimation methods, such as MUSIC, CSM, and ISM, require that the
+number of incident signals is known. The number of principal eigenvalues equals to the number of
+incident signals.
+     It can be seen from Equation (23) that the unknown mutual coupling coefficients are completely
+                0
+                        c0 ). Therefore, they do not affect the orthogonality between the noise space and
+contained in Rs ( f 0 , e
+the steering matrix of the middle subarray. According to the subspace principle, we have:
+                                              n          o
+                                          span Ae ( f 0 ) = span{Es }⊥span{En }                                                 (25)
+
+      As a result, it is possible to employ the MUSIC method without mutual coupling compensation:
+
+                                                                            1
+                                                PMUSIC (θ ) =                       2
+                                                                                                                                (26)
+                                                                   kEH
+                                                                     nae( f 0 , θ )kF
+
+      By searching the peaks of PMUSIC (θ ), the DOA estimation of incident signals can be obtained.
+
+3.3. Discussion
+                                                c0 , θm ) 6= 0 for m = 1, · · · , M. However, in some particular
+        In Section 3.2, we assume that g( f 0 , e
+conditions, there may exist ϑ ∈ [−π/2, π/2] satisfying g( f 0 , e     c0 , ϑ ) = 0. In this case, signals from these
+angles will be lost. These angles, the so called blind angles, are caused by mutual coupling effects [10],
+and in the case of narrowband arrays, they are difficult to cope with.
+        In wideband applications, if the mutual coupling coefficients at the focusing frequency satisfy
+         c0 , ϑ ) = 0, signals from ϑ will be missed. In order to address this problem, we select a different
+g( f 0 , e
+frequency f 00 as the focusing frequency, and the general focused correlation matrix can be obtained as:
+
+                                     0                0
+                                                                            0
+                                                                                 H 
+                                                       c0 Rs f 00 D H f 00 , e
+                                       e f 00 D f 00 , e                         e f 00
+                                                                 
+                                    P =A                                     c0 A                                               (27)
+Sensors 2017, 17, 230                                                                                        7 of 13
+
+
+           0
+where e c0 denotes the mutual coupling vector at f 00 . The optimal focusing frequency can be
+obtained by searching minimum value of Equation (22). Therefore, we can sort the values of
+Equation (22) in ascending order, and select f 00 corresponding to the second smallest values as another
+focusing frequency.
+     Since g( f , c, θ ) is a function of the mutual        coefficients which change
+                                                    coupling                            the frequency,
+                                                                                     with
+                                                          0                                     0
+                                                           c0 , ϑ are equal to zero, so D f 00 , e
+                                     c0 , ϑ ) and g f 00 , e
+it rarely happens that both g( f 0 , e                                                           c0 is of full rank.
+                                             0
+Therefore, ϑ can be estimated using P .
+    In practice, it is difficult to select a proper focusing frequency to avoid the blind angles without
+any prior knowledge of mutual coupling. However, we can choose several different frequencies
+ (1)           (K 0 )
+f0 , · · · , f0         as the focusing frequencies and, subsequently, the corresponding spatial spectra
+ (1)              (K 0 )
+PMUSIC , · · · , PMUSIC in Equation (26) can be obtained. It seems that blind angles may not exist at all
+of the focusing frequencies owing to frequency-dependent mutual coupling coefficients. Therefore,
+to avoid blind angles, we can calculate the average spatial spectrum as follows:
+
+                                                  1  (1)               (K 0 )
+                                                                               
+                                      P MUSIC =     0
+                                                      PMUSIC + · · · + PMUSIC                                  (28)
+                                                  K
+       Finally, the complete descriptions of the proposed algorithm are summarized as follows:
+
+(1)    Divide the array outputs into non-overlapping time slices, each containing K samples, and apply
+       DFT in each slice to sample the spectrum of the outputs at a group of frequency bins
+       f k (k = 1, · · · , K ).
+(2)    Select the outputs of the middle subarray from Equation (9). The number of nonzero
+       mutual coupling coefficients can be obtained by preliminary measurements at the lowest
+       operating frequency.
+(3)    Find P e ( f 0 ) at the preselected focusing frequency. For each frequency bin, determine P
+                                                                                                 e ( f k ) and
+       construct the focusing matrix T( f k ) using Equation (20).
+(4)    Calculate the general focused correlation matrix P using Equation (21).
+(5)    Apply the MUSIC method to P for the estimation of the DOA.
+(6)    In order to avoid blind angles, we choose several focusing frequencies and repeat steps (3) to (5)
+       and then search the peaks of the averaging spectrums in Equation (28). However, considering the
+       cost of computation, this step is usually skipped unless we find some signals are lost.
+
+4. Simulation Results
+      In this section, several representative simulations are carried out to demonstrate the performance
+of the proposed algorithm.
+      Consider a wideband monopole antenna array with N = 13 elements arranged uniformly in a line,
+which is shown in Figure 1. The operation frequency band is B = 500 MHz with a center frequency of
+f c = 1.5 GHz. With the purpose of avoiding grating lobes, the distance between neighboring elements
+is set to d = 0.086 m, which is the half wavelength of the highest frequency. The wideband mutual
+coupling coefficients are generated by the computer simulation technology Microwave Studio (CST
+MW) software. In this paper, we assume that gain and phase errors have already been compensated [25],
+and only mutual coupling errors are concerned.
+Sensors 2017, 17, 230                                                                                                                       8 of 13
+Sensors 2017, 17, 230                                                                                                                       9 of 15
+Sensors 2017, 17, 230                                                                                                                        9 of 15
+
+                                                    1            2 s2  t               M        sM  t 
+                                       s1  t      1            2 s2  t               M        sM  t 
+                                       s1  t 
+
+
+
+
+                                                  Figure 1. Setup of the array antenna.
+                                                  Figure 1. Setup of the array antenna.
+                                                  Figure 1. Setup of the array antenna.
+        In the first simulation, three incoherent signals, with a bandwidth of 500 MHz covering [1.25
+       In
+GHz,In1.75 the   firstsimulation,
+                first
+            theGHz],    simulation,
+                         impinge on       theincoherent
+                                       three
+                                         three   incoherent
+                                               array    from    signals,
+                                                                     signals,
+                                                                  −18°,    9°,withwith
+                                                                                and  a23°.
+                                                                                       bandwidth
+                                                                                          a bandwidth
+                                                                                              The signal of 500  MHz
+                                                                                                             tofnoise
+                                                                                                                  500 MHzcovering
+                                                                                                                         ratio        [1.25
+                                                                                                                                covering
+                                                                                                                                (SNR)         GHz,
+                                                                                                                                               [1.25
+                                                                                                                                          is set   to
+1.75                                                   −from  ◦     ◦             ◦
+   dBGHz],
+5GHz,           impinge
+          1.75100
+         and   GHz],         on the
+                         impinge
+                    snapshots      arearray
+                                      on  the from
+                                               arrayat
+                                        collected         18
+                                                          each  , 9−18°,
+                                                                      , and9°,23
+                                                                    frequency   and   The
+                                                                                    .bin.    signal
+                                                                                       23°.Two        to noise
+                                                                                                   signal
+                                                                                              Theelements        ratio
+                                                                                                                 noise
+                                                                                                             to on   both(SNR)
+                                                                                                                         ratio  (SNR)
+                                                                                                                             sides    set is
+                                                                                                                                  is are   to  5 dB
+                                                                                                                                              set
+                                                                                                                                           treated to
+and
+ 5 dB
+as       andsnapshots
+       100
+     auxiliary100elements,
+                    snapshotsare and
+                                  collected
+                                        collected
+                                   are the     at each
+                                              other   at    frequency
+                                                       N0each= 9 frequency
+                                                                     elements  bin.areTwo
+                                                                                     bin.     elements
+                                                                                            Two
+                                                                                          treated  elements
+                                                                                                     as the      both
+                                                                                                            onmiddle
+                                                                                                                 on bothsides   areThe
+                                                                                                                             sides
+                                                                                                                           array.     treated
+                                                                                                                                     are   treatedas
+                                                                                                                                            spatial
+auxiliary
+ as auxiliary
+spectrum     elements,
+                   elements,
+               of DOA             andother
+                            and the
+                            estimation  the   N0 the
+                                              other
+                                           using    = 9Nelements
+                                                          0 = 9 elements
+                                                         proposed        are   treated
+                                                                           algorithm       as
+                                                                                           is the
+                                                                                    are treated    middle
+                                                                                               shown      the
+                                                                                                      as in   array.
+                                                                                                               middle
+                                                                                                             Figure    The
+                                                                                                                      2.  In spatial
+                                                                                                                           array.   Thespectrum
+                                                                                                                              comparison,   spatial
+                                                                                                                                                  we
+of DOA
+ spectrum
+also        estimation
+               of DOA
+       illustrate           using  the
+                            estimation
+                                    usingusing
+                    the results         proposed       algorithm
+                                                    the proposed
+                                            the algorithm               is algorithm
+                                                                    in [20],shown     in  Figure
+                                                                               which employ is shown2.  In comparison,
+                                                                                                      theinsystem            we
+                                                                                                             Figureidentificationalso
+                                                                                                                      2. In comparison, illustrate
+                                                                                                                                          method  we
+the
+ also results   using
+       illustrate   the  the   algorithm
+                          results   using    in
+                                            the [20],   which
+                                                 algorithm           employ
+                                                                    in  [20],     the
+                                                                                which   system
+                                                                                          employ
+to decouple mutual coupling effects. Here we assume that the MCMs at all frequency bins are        identification
+                                                                                                      the  system      method
+                                                                                                                     identificationto  decouple
+                                                                                                                                          method
+mutual
+ to decouple
+known       coupling
+                   mutual
+            precisely.    effects.  Here
+                                coupling
+                           However,         we
+                                         such    assume
+                                             effects.    Here
+                                                information    that we theassume
+                                                                      may    MCMs                frequency
+                                                                                         at allthe
+                                                                                       that
+                                                                              be unavailable         MCMs       bins
+                                                                                                                at
+                                                                                                     in practice.   allare  knownthe
+                                                                                                                         frequency
+                                                                                                                      Therefore,        precisely.
+                                                                                                                                         bins    are
+                                                                                                                                            results
+However,
+ known
+of             such    information
+            precisely.TCT
+    the traditional        However,      may
+                                         suchininformation
+                                 algorithm      be   unavailable
+                                                  [13] with unknown       in  practice.
+                                                                      may be unavailable     Therefore,
+                                                                                   mutual coupling          the
+                                                                                                     in practice.results    of
+                                                                                                            are alsoTherefore, the   traditional
+                                                                                                                        given. It isthe     results
+                                                                                                                                        shown      in
+TCT
+ of the
+the     algorithm
+          traditional
+      figure          in
+               that both   [13]
+                         TCT     with   unknown
+                             thealgorithm
+                                  proposedinalgorithm  mutual
+                                                   [13] withand       coupling
+                                                                   unknown           are  also
+                                                                                   mutual from
+                                                                         the algorithm           given.
+                                                                                               coupling    It is
+                                                                                                       [20] are
+                                                                                                             withshown
+                                                                                                                  also      in
+                                                                                                                        given.
+                                                                                                                    known      the   figure
+                                                                                                                                 It is hown
+                                                                                                                               MCMs             that
+                                                                                                                                          are able in
+both    the proposed
+      figure
+ theestimate
+to             that
+                 the both
+                      DOAs  algorithm
+                                  proposed
+                             thesuccessfully
+                                          and thesincealgorithm
+                                                algorithm         andfrom
+                                                          the curves            [20]
+                                                                         theofalgorithm
+                                                                                 their with    known
+                                                                                               from
+                                                                                         spatial          MCMs
+                                                                                                       [20]
+                                                                                                    spectrum        are
+                                                                                                                    known
+                                                                                                             withshare   able  to estimate
+                                                                                                                               MCMs
+                                                                                                                           sharp   peaks         the
+                                                                                                                                          areatable
+                                                                                                                                                 the
+DOAs      successfully
+ to estimate
+correct          the DOAs
+            directions.     since  the curves
+                                 successfully
+                            However,      without of their
+                                                  since    thespatial
+                                                       prior      curves
+                                                                 knowledge spectrum
+                                                                              of their   spatial
+                                                                                    of theshare   sharp
+                                                                                              MCMs,        peaks
+                                                                                                    spectrum
+                                                                                                         the  TCT     thesharp
+                                                                                                                   atalgorithm
+                                                                                                                  share     correct    directions.
+                                                                                                                                   peaks
+                                                                                                                                    yields   atpoor
+                                                                                                                                                 the
+However,       without
+ correct directions.
+resolution                  prior
+                and the However,   knowledge
+                            curve peaks   without    of the
+                                             deviateprior      MCMs,
+                                                         fromknowledge       the  TCT
+                                                                                    of the MCMs, the TCT algorithm yields poor
+                                                                   their true positions.  algorithm       yields   poor   resolution      and    the
+curve     peaksand
+ resolution       deviate            their true
+                              frompeaks
+                      the curve                    positions.
+                                             deviate     from their true positions.
+
+
+
+
+               Figure 2. Spatial spectrums of wideband DOA estimation. SNR = 5 dB, snapshots = 100.
+               Figure 2. Spatial spectrums of wideband DOA estimation. SNR = 5 dB, snapshots = 100.
+               Figure 2. Spatial spectrums of wideband DOA estimation. SNR = 5 dB, snapshots = 100.
+    The second simulation is carried out to evaluate the precision of DOA estimation, which may be
+          by thesimulation
+    The second
+measured                               out to(RMSE)
+                           is carriederror
+                 root mean-squared             evaluate the precision
+                                                     defined  as:     of DOA estimation, which may be
+          by thesimulation
+    The second
+measured                              out to(RMSE)
+                           is carried error
+                 root mean-squared            evaluate  the precision
+                                                     defined  as:     of DOA estimation, which may be
+measured by the root mean-squared error L(RMSE)M     defined as:
+                                                              2
+                                                       
+                                               rmse  v                 
+                                                         L M ˆi  l   i 2 /  ML                                                  (29)
+                                               rmse  u
+                                             θrmse
+                                                                        
+                                                       l 1Li 1M ˆi  l   i 2 /  ML 
+                                                       u
+                                                       t      
+                                                         = ∑ ∑ θ̂ (l ) − θ /( ML)
+                                                          l 1 i 1     i         i
+                                                                                                                                       (29)
+                                                                                                                                         (29)
+where L and M denote the number of incident signals and the Monte Carlo trials, respectively.
+                                                             l =1 i =1
+
+ˆi  l  LisLand
+where
+where
+                 and
+               the  M
+                        M denote
+                    estimation
+                       denote the   the
+                                 of number  number
+                                       i in the     l thoftrial.
+                                                 of incident
+                                                              incident
+                                                                    Here signals
+                                                                   signals we
+                                                                            andranthe
+                                                                                      and
+                                                                                      200   the Monte
+                                                                                            Monte
+                                                                                        Monte        Carlo
+                                                                                                 Carlo
+                                                                                                           Carlo
+                                                                                                             trialsrespectively.
+                                                                                                          trials,
+                                                                                                                    trials, respectively.
+                                                                                                                     for each   condition
+                                                                                                                                    θ̂i (l ) is
+ ˆ  l   is  the  estimation   of       in  the  l  th  trial.   Here   we  ran    200   Monte    Carlo   trials  for each   condition
+ini the
+the       simulations
+      estimation      of θunless
+                          i in  the    i
+                                  specifically
+                                     lth   trial.   mentioned.
+                                                   Here      we     ran 200   Monte       Carlo   trials  for  each    condition     in the
+in  the   simulations
+                   unlessangles
+        The incident
+simulations               unless  specifically
+                                  are the
+                          specifically              mentioned.
+                                              same as in Simulation 1. The RMSE of wideband DOA estimation
+                                           mentioned.
+against Thethe
+        The    incident
+               incident  angles
+                  input SNR
+                         anglesandare
+                                  arethe the
+                                        the   same as
+                                           number
+                                              same    asofinin   Simulation
+                                                            snapshots
+                                                                Simulation      1. The
+                                                                           at each
+                                                                               1.    The   RMSE of
+                                                                                       frequency
+                                                                                           RMSE     of  wideband
+                                                                                                      bin are shown
+                                                                                                       wideband        DOA
+                                                                                                                       DOA     estimation
+                                                                                                                         in Figure
+                                                                                                                              estimation3a,b,
+against the input
+respectively.
+against                   Cramer-Rao
+                     TheSNR                 lower bound
+                               and the number           of snapshots(CRLB) at of
+                                                                              each thefrequency
+                                                                                           DOA estimation
+                                                                                                      bin are shownin the in presence
+                                                                                                                             Figure 3a,b,    of
+respectively.
+mutual
+respectively.             Cramer-Raoas
+                     TheCramer-Rao
+              coupling
+                    The  (computed           lower
+                                              shown
+                                          lower       bound
+                                                  bound        the(CRLB)
+                                                         in (CRLB)   Appendix of DOA
+                                                                          of the    A) isDOA
+                                                                                    the      also estimation
+                                                                                                          in the in
+                                                                                                   illustrated.
+                                                                                            estimation             As the    presence
+                                                                                                                        we can
+                                                                                                                   presence     of see,
+                                                                                                                                   mutual    of
+                                                                                                                                           the
+mutual coupling
+performance              (computed
+                     of the  TCT algorithmas shown       in the Appendix
+                                                     is seriously       degraded    A) in is also  illustrated.
+                                                                                             the presence       of As   we can see,
+                                                                                                                     unknown       mutual  the
+performance
+coupling,       and of
+                     thethe
+                         RMSE       algorithm
+                             TCTcan’t     be improvedis seriously        degraded
+                                                               by increasing             in theSNR
+                                                                                 the input         presence     of unknown
+                                                                                                       or the number               mutual
+                                                                                                                            of snapshots.
+coupling, and the RMSE can’t be improved by increasing the input SNR or the number of snapshots.
+Sensors 2017, 17, 230                                                                                                       9 of 13
+
+
+
+coupling (computed as shown in the Appendix A) is also illustrated. As we can see, the performance of
+the TCT algorithm is seriously degraded in the presence of unknown mutual coupling, and the 10
+Sensors 2017, 17, 230
+                                                                                                                       RMSE
+                                                                                                                          of 15
+can’t be
+Sensors        17, 230 by increasing the input SNR or the number of snapshots. In contrast, the unknown
+            improved
+         2017,                                                                                                         10 of 15
+mutual
+In         coupling
+    contrast,          has little influence
+                 the unknown                   on the proposed
+                                    mutual coupling                 algorithm,
+                                                           has little influencewhichon theachieves  considerable
+                                                                                             proposed    algorithm, accuracy.
+                                                                                                                       which
+Since   the
+In contrast,
+achieves     proposed    algorithm
+                 the unknown
+             considerable    accuracy.  loses
+                                       utual  some
+                                              coupling
+                                           Since     array  apertures
+                                                           has little
+                                                 the proposed            in  order
+                                                                       influence
+                                                                   algorithm        to
+                                                                                 loses eliminate
+                                                                                        the proposed
+                                                                                    on some       mutual   coupling
+                                                                                                         algorithm,
+                                                                                              array apertures          effects,
+                                                                                                                       which
+                                                                                                                 in order    to
+the performance
+achieves
+eliminate    considerableslightly
+              mutualiscoupling     worse
+                             accuracy.      than
+                                              the the
+                                           Since
+                                    effects,      the  algorithm algorithm
+                                                      proposed
+                                                   performance     in slightly
+                                                                   is  [20] with   known
+                                                                                 loses
+                                                                                 worse  someMCMs
+                                                                                         than array atapertures
+                                                                                                       low SNR.
+                                                                                               the algorithm   ininHowever,
+                                                                                                                    order
+                                                                                                                   [20]  withto
+it still
+eliminate reaches
+              mutual high  estimation
+                        coupling          precision
+                                     effects, the      and   is
+                                                   performance  close
+                                                                   is  to the
+                                                                      slightly  case
+                                                                                 worsewithout
+                                                                                         than   mutual
+                                                                                               the
+known MCMs at low SNR. However, it still reaches high estimation precision and is close to the case       coupling
+                                                                                                   algorithm   in     at
+                                                                                                                   [20]  high
+                                                                                                                         with
+SNR. Furthermore,
+known
+without    MCMs        lowthere
+            mutualatcouplingSNR.at isHowever,
+                                       no need
+                                      high  SNR.ittoFurthermore,
+                                                     calculate
+                                                    still reachesany
+                                                                   high MCMs,
+                                                                     there   is no so
+                                                                            stimation  the
+                                                                                    need  toproposed
+                                                                                        precision  andalgorithm
+                                                                                             calculate  is close
+                                                                                                        any      to has
+                                                                                                             MCMs,   the
+                                                                                                                       socase
+                                                                                                                          low
+                                                                                                                           the
+computational
+without
+proposed    mutual   requirements
+                      coupling
+              algorithm    has low     and achieves
+                                  at high
+                                       computational    high
+                                            SNR. Furthermore, real-time
+                                                                     there
+                                                          requirements    performance.
+                                                                             is no
+                                                                           and      need tohigh
+                                                                                 achieves    calculate  any performance.
+                                                                                                 real-time   MCMs, so the
+proposed algorithm has low computational requirements and achieves high real-time performance.
+
+
+
+
+                                 (a)                                                          (b)
+                                 (a)                                                          (b)
+      Figure 3. RMSE of wideband DOA estimation with 200 Monte Carlo trials. (a) RMSE versus input
+      Figure 3. RMSE of wideband DOA estimation with 200 Monte Carlo trials. (a) RMSE versus input
+             3. RMSE
+      Figurewhere
+      SNR,            of wideband
+                  snapshots         DOA
+                            = 100; and (b)estimation with
+                                           RMSE versus  the200 MonteofCarlo
+                                                            number          trials. where
+                                                                       snapshots,         SNRversus
+                                                                                    (a) RMSE  = 5 dB.input
+      SNR, where snapshots = 100; and (b) RMSE versus the number of snapshots, where SNR = 5 dB.
+      SNR, where snapshots = 100; and (b) RMSE versus the number of snapshots, where SNR = 5 dB.
+      Setting the SNR to 5 dB and the number of snapshots to 100, the effect of the array size is
+      Settinginthe
+      Setting
+illustrated      the SNR
+                       SNRto
+                  Figure    4.to5As
+                                  dB   and
+                                   5 isdB    the number
+                                           and
+                                         evident  the  number
+                                                    from    of snapshots
+                                                           the     of snapshots
+                                                                figure, thetoproposed
+                                                                               100,to   effect
+                                                                                    the100,  theofeffect
+                                                                                          algorithmthe array   sizearray
+                                                                                                           of the
+                                                                                                        outperforms is illustrated
+                                                                                                                           size
+                                                                                                                         the  TCTis
+in Figure
+algorithm   4. As   is
+              in Figure
+illustrated with       evident     from
+                            4. As is
+                      unknown        MCM. the
+                                         evidentfigure,
+                                                When    the
+                                                    fromarrayproposed
+                                                           the figure,
+                                                                 elementsalgorithm
+                                                                        theareproposedoutperforms
+                                                                                          algorithm
+                                                                                 not sufficient,      the  TCT   algorithm
+                                                                                                    theoutperforms
+                                                                                                          performancethe      with
+                                                                                                                           ofTCT
+                                                                                                                               our
+unknown MCM.
+algorithm    with      When
+                      unknown    array
+                                     MCM.elements
+                                                When are  not
+                                                        array sufficient,
+                                                                 elements  the performance
+                                                                             are not           of
+                                                                                       sufficient,our
+                                                                                                    the
+             deteriorates because only the elements from the middle subarray are used. In spite of this,algorithm
+                                                                                                          performancedeteriorates
+                                                                                                                           of  our
+because
+    RMSE deteriorates
+algorithm
+the        only    the   elements
+             of our algorithm  because  from   the
+                                            only the
+                                       is almost     middle   subarray
+                                                    theelements
+                                                         same as from      are  used.
+                                                                          the middle
+                                                                    the algorithm       In spite
+                                                                                        subarray
+                                                                                     from          of
+                                                                                            [20] with  this,
+                                                                                                    are knownthe  RMSE
+                                                                                                          used. InMCMs      of our
+                                                                                                                    spite ofinthis,
+                                                                                                                               the
+algorithm
+the RMSE
+case          is
+      of a large  almost
+             of ourarray    the
+                        algorithm same     as  the  algorithm     from  [20]  with   known    MCMs
+                           size. is almost the same as the algorithm from [20] with known MCMs in the    in the  case   of a large
+arrayofsize.
+case     a large array size.
+
+
+
+
+     Figure 4. RMSE of DOA estimation versus the number of array elements. SNR = 5 dB, snapshots = 100.
+      Figure4.4.RMSE
+     Figure           ofDOA
+                 RMSEof     estimation versus
+                        DOAestimation         the number
+                                       versus the        of array
+                                                            array elements.
+                                                  number of                 SNR== 55 dB,
+                                                                  elements. SNR          snapshots==100.
+                                                                                     dB,snapshots    100.
+     The resolution of the DOA estimation is investigated in the third simulation. Keeping other
+     The resolution
+conditions the same of   the
+                      as the  DOA estimation
+                         in Simulation            is investigated
+                                          1, we consider             in the third
+                                                           two wideband            simulation.
+                                                                             signals  impingingKeeping       other
+                                                                                                    on the array.
+     The resolution   of      DOA estimation      is investigated   in the third  simulation.     Keeping    other
+conditions
+The        theofsame
+    direction         as in Simulation
+                  one signal              1, wewhile
+                              is fixed at −25°,  consider
+                                                       thattwo   wideband
+                                                            of the           signals
+                                                                    other signal      impinging
+                                                                                  varies from −21°  ontothe array.
+                                                                                                          −9°. The
+conditions  the same   as in Simulation    1, we consider   two  wideband     signals  impinging     on the  array.
+The direction
+RMSE   of the of
+               DOA    signal is fixed
+                  one estimation       at −25°,
+                                    against     while
+                                             angle     that of the
+                                                    separation   is other
+                                                                     shownsignal  varies 5.
+                                                                             in Figure   from
+                                                                                            It is−21° to −9°.
+                                                                                                   seen   that The
+                                                                                                               the
+RMSE   of the  DOA    estimation    against   angle separation   is  shown   in  Figure  5.
+proposed algorithm behaves robustly in the presence of unknown MCMs, and the RMSE is smallerIt is  seen   that  the
+proposed
+than      algorithm
+     0.3° when        behaves
+                 the two  signalsrobustly  in the presence
+                                   are separated   by 8°.    of unknown MCMs, and the RMSE is smaller
+than 0.3° when the two signals are separated by 8°.
+Sensors 2017, 17, 230                                                                                                   10 of 13
+
+
+
+The direction of one signal is fixed at −25◦ , while that of the other signal varies from −21◦ to −9◦ .
+The RMSE of the DOA estimation against angle separation is shown in Figure 5. It is seen that the
+proposed algorithm behaves robustly in the presence of unknown MCMs, and the RMSE is smaller
+than       ◦                                           ◦
+        2017,when
+Sensors0.3
+Sensors 2017,     230the two signals are separated by 8 .
+              17, 230
+              17,                                                                               11 of
+                                                                                                11 of 15
+                                                                                                      15
+
+
+
+
+      Figure 5.
+      Figure 5. RMSE of      estimation versus the
+                      of DOA estimation            angle separation
+                                               the angle            of incident
+                                                                       incident signals.
+                                                         separation of                   SNR == 00 dB,
+                                                                                signals. SNR       dB,
+      Figure    RMSE of DOA
+             5. RMSE     DOA estimation versus
+                                        versus the angle separation of incident signals. SNR = 0 dB,
+      snapshots =
+      snapshots = 64.
+                = 64.
+      snapshots   64.
+
+       Figure 66 depicts
+       Figure     depicts the success probabilities
+                          the success   probabilities which       are derived
+                                                            which are  derived from     500 trials.
+                                                                                            trials. We
+                                                                                 from 500                    assume that
+                                                                                                     We assume              the
+                                                                                                                      that the
+ two   Figure
+        signals   depicts
+                6 are      the success
+                       successfully      probabilities
+                                      resolved       if  bothwhich
+                                                               DOA  are  derived from
+                                                                      estimation     bias 500
+                                                                                           are  trials.
+                                                                                                  smaller        assume
+                                                                                                            Wethan    1°, that
+                                                                                                                           i.e.,
+ two signals are successfully resolved if both DOA estimation bias are smaller than 1°,◦ i.e.,
+the two signals are successfully resolved                if both DOA estimation bias are smaller than 1 , i.e.,
+  max{| ˆ   |,| ˆ   |}  1 , where ˆ i  1, 2 stands for the estimation of  . As can be seen
+max θ̂1 1− θ11 , θ̂2 2− θ2 2 < 1, where θ̂i i (i = 1, 2) stands
+            1    1     2    2       ,  where       i                     forthe
+                                                                  standsfor    theestimation
+                                                                                    estimation of of θi .ii .As   can be
+                                                                                                              Ascan   be seen
+                                                                                                                          seen
+from the     figure, with
+        the figure,  with  known
+                      withknown
+                           knownMCMs,
+                                  MCMs,
+                                    MCMs,the  the    signals
+                                               thesignals     can
+                                                      signalscan
+                                                               canbe well
+                                                                  bebe     resolved
+                                                                        well
+                                                                     well    resolved
+                                                                           resolved    with
+                                                                                         with
+                                                                                       with  anan
+                                                                                            an   angle
+                                                                                                     angle
+                                                                                                 angle      separation
+                                                                                                               separation
+                                                                                                            separation   of 6°.
+                                                                                                                             6°.
+                                                                                                                         of  of
+  ◦ . The
+ The
+6The   proposed
+           proposedalgorithm,  with
+                       algorithm, withslight  resolution
+                                          slight   resolution performance
+                                                                performance  deterioration,
+                                                                                deterioration, still has
+                                                                                                   still     the
+                                                                                                           has    potential
+                                                                                                                the  potentialto
+       proposed algorithm, with slight resolution performance deterioration, still has the potential to
+ reach
+to       100%
+     reach  100% success
+                   successprobabilities   for
+                            probabilitiesfor    signals
+                                             forsignals     separated
+                                                             separatedby
+                                                  signalsseparated     by
+                                                                        by8°.◦
+                                                                           8°.  However,
+                                                                            8 . However,
+                                                                                 However, thethe   TCT       algorithm
+                                                                                                    TCT algorithm with
+                                                                                              the TCT                     with
+ reach   100%    success  probabilities
+unknown MCMs is not able to resolve             the two
+                                      resolve the           signals unless
+                                                       two signals  unless they
+                                                                            they are
+                                                                                   are separated
+                                                                                       separated by  bymoremorethan     13°.
+                                                                                                                   than13 ◦.
+                                                the    two  signals unless  they   are separated     by    more    than 13°.
+
+
+
+
+      Figure 6.
+      Figure   6. Success probability    DOA estimation versus
+                          probability of DOA            versus the angle             of incident signals.
+                                                                    angle separation of          signals.
+      Figure      Success probability of
+              6. Success                     estimation versus the
+                                      of DOA estimation                   separation of incident
+                                                                the angle separation    incident signals.
+                dB, snapshots == 64.
+      SNR == 00 dB,
+      SNR                        64.
+      SNR  = 0 dB, snapshots
+                    snapshots = 64.
+
+     In the
+     In  the fourth  simulation, we
+             fourth simulation,         consider the
+                                     we consider    the scenario        where blind
+                                                           scenario where          blind angles           exist. We
+                                                                                                angles exist.        generate aa
+                                                                                                                 We generate
+     In the fourth simulation, we consider the scenario where blind angles exist. We generate a groupof
+group coupling
+group
+mutual   of mutual
+         of  mutual    coupling
+                       coupling
+                   coefficients     coefficients
+                                    coefficients
+                                which              which
+                                        satisfy g( which         satisfy
+                                                        c0 , θ3 )satisfy
+                                                   f0 , e         ≈ 0 when g  θf300 ,=c00±, 23◦,f 00= 1.5 GHz.33According
+                                                                                                            when
+                                                                                                           when         23 ,,
+                .. According
+to the analysis in According    tosignals
+                    Section 3.3,to  the analysis
+                                    the analysis
+                                          from ±in 23◦Section
+                                                  in    Section     3.3,
+                                                         will be 3.3,    signals
+                                                                     missed  if wefrom
+                                                                         signals       from
+                                                                                          choose  ±23°
+                                                                                                 ±23°    will
+                                                                                                      1.5will      missed
+                                                                                                               beasmissed
+                                                                                                           GHzbe             we
+                                                                                                                          if we
+                                                                                                                   the focusing
+                                                                                                                          if
+ f 0  1.5 GHz
+  0
+frequency.  The incident signals are assumed to be the same as Simulation 1. As illustrated from the
+choose 1.5
+choose  1.5 GHz
+             GHz as     the focusing
+                    as the               frequency. The
+                              focusing frequency.      The incident
+                                                            incident signals areare assumed
+                                                                                      assumed to         the same
+                                                                                                 to be the          as
+                                                                                                              same as
+spatial spectrums     in Figure    7, both the primary     proposed signals
+                                                                        algorithm and     the TCT be algorithm    with
+Simulation   1.
+             1. As miss
+SimulationMCMs   As  illustrated
+                     illustrated    from   the
+                                           the spatial
+                                    fromfrom    spatial spectrums     in  Figure  7,  both  the  primary     proposed
+unknown                      the signal         θ3 = 23spectrums
+                                                        ◦ . With knownin Figure
+                                                                            MCMs, 7, both   the primary
+                                                                                      the algorithm    fromproposed
+                                                                                                              [20] can
+                                                                                                               With
+algorithm and the TCT algorithm with unknown MCMs miss the signal from 33  23 .. With
+algorithm   and   the   TCT     algorithm   with   unknown     MCMs      miss  the   signal  from    
+known MCMs,
+known   MCMs, the      algorithm from
+                  the algorithm            [20] can
+                                     from [20]       successfully derive
+                                                can successfully            the blind
+                                                                                blind angle
+                                                                   derive the                  of 23°.
+                                                                                        angle of       However, the
+                                                                                                  23°. However,    the
+DOA estimation
+DOA   estimation is    still affected
+                   is still            by mutual
+                             affected by            coupling, since
+                                           mutual coupling,              pseudo-peak appears
+                                                                                         appears at
+                                                               since aa pseudo-peak                   the other
+                                                                                                   at the        blind
+                                                                                                           other blind
+angle of −23°.  The  result   is similar to the  conclusion  from   [10]. In order  to  cope with   this
+angle of −23°. The result is similar to the conclusion from [10]. In order to cope with this problem, we problem,   we
+carried out
+carried out the  refined algorithm
+            the refined                 presented in
+                            algorithm presented        Section 3.3
+                                                    in Section      by calculating
+                                                                        calculating the
+                                                                3.3 by                    mean value
+                                                                                      the mean   value of   spectrums
+                                                                                                         of spectrums
+Sensors 2017, 17, 230                                                                                              11 of 13
+
+
+
+successfully derive the blind angle of 23◦ . However, the DOA estimation is still affected by mutual
+coupling, since a pseudo-peak appears at the other blind angle of −23◦ . The result is similar to
+the conclusion from [10]. In order to cope with this problem, we carried out the refined algorithm
+presented in Section 3.3 by calculating the mean value of spectrums derived at the focusing frequencies
+of 1.4 GHz, 1.5 GHz, and 1.6 GHz. The results show that all the signals can be resolved accurately
+without   any
+Sensors 2017, 17,pseudo-peak.
+                  230                                                                            12 of 15
+
+
+
+
+   Figure 7. 7.
+     Figure  Spatial spectrums
+                Spatial spectrumsofofwideband
+                                      widebandDOA
+                                              DOA estimation      blindangles.
+                                                             withblind
+                                                  estimation with       angles.SNR
+                                                                                SNR= =5 5dB,
+                                                                                          dB,  snapshots
+                                                                                             snapshots   = 100.
+                                                                                                       = 100.
+
+5. Conclusions
+5. Conclusions
+     In this paper, we present a wideband DOA estimation algorithm for ULA in the presence of
+     In this paper, we present a wideband DOA estimation algorithm for ULA in the presence
+unknown mutual coupling. Based on the special structure of the MCM, focusing matrices are
+of unknown mutual coupling. Based on the special structure of the MCM, focusing matrices
+constructed using the outputs of the middle subarray to eliminate mutual coupling effects. The
+are constructed using the outputs of the middle subarray to eliminate mutual coupling effects.
+algorithm can estimate the DOA accurately without any prior information of mutual coupling. It
+The algorithm can estimate the DOA accurately without any prior information of mutual coupling.
+does not require any iterative procedures and has low computational requirements. Moreover, an
+It does not require any iterative procedures and has low computational requirements. Moreover,
+improved approach is proposed to cope with the blind angles. The effectiveness of the proposed
+an improved approach is proposed to cope with the blind angles. The effectiveness of the proposed
+algorithm is verified by the simulations.
+algorithm is verified by the simulations.
+
+Appendix A
+Acknowledgments: This work was supported by the National Nature Science Foundation of China under Grant
+No. 61501471.
+      The CRLB of the wideband DOA estimation is derived as follows:
+Author Contributions: Weixing Li proposes the algorithm and writes the manuscript. Yue Zhang and
+    Suppose
+Zengping        give frequency
+         Chen the               band is divided
+                     some good suggestions           intotheKperformance.
+                                            to improve          frequencyJianzhi
+                                                                            bins, Lin  received
+                                                                                  therevises     data in he
+                                                                                             the manuscript to
+presence
+make     of mutual
+     it more          coupling
+             fluent. Rui       cantobe
+                         Guo helps     expressed
+                                     derive severalby  Equation
+                                                    equations  and(A1):
+                                                                    check the manuscript.
+Conflicts of Interest: The authors declare no conflict of interest. The authors declare that there is no conflict of
+interests concerning X      k
+                         f  C fof this
+                     the publication     kf , θ ) S ( f )  N ( f ) for k  1, 2, , K
+                                        A( manuscript.
+                                                     k            k              k                                   (A1)
+Appendix A
+where
+          N( f )
+           k                                                of isKderived
+                                                                         2
+                                                                    . as follows:
+                   white
+    The CRLB ofisthe       noise with
+                        wideband     DOA   a variance
+                                               estimation
+                   f k   C band
+              Y frequency
+    Suppose the                f k  Ais( divided       f k ) K frequency bins, the received data in the presence of
+                                          f k , θ ) S (into
+    Defining                                                  , we can construct the stack vectors as:
+mutual coupling can be expressed by Equation (A1):
+                                                            X Y  N                                                 (A2)
+                             X( f k ) = C( f k )A( f k , θ)S( f k ) + N( f k )       for k = 1, 2, · · · , K         (A1)
+where:
+where N( f k ) is white noise with a variance of Kσ2 .
+    Defining Y( f k ) = C( f k )A( f k ,θX)S( fkX    f1can
+                                                   ), Twe                         T
+                                                                 , X T  f K  the
+                                                             ,construct              NK 1 vectors as:
+                                                                                     stack
+                                                
+                                                                               T
+                                        Y  Y  f1 X    ,        Nf K     NK 1
+                                                    T              T
+                                                              =, Y +                                                 (A2)
+                                                                                                                     (A3)
+                                                                                 T
+                                         N   N T  f1  , , N T  f K     NK 1
+                                        
+
+     The logarithm of the probability density (PDF) for                          J statistically-independent observations
+can be written as [25]:
+Sensors 2017, 17, 230                                                                                             12 of 13
+
+
+
+where:                                                                T
+                                     X = XT ( f 1 ), · · · , XT ( f K ) ∈ C NK ×1
+                                        
+                                   
+                                   
+                                                                                   T
+                                       h                             i
+                                     Y = YT ( f 1 ), · · · , YT ( f K ) ∈ C NK ×1                                   (A3)
+                                   
+                                                                      T
+                                     N = NT ( f 1 ), · · · , NT ( f K ) ∈ C NK ×1
+                                        
+
+     The logarithm of the probability density (PDF) for J statistically-independent observations can be
+written as [25]:
+                                 L(θ) = const − J (X − Y)H R−        1
+                                                                   N (X − Y)                       (A4)
+                 H
+where R N = E N N = Kσ2 I NK .
+     The first order derivative with respect to θi (i = 1, 2, · · · , M ) is:
+                                                         (               )
+                                              ∂L           ∂YH −1
+                                                  = 2JRe       R (X − Y)                                            (A5)
+                                              ∂θi           ∂θi N
+
+      The second order derivative is given by:
+                                                       n                                             o
+                                 ∂2 L                      ∂YH −1                ∂YH −1 ∂Y
+                                 ∂θi θ j    = 2JRe         ∂θi θ j R N (X − Y) − ∂θi R N ∂θ j
+                                                           n                   o                                    (A6)
+                                                               ∂YH −1 ∂Y
+                                            = −2JRe             ∂θi R N ∂θ j
+
+
+      Therefore, we can obtain the Fisher matrix:
+                                                                   (             )
+                                                    ∂2 L             ∂YH −1 ∂Y
+                                           Fi,j = −         = 2JRe       R                                          (A7)
+                                                    ∂θi θ j           ∂θi N ∂θ j
+
+      Equation (A7) can be written in the form of:
+
+                                                                 2J    n
+                                                                           H
+                                                                               o
+                                                      F=            Re   H   H                                      (A8)
+                                                                Kσ2
+where:                                                                     
+                                             ∂Y      ∂Y ∂Y             ∂Y
+                                   H=            =      ,    , · · · ,        ∈ C NK× P                             (A9)
+                                             ∂θT     ∂θ1 ∂θ2           ∂θ P
+      For any i ∈ [1, M ], we have:
+                                               "                                                #T
+                                    ∂Y             ∂YT ( f 1 ) ∂YT ( f 2 )        ∂YT ( f K )
+                                        =                     ,            ,··· ,                                  (A10)
+                                    ∂θi              ∂θi         ∂θi                ∂θi
+
+where:
+                                               ∂Y( f k )            ∂A(θ, f k )
+                                                         = C( f k )             s( f k )                           (A11)
+                                                ∂θ j                  ∂θ j
+    Substituting Equations (A9)–(A11) into Equation (A8), the Fisher matrix can be calculated.
+Subsequently, we can obtain the CRLB of the wideband DOA estimation in the presence of
+mutual coupling.
+
+References
+1.    Cantrell, B.; Rao, J.; Tavik, G.; Krichevsky, V. Wideband array antenna concept. IEEE Trans. Aerosp. Electron. Syst.
+      2006, 21, 9–12. [CrossRef]
+2.    Toktas, A.; Akdagli, A. Compact multiple-input multiple-output antenna with low correlation for
+      ultra-wideband applications. IET Microw. Antennas Propag. 2015, 9, 822–829.
+3.    Schmid, C.M.; Schuster, S.R.; Stelzer, A. On the effects of calibration errors and mutual coupling on the beam
+      pattern of an antenna array. IEEE Trans. Antennas Propag. 2013, 61, 4063–4072. [CrossRef]
+Sensors 2017, 17, 230                                                                                        13 of 13
+
+
+
+4.    Sha, Z.C.; Liu, Z.M.; Huang, Z.T.; Zhou, Y.Y. Covariance-based direction-of-arrival estimation of wideband
+      coherent chirp signals via sparse representation. Sensors 2013, 13, 11490–11497. [CrossRef] [PubMed]
+5.    Hui, H.T. A practical approach to compensate for the mutual coupling effect in an adaptive dipole array.
+      IEEE Trans. Antennas Propag. 2004, 52, 1262–1269. [CrossRef]
+6.    Gupta, I.J.; Ksienski, A.A. Effect of mutual coupling on the performance of adaptive arrays. IEEE Trans.
+      Antennas Propag. 1983, 31, 785–791. [CrossRef]
+7.    Friedlander, B.; Weiss, A.J. Direction finding in the presence of mutual coupling. IEEE Trans. Antennas Propag.
+      1991, 39, 560–573. [CrossRef]
+8.    Dai, J.S.; Bao, X.; Hu, N.; Chang, C.Q.; Xu, W.C. A recursive RARE algorithm for DOA estimation with
+      unknown mutual coupling. IEEE Antennas Wirel. Propag. Lett. 2014, 13, 1593–1596.
+9.    Wang, Y.X.; Trinkle, M.; Ng, B.W.-H. DOA estimation under unknown mutual coupling and multipath with
+      improved effective array aperture. Sensors 2015, 15, 30856–30869. [CrossRef] [PubMed]
+10.   Ye, Z.F.; Liu, C. On the resiliency of MUSIC direction finding against antenna sensor coupling. IEEE Trans.
+      Antennas Propag. 2008, 56, 371–380. [CrossRef]
+11.   Mao, W.P.; Li, G.L.; Xie, X.; Yu, Q.Z. DOA estimation of coherent signals based on direct data domain under
+      unknown mutual coupling. IEEE Antennas Wirel. Propag. Lett. 2014, 13, 1525–1528.
+12.   Si, W.J.; Zhao, P.J.; Qu, Z.Y. Two-dimensional DOA and polarization estimation for a mixture of uncorrelated
+      and coherent sources with sparsely-distributed vector sensor array. Sensors 2016, 16, 789. [CrossRef] [PubMed]
+13.   Valaee, S.; Kabal, P. Wideband array processing using a two-sided correlation transformation. IEEE Trans.
+      Signal Process. 1995, 43, 160–172. [CrossRef]
+14.   Zhao, G.H.; Liu, Z.C.; Lin, J.; Shi, G.M.; Shen, F.F. Wideband DOA estimation based on sparse representation
+      in 2-D frequency domain. IEEE Sens. J. 2015, 15, 227–233. [CrossRef]
+15.   Liberal, I.; Caratelli, D.; Yarovoy, A. Conformal antenna array for ultra-wideband direction-of-arrival
+      estimation. Int. J. Microw. Wirel. Technol. 2011, 3, 439–450. [CrossRef]
+16.   Wu, X.H.; Kishk, A.A.; Glisson, A.W. Antenna effects on a monostatic MIMO radar for direction estimation,
+      a Cramèr-Rao lower bound analysis. IEEE Trans. Antennas Propag. 2011, 59, 2388–2395. [CrossRef]
+17.   Yang, L.; Tan, W.H.; Shen, Z.X.; Wu, W. Wide-band wide-coverage linear array of four semi-circular sector
+      horns. IEEE Trans. Antennas Propag. 2012, 60, 3980–3984. [CrossRef]
+18.   Pasala, K.M.; Friel, E.M. Mutual coupling effects and their reduction in wideband direction of arrival
+      estimation. IEEE Trans. Aerosp. Electron. Syst. 1994, 30, 1116–1122. [CrossRef]
+19.   Hirata, A.; Morimoto, T.; Kawasaki, Z. DOA estimation of ultra-wideband EM waves with MUSIC and
+      interferometry. IEEE Antennas Wirel. Propag. Lett. 2003, 2, 190–193. [CrossRef]
+20.   Wang, B.H.; Hui, H.T. Wideband mutual coupling compensation for receiving antenna arrays using the
+      system identification method. IET Microw. Antennas Propag. 2010, 5, 184–191. [CrossRef]
+21.   Huang, Q.L.; Zhou, H.X.; Shi, X.W. A new wideband mutual coupling compensation method for adaptive
+      arrays based on element pattern reconstruction. Int. J. Antennas Propag. 2014, 2014. [CrossRef]
+22.   Hong, T.D.; Russer, P. An analysis of wideband direction-of-arrival estimation for closely-spaced sources in
+      the presence of array model errors. IEEE Microw. Wirel. Compon. Lett. 2003, 13, 314–316. [CrossRef]
+23.   Liu, Z.M.; Huang, Z.T.; Yu, H.Q.; Zhou, Y.Y. Modeling of wideband array signal in presence of mutual
+      coupling and its influence on DOA estimation. J. Syst. Eng. Electron. 2009, 31, 1856–1860.
+24.   Huang, Q.L.; Zhou, H.X.; Shi, X.W. A new compensation method for the mutual coupling effect in wideband
+      2D direction-of-arrival estimations. Electromagnetics 2013, 33, 517–525. [CrossRef]
+25.   Zhang, Y.; Bao, Q.L.; Yang, J.; Chen, Z.P. Design and implement of equalization method for wideband digital
+      array radar. Signal Process. 2010, 26, 453–457.
+
+                        © 2017 by the authors; licensee MDPI, Basel, Switzerland. This article is an open access
+                        article distributed under the terms and conditions of the Creative Commons Attribution
+                        (CC BY) license (http://creativecommons.org/licenses/by/4.0/).
+
